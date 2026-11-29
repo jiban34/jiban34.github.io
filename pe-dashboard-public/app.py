@@ -436,17 +436,21 @@ def product_page():
 def product_tren_page():
     # Tren dipisah ke halaman sendiri (user 29 Nov 2026): /product
     # hanya gauge; grafik harian + per jam dibuka lewat link "Tren".
+    # `section` (opsional) = tren HANYA section yang diklik di /product
+    # (mis. klik KILN 2 -> tren Kiln 2 saja).
     tab = (request.args.get("tab", "") or "").strip().lower()
     if tab not in ("tuban1", "tuban2"):
         tab = "tuban1"
     tab_label = TAB_LABEL[tab]
+    section = (request.args.get("section", "") or "").strip()
     data = cloud_data.load_product(request.args.get("dari", ""),
                                   request.args.get("sampai", ""),
-                                  tuban=tab)
+                                  tuban=tab, section=section or None)
     today = datetime.date.today()
     return render_template(
         "product_tren.html",
         tab=tab, tab_label=tab_label,
+        section=section,
         ok=data.get("ok", False),
         error=data.get("error"),
         note=data.get("note"),

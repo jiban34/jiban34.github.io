@@ -577,7 +577,11 @@ def _section_rank(name):
     return (rank, num)
 
 
-def load_product(dari_s="", sampai_s="", now=None, tuban=None):
+def load_product(dari_s="", sampai_s="", now=None, tuban=None,
+                 section=None):
+    """Produksi per section dari Supabase (prod_daily + prod_hourly).
+    `section` (opsional) = hanya section itu yang tampil (dipakai
+    halaman tren saat user klik satu section di /product)."""
     """Data Product Plant untuk rentang tanggal (dari prod_daily/hourly)."""
     today = (now or datetime.datetime.now()).date()
     dari = _parse_date(dari_s, today)
@@ -624,12 +628,17 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None):
     if tuban in ("tuban1", "tuban2"):
         sections = [s for s in sections if _section_tuban(s) == tuban]
         # Section yang belum ada datanya tapi tetap ditampilkan OFF
-        # (user 29 Nov 2026): RAWMILL 1 + KILN 1 (Tuban 1, data
+        # (user 29 Nov 2026): RM 1 + KILN 1 (Tuban 1, data
         # belum ada) -- tampil "Stop" tanpa angka product.
         for s in STATIC_OFF.get(tuban, []):
             if s not in sections:
                 sections.append(s)
         sections.sort(key=_section_rank)
+    # Tren satu section saja (user klik section di /product):
+    # saring ke section itu (cocokkan tanpa peduli huruf besar/kecil).
+    if section:
+        sec_norm = (section or "").strip().upper()
+        sections = [s for s in sections if s.upper() == sec_norm]
 
     gauges = []
     prod_max = None

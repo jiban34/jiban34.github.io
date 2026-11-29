@@ -1,26 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Tren Produksi — Tuban Energy Digital Plant{% endblock %}
-{% block heading %}Tren Produksi{% endblock %}
-{% block crumb %}Product Plant &middot; {{ tab_label }}{% endblock %}
+{% block title %}Tren Produksi{% if section %} — {{ section }}{% endif %} — Tuban Energy Digital Plant{% endblock %}
+{% block heading %}Tren Produksi{% if section %} — {{ section }}{% endif %}{% endblock %}
+{% block crumb %}Product Plant &middot; {{ tab_label }}{% if section %} &middot; {{ section }}{% endif %}{% endblock %}
 {% block content %}
 <div class="card" style="margin-bottom:18px">
   <form class="controls" method="get" action="/product/tren">
     <input type="hidden" name="tab" value="{{ tab }}">
+    {% if section %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
     <label>Dari <input type="date" name="dari" value="{{ dari_s }}"></label>
     <label>Sampai <input type="date" name="sampai" value="{{ sampai_s }}"></label>
     <button class="btn" type="submit">Tampilkan</button>
   </form>
   <div class="pe-tabs">
-    <a href="/product/tren?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
-    <a href="/product/tren?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+    <a href="/product/tren?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban1{% if section %}&amp;section={{ section | urlencode }}{% endif %}" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
+    <a href="/product/tren?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban2{% if section %}&amp;section={{ section | urlencode }}{% endif %}" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
   </div>
   <div class="pill-bar">
-    <a href="/product/tren?dari={{ today_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}">Hari ini</a>
-    <a href="/product/tren?dari={{ kemarin_s }}&amp;sampai={{ kemarin_s }}&amp;tab={{ tab }}">Kemarin</a>
-    <a href="/product/tren?dari={{ dari7_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}">7 hari</a>
-    <a href="/product/tren?dari={{ dari30_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}">30 hari</a>
+    <a href="/product/tren?dari={{ today_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}{% if section %}&amp;section={{ section | urlencode }}{% endif %}">Hari ini</a>
+    <a href="/product/tren?dari={{ kemarin_s }}&amp;sampai={{ kemarin_s }}&amp;tab={{ tab }}{% if section %}&amp;section={{ section | urlencode }}{% endif %}">Kemarin</a>
+    <a href="/product/tren?dari={{ dari7_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}{% if section %}&amp;section={{ section | urlencode }}{% endif %}">7 hari</a>
+    <a href="/product/tren?dari={{ dari30_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}{% if section %}&amp;section={{ section | urlencode }}{% endif %}">30 hari</a>
   </div>
-  <div style="margin-top:12px"><a href="/product?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab={{ tab }}">&larr; Kembali ke Product</a></div>
+  <div style="margin-top:12px"><a href="/product?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab={{ tab }}">&larr; Kembali ke Product</a>{% if section %} &middot; <a href="/product/tren?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab={{ tab }}">Semua section {{ tab_label }}</a>{% endif %}</div>
 </div>
 
 {% if not ok %}

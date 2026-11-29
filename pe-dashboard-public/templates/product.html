@@ -37,7 +37,7 @@
   <div class="mon-grid" style="margin-top:14px">
     {% for g in gauges %}
     <div class="card">
-      <h3 style="display:flex;justify-content:space-between;align-items:center">{{ g.section }} {% if g.running %}<span style="color:#16a34a;font-size:.85rem">🟢 Run</span>{% else %}<span style="color:#dc2626;font-size:.85rem">🔴 Stop</span>{% endif %}</h3>
+      <h3 style="display:flex;justify-content:space-between;align-items:center"><a href="/product/tren?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab={{ tab }}&amp;section={{ g.section | urlencode }}">{{ g.section }}</a> {% if g.running %}<span style="color:#16a34a;font-size:.85rem">🟢 Run</span>{% else %}<span style="color:#dc2626;font-size:.85rem">🔴 Stop</span>{% endif %}</h3>
       {% if not g.hide_product %}
       <table class="pe-table" style="margin-top:6px">
         {% for r in g.rows %}
