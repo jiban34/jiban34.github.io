@@ -621,7 +621,7 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None):
     prod_max = None
     for s in sections:
         rows = []
-        for kind in ("FEED", "PRODUCT"):
+        for kind in ("PRODUCT",):
             tot = None
             any_day = False
             for d in day_list:
@@ -645,7 +645,10 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None):
             if r["kind"] == "PRODUCT" and r["total"] is not None:
                 prod_max = r["total"] if prod_max is None \
                     else max(prod_max, r["total"])
-        gauges.append({"section": s, "rows": rows})
+        # Status run: PRODUCT periode ini > 0 = jalan.
+        running = any(r["kind"] == "PRODUCT" and r["total"] is not None
+                      and r["total"] > 0 for r in rows)
+        gauges.append({"section": s, "rows": rows, "running": running})
 
     # Grafik produksi per jam: hari terakhir rentang, seri PRODUCT.
     jam_day = sampai

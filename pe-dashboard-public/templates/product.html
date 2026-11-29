@@ -28,11 +28,11 @@
 {% if gauges %}
 <div class="card" style="margin-bottom:18px">
   <h2>Produksi — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
-  <div class="hint">Baris "kemarin" = total hari {{ kemarin_lbl }} (Last Day, dari arsip sampel — sama seperti kolom Last Day di tab Shift). ❓ = tidak ada sampel yang cukup.</div>
+  <div class="hint">Baris "kemarin" = total hari {{ kemarin_lbl }} (Last Day, dari arsip sampel — sama seperti kolom Last Day di tab Shift).</div>
   <div class="mon-grid" style="margin-top:14px">
     {% for g in gauges %}
     <div class="card">
-      <h3>{{ g.section }}</h3>
+      <h3>{{ g.section }} {% if g.running %}<span style="color:#16a34a;font-size:.85rem">🟢 Jalan</span>{% else %}<span style="color:#dc2626;font-size:.85rem">🔴 Stop</span>{% endif %}</h3>
       {% for r in g.rows %}
       <div style="display:flex;justify-content:space-between;padding:3px 0">
         <span>{{ r.label }}</span><b>{{ fmt_id(r.total, 2) }} {{ r.unit }}</b>
