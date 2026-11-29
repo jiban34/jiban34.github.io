@@ -46,10 +46,11 @@ DEFAULT_DAYS = 7      # default: 7 hari terakhir
 DEC_SEEC = 2          # desimal SEEC (kWh/ton)
 DEC_KWH = 2           # desimal KWH
 # Section yang belum ada datanya tapi tetap ditampilkan OFF tanpa
-# angka product (user 29 Nov 2026): RAWMILL 1 + KILN 1 (Tuban 1).
-# Begitu datanya masuk prod_daily, section asli yang tampil
-# (STATIC_OFF hanya mengisi yang belum ada).
-STATIC_OFF = {"tuban1": ["RAWMILL 1", "KILN 1"], "tuban2": []}
+# angka product (user 29 Nov 2026): RM 1 + KILN 1 (Tuban 1).
+# Nama pakai "RM 1" (bukan "RAWMILL 1") -- samakan dengan section
+# user "RM 2". Begitu datanya masuk prod_daily, section asli yang
+# tampil (STATIC_OFF hanya mengisi yang belum ada).
+STATIC_OFF = {"tuban1": ["RM 1", "KILN 1"], "tuban2": []}
 
 DEC_TON = 2           # desimal ton produksi
 
