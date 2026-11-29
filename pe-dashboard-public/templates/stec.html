@@ -96,12 +96,6 @@
     <div class="hint">Per {{ c.row.tanggal_lbl }} — kCal/kg klinker</div>
     <div class="seec-sub" style="margin-top:10px">STEC</div>
     <div class="seec-big">{{ fmt_id(c.row.fusion) }} <span class="unit">kCal/kg</span></div>
-    {% if c.row.fusion_atas is not none and c.row.fusion_bawah is not none %}
-    <div class="seec-sub">CI 95%: {{ fmt_id(c.row.fusion_bawah) }} – {{ fmt_id(c.row.fusion_atas) }}</div>
-    {% endif %}
-    <div class="seec-sub" style="margin-top:8px">Perhitungan Parameter: <b>{{ fmt_id(c.row.parameter) }}</b></div>
-    <div class="seec-sub">Perhitungan Bahan Bakar: <b>{{ fmt_id(c.row.fuel) }}</b></div>
-    <div class="seec-sub">Produksi: <b>{{ fmt_id(c.row.produksi, 0) }} ton</b>{% if c.row.batubara is not none %} &middot; Batubara {{ fmt_id(c.row.batubara) }}{% endif %}{% if c.row.af is not none %} &middot; AF {{ fmt_id(c.row.af) }}{% endif %}{% if c.row.ido is not none %} &middot; IDO {{ fmt_id(c.row.ido) }}{% endif %}</div>
     {% endif %}
     {% else %}
     <div class="hint">Belum ada data STEC untuk {{ c.plant }} di file ini.</div>
