@@ -23,6 +23,13 @@ Sumber (di-sync per jam dari server plant oleh sync_to_supabase.py):
 Env yang dibutuhkan (di Vercel: Project Settings -> Environment Variables):
   SUPABASE_URL       (mis. https://xxx.supabase.co)
   SUPABASE_ANON_KEY  (anon/public key -- hanya baca, aman dipublish)
+  -- atau, bila pakai Gateway on-premise (gantikan Supabase) --
+  GATEWAY_URL        (mis. https://pe-gw.example.com -- Cloudflare Tunnel)
+  GATEWAY_KEY        (kunci API gateway, header X-API-Key)
+Bila GATEWAY_URL + GATEWAY_KEY diset, data dibaca dari Gateway
+(on-premise, mirip elinx-rm) dan Supabase tidak dipakai; bila tidak,
+tetap dari Supabase. Bentuk baris yang dikembalikan Gateway SAMA
+dengan tabel Supabase, jadi rute + template tidak berubah.
 """
 
 import datetime
@@ -40,6 +47,9 @@ from chart import (
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
 SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+# Gateway on-premise (opsional, gantikan Supabase bila diset).
+GATEWAY_URL = os.environ.get("GATEWAY_URL", "").strip().rstrip("/")
+GATEWAY_KEY = os.environ.get("GATEWAY_KEY", "").strip()
 
 MAX_RANGE_DAYS = 31   # rentang tanggal maks
 DEFAULT_DAYS = 7      # default: 7 hari terakhir
@@ -129,6 +139,159 @@ _CACHE_TTL = 300  # detik
 _cache = {}  # key -> (timestamp, rows)
 
 
+# ------------------------------------------------------------------ Gateway
+# Gateway on-premise (mirip Express Gateway elinx-rm port 3005).
+# Bila GATEWAY_URL + GATEWAY_KEY diset, _sb_select() membaca dari
+# Gateway (Flask pe_gateway.py, port 8083, via Cloudflare Tunnel)
+# dan Supabase tidak dipakai. Gateway mengembalikan bentuk baris
+# yang SAMA dengan tabel Supabase; filter/order/limit diterapkan
+# client-side di sini karena Gateway hanya menerima param `days`
+# (N hari terakhir s/d hari ini) -- bukan filter arbitrer.
+_GW_PATHS = {
+    "seec_daily": "/api/seec/daily",
+    "seec_hourly": "/api/seec/hourly",
+    "prod_daily": "/api/prod/daily",
+    "prod_hourly": "/api/prod/hourly",
+    "stec_daily": "/api/stec/daily",
+    "stec_hourly": "/api/stec/hourly",
+}
+
+
+def _gw_ok():
+    return bool(GATEWAY_URL and GATEWAY_KEY)
+
+
+def _apply_filters(rows, filters):
+    """Terapkan filter Supabase (eq/gte/lte/gt/lt/neq) client-side.
+
+    Semua filter di aplikasi ini hanya pada kolom `tanggal`
+    (string YYYY-MM-DD), jadi perbandingan string sudah benar.
+    """
+    if not filters:
+        return list(rows)
+    out = []
+    for r in rows:
+        ok = True
+        for col, expr in filters:
+            v = r.get(col)
+            if "." not in expr:
+                continue
+            op, _, val = expr.partition(".")
+            sv = "" if v is None else str(v)
+            if op == "eq":
+                if sv != val:
+                    ok = False
+                    break
+            elif op == "gte":
+                if v is None or sv < val:
+                    ok = False
+                    break
+            elif op == "lte":
+                if v is None or sv > val:
+                    ok = False
+                    break
+            elif op == "gt":
+                if v is None or sv <= val:
+                    ok = False
+                    break
+            elif op == "lt":
+                if v is None or sv >= val:
+                    ok = False
+                    break
+            elif op == "neq":
+                if sv == val:
+                    ok = False
+                    break
+        if ok:
+            out.append(r)
+    return out
+
+
+def _apply_order(rows, order):
+    """Terapkan order Supabase ("kolom.asc,kolom.desc") client-side."""
+    if not order:
+        return list(rows)
+    keys = []
+    for part in order.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "." in part:
+            col, direction = part.rsplit(".", 1)
+        else:
+            col, direction = part, "asc"
+        keys.append((col.strip(), direction.strip().lower() == "desc"))
+    out = list(rows)
+    for col, desc in reversed(keys):
+        out.sort(key=lambda r, c=col: (r.get(c) is None, r.get(c)),
+                 reverse=desc)
+    return out
+
+
+def _gw_fetch(table, select="*", filters=None, order=None, limit=1000):
+    """GET rows dari PE Gateway (on-premise). Kembali list[dict].
+
+    `days` dihitung agar mencakup tanggal yang diminta (Gateway
+    menghitung mundur dari hari ini): days = (today - gte).days + 1.
+    Tanpa filter tanggal -> 90 hari (riwayat selengkap mungkin).
+    """
+    if table not in _GW_PATHS:
+        raise RuntimeError("Gateway tidak punya tabel %s" % table)
+    fkey = tuple(filters) if filters else ()
+    key = ("gw", table, select, fkey, order, limit)
+    now_ts = time.time()
+    hit = _cache.get(key)
+    if hit is not None:
+        ts, cached = hit
+        if now_ts - ts < _CACHE_TTL:
+            return cached
+    today = datetime.date.today()
+    days = 90  # tanpa filter tanggal: riwayat selengkap mungkin
+    gte = None
+    for col, expr in (filters or []):
+        if col != "tanggal":
+            continue
+        if expr.startswith("gte."):
+            gte = expr[4:]
+        elif expr.startswith("eq."):
+            gte = expr[3:]
+    if gte:
+        try:
+            d0 = datetime.datetime.strptime(gte, "%Y-%m-%d").date()
+            days = max(1, min((today - d0).days + 1, 90))
+        except ValueError:
+            pass
+    q = [("days", str(days))]
+    if table == "prod_hourly":
+        q.append(("hourly_days", str(days)))
+    url = "%s%s?%s" % (GATEWAY_URL, _GW_PATHS[table],
+                       urllib.parse.urlencode(q))
+    req = urllib.request.Request(url, method="GET")
+    req.add_header("X-API-Key", GATEWAY_KEY)
+    req.add_header("Accept", "application/json")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            payload = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError("Gateway %s gagal (HTTP %d): %s"
+                           % (table, e.code, body))
+    except urllib.error.URLError as e:
+        raise RuntimeError("Gateway %s tidak terjangkau: %s"
+                           % (table, e.reason))
+    rows = payload.get("data", []) if isinstance(payload, dict) else []
+    if not isinstance(rows, list):
+        raise RuntimeError("Gateway %s: respons bukan list" % table)
+    rows = _apply_filters(rows, filters)
+    rows = _apply_order(rows, order)
+    if select and select != "*":
+        cols = [c.strip() for c in select.split(",") if c.strip()]
+        rows = [{k: r.get(k) for k in cols} for r in rows]
+    rows = rows[:limit]
+    _cache[key] = (now_ts, rows)
+    return rows
+
+
 def _sb_select(table, select="*", filters=None, order=None, limit=1000):
     """GET semua baris dari Supabase REST API (paginasi otomatis).
 
@@ -136,7 +299,11 @@ def _sb_select(table, select="*", filters=None, order=None, limit=1000):
     bisa difilter dua kali, mis. [("tanggal", "gte.2026-11-01"),
     ("tanggal", "lte.2026-11-30")].
     Kembali list[dict]. Raise RuntimeError bila config/API gagal.
+    Bila GATEWAY_URL + GATEWAY_KEY diset, baca dari Gateway
+    (on-premise) dan Supabase tidak dipakai.
     """
+    if _gw_ok():
+        return _gw_fetch(table, select, filters, order, limit)
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         raise RuntimeError("SUPABASE_URL / SUPABASE_ANON_KEY belum diset")
     fkey = tuple(filters) if filters else ()
@@ -183,12 +350,18 @@ def _sb_select(table, select="*", filters=None, order=None, limit=1000):
 
 
 def _sb_ok():
-    return bool(SUPABASE_URL and SUPABASE_ANON_KEY)
+    return bool((SUPABASE_URL and SUPABASE_ANON_KEY) or _gw_ok())
 
 
 def _sb_err():
-    return ("Data cloud (Supabase) belum dikonfigurasi -- set "
-            "SUPABASE_URL + SUPABASE_ANON_KEY di environment.")
+    return ("Data cloud belum dikonfigurasi -- set SUPABASE_URL + "
+            "SUPABASE_ANON_KEY, atau GATEWAY_URL + GATEWAY_KEY "
+            "di environment.")
+
+
+def _data_source():
+    """Sumber data aktif: 'Gateway' (on-premise) atau 'Supabase'."""
+    return "Gateway" if _gw_ok() else "Supabase"
 
 
 # ------------------------------------------------------------------ SEEC harian
