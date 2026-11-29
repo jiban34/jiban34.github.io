@@ -648,7 +648,14 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None):
         # Status run: PRODUCT periode ini > 0 = jalan.
         running = any(r["kind"] == "PRODUCT" and r["total"] is not None
                       and r["total"] > 0 for r in rows)
-        gauges.append({"section": s, "rows": rows, "running": running})
+        # Stop + PRODUCT periode ini 0 = sembunyikan angka product
+        # (kartu cuma tampil "Section Stop").
+        prod_total = next((r["total"] for r in rows
+                           if r["kind"] == "PRODUCT"), None)
+        hide_product = (not running) and (prod_total is None
+                                          or prod_total == 0)
+        gauges.append({"section": s, "rows": rows, "running": running,
+                       "hide_product": hide_product})
 
     # Grafik produksi per jam: hari terakhir rentang, seri PRODUCT.
     jam_day = sampai

@@ -37,7 +37,8 @@
   <div class="mon-grid" style="margin-top:14px">
     {% for g in gauges %}
     <div class="card">
-      <h3>{{ g.section }} {% if g.running %}<span style="color:#16a34a;font-size:.85rem">🟢 Jalan</span>{% else %}<span style="color:#dc2626;font-size:.85rem">🔴 Stop</span>{% endif %}</h3>
+      <h3>{{ g.section }} {% if g.running %}<span style="color:#16a34a;font-size:.85rem">🟢 Run</span>{% else %}<span style="color:#dc2626;font-size:.85rem">🔴 Stop</span>{% endif %}</h3>
+      {% if not g.hide_product %}
       {% for r in g.rows %}
       <div style="display:flex;justify-content:space-between;padding:3px 0">
         <span>{{ r.label }}</span><b>{{ fmt_id(r.total, 2) }} {{ r.unit }}</b>
@@ -54,6 +55,7 @@
       <div style="font-size:.8rem;color:var(--muted);padding:0 2px">PRODUCT {{ fmt_id(r.total, 2) }} dari max {{ fmt_id(prod_max, 2) }} {{ r.unit }}</div>
       {% endif %}
       {% endfor %}
+      {% endif %}
     </div>
     {% endfor %}
   </div>
