@@ -9,7 +9,7 @@ Halaman (semua terbuka tanpa login, read-only terhadap data):
     /                  Overview (KPI equipment Run + grafik + donut + gauge)
     /seec              SEEC per interval (1/3/8/16 jam, 1 hari)
     /stec              STEC (angka persis Power BI, dari Supabase)
-    /stock /trs /cleaning-inlet
+    /stock /tsr /cleaning-inlet
                        Menu baru (user 29 Nov 2026) -- masih Coming Soon,
                        halaman placeholder under maintenance.
 
@@ -361,7 +361,7 @@ def stec_page():
 
 
 # ------------------------------------------------------------------ menu baru
-# Menu Stock / TRS / Cleaning Inlet (user 29 Nov 2026): baru ditambahkan
+# Menu Stock / TSR / Cleaning Inlet (user 29 Nov 2026): baru ditambahkan
 # sebagai placeholder Coming Soon / Under Maintenance. Belum ada data
 # atau modul di belakangnya -- halaman hanya menampilkan penanda bahwa
 # modulnya sedang disiapkan. Rute + nav sengaja dibuat sekarang supaya
@@ -377,23 +377,23 @@ def _coming_soon(title, icon, desc, active):
 def stock_page():
     return _coming_soon(
         "Stock", "📦",
-        "Stok material dan produk plant.",
+        "Stok Alternatif Fuel.",
         "stock")
 
 
-@app.route("/trs")
-def trs_page():
+@app.route("/tsr")
+def tsr_page():
     return _coming_soon(
-        "TRS", "📊",
-        "TRS plant.",
-        "trs")
+        "TSR", "📊",
+        "Thermal Substitution Rate.",
+        "tsr")
 
 
 @app.route("/cleaning-inlet")
 def cleaning_inlet_page():
     return _coming_soon(
         "Cleaning Inlet", "🧹",
-        "Cleaning inlet plant.",
+        "Jadwal & laporan cleaning inlet.",
         "cleaning")
 
 
