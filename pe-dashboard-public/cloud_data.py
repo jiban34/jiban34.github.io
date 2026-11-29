@@ -300,10 +300,19 @@ def _sb_select(table, select="*", filters=None, order=None, limit=1000):
     ("tanggal", "lte.2026-11-30")].
     Kembali list[dict]. Raise RuntimeError bila config/API gagal.
     Bila GATEWAY_URL + GATEWAY_KEY diset, baca dari Gateway
-    (on-premise) dan Supabase tidak dipakai.
+    (on-premise) dan Supabase tidak dipakai. Bila Gateway GAGAL
+    (mis. URL ngrok sudah ganti karena tunnel restart), fallback
+    otomatis ke Supabase bila dikonfigurasi -- supaya dashboard
+    tetap jalan (data Supabase di-sync per jam dari server plant),
+    bukan halaman error.
     """
     if _gw_ok():
-        return _gw_fetch(table, select, filters, order, limit)
+        try:
+            return _gw_fetch(table, select, filters, order, limit)
+        except RuntimeError:
+            # Gateway gagal -> fallback Supabase (bila ada).
+            if not (SUPABASE_URL and SUPABASE_ANON_KEY):
+                raise
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         raise RuntimeError("SUPABASE_URL / SUPABASE_ANON_KEY belum diset")
     fkey = tuple(filters) if filters else ()
