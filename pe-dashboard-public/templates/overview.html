@@ -55,21 +55,21 @@
   </div>
   <div class="card">
     <h2>SEEC Ranking — Realisasi RKAP</h2>
-    <div class="hint">Realisasi RKAP = SEEC aktual ÷ Target RKAP × 100% — paling hemat (realisasi terkecil) di atas — {{ tab_label }}. Di bawah 100% = hemat (di bawah target).</div>
+    <div class="hint">Realisasi RKAP = SEEC aktual ÷ Target RKAP × 100% — paling hemat (realisasi terkecil) di atas — {{ tab_label }}. Di bawah 100% = hemat (di bawah target). SEEC &amp; Target dalam kWh/ton; Product dalam ton.</div>
     {% if seec_ranking %}
-    <table class="pe-table" style="margin-top:10px">
+    <table class="pe-table" style="margin-top:10px; font-size:.88rem">
       <thead>
-        <tr><th>#</th><th>Unit</th><th>SEEC</th><th>Target RKAP</th><th>Realisasi</th><th>Product</th></tr>
+        <tr><th>#</th><th>Unit</th><th>SEEC</th><th>Target</th><th>Realisasi</th><th>Product</th></tr>
       </thead>
       <tbody>
         {% for r in seec_ranking %}
         <tr>
           <td><b>{% if r.rank == 1 %}🥇{% elif r.rank == 2 %}🥈{% elif r.rank == 3 %}🥉{% else %}{{ r.rank }}{% endif %}</b></td>
-          <td><b>{{ r.unit }}</b></td>
-          <td><b>{{ fmt_id(r.seec) }}</b> kWh/ton</td>
-          <td>{{ fmt_id(r.rkap) }} kWh/ton</td>
-          <td><b>{{ fmt_id(r.realisasi, 1) }}%</b> ({% if r.selisih < 0 %}hemat {{ fmt_id(-r.selisih) }}{% else %}boros {{ fmt_id(r.selisih) }}{% endif %})</td>
-          <td>{% if r.product is not none %}{{ fmt_id(r.product, 0) }} ton{% else %}—{% endif %}</td>
+          <td style="white-space:nowrap"><b>{{ r.unit }}</b></td>
+          <td><b>{{ fmt_id(r.seec) }}</b></td>
+          <td>{{ fmt_id(r.rkap) }}</td>
+          <td><b>{{ fmt_id(r.realisasi, 1) }}%</b><br><span class="seec-sub">({% if r.selisih < 0 %}hemat {{ fmt_id(-r.selisih) }}{% else %}boros {{ fmt_id(r.selisih) }}{% endif %})</span></td>
+          <td style="white-space:nowrap">{% if r.product is not none %}{{ fmt_id(r.product, 0) }}{% else %}—{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

@@ -96,6 +96,10 @@ def _chart_geom(all_pts, width=920, height=300):
         y0, y1 = y0 - 1, y1 + 1
     pad = (y1 - y0) * 0.1
     y0, y1 = y0 - pad, y1 + pad
+    # Sumbu Y jangan turun di bawah 0 bila semua nilai >= 0 (produk
+    # kumulatif / SEEC / STEC tidak pernah negatif) — user 29 Nov 2026.
+    if min(ys) >= 0:
+        y0 = max(0.0, y0)
     if x1 - x0 < 1e-9:
         x0, x1 = x0 - 60, x1 + 60
     return {"x0": x0, "x1": x1, "y0": y0, "y1": y1,
