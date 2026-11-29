@@ -6,9 +6,8 @@ tapi data dibaca dari Supabase (cloud DB) via REST API, BUKAN dari
 SQLite lokal server plant. Deploy ke Vercel (serverless Flask).
 
 Halaman (semua terbuka tanpa login, read-only terhadap data):
-    /                  Overview (KPI + grafik + donut + gauge)
+    /                  Overview (KPI equipment Run + grafik + donut + gauge)
     /seec              SEEC per interval (1/3/8/16 jam, 1 hari)
-    /product           Product Plant (gauge + tren harian + per jam)
     /stec              STEC (angka persis Power BI, dari Supabase)
 
 Sumber data (read-only, via Supabase REST API + anon key):
@@ -317,6 +316,33 @@ def overview_page():
         _ranked.sort(key=lambda item: item[0])
         prod_gauges = [g for _, g in _ranked]
 
+    # --- Kartu KPI equipment RUNNING saja (user 29 Nov 2026) ---
+    # Product Plant dihapus; status equipment pindah ke Overview.
+    # Hanya yang Run yang tampil (Off disembunyikan). Tiap kartu:
+    # nama equipment + Product Today (besar) + Product Lastday.
+    # Sumber = gauge PRODUCT di prod (today + kemarin).
+    running_cards = []
+    if prod and prod.get("ok") and prod.get("gauges"):
+        _cards = []
+        for g in prod["gauges"]:
+            if not g.get("running"):
+                continue
+            prow = next((r for r in g["rows"]
+                         if r["kind"] == "PRODUCT"), None)
+            if prow is None or prow.get("total") is None:
+                continue
+            key = _equip_key(g["section"])
+            rank = (_RANK.get(key[0], 99), key[1] or 0) \
+                if key is not None else (99, 0)
+            _cards.append((rank, {
+                "section": g["section"],
+                "display": _equip_display(g["section"]),
+                "today": prow["total"],
+                "kemarin": prow.get("kemarin"),
+            }))
+        _cards.sort(key=lambda item: item[0])
+        running_cards = [c for _, c in _cards]
+
     hourly_chart = (prod or {}).get("hourly", {}).get("chart") \
         if prod else None
 
@@ -327,6 +353,7 @@ def overview_page():
         kemarin_s=(today - datetime.timedelta(days=1)).strftime("%Y-%m-%d"),
         tab=tab, tab_label=tab_label,
         unit_rows=unit_rows, prod_gauges=prod_gauges,
+        running_cards=running_cards,
         donut_svg=donut_svg, donut_segs=donut_segs,
         donut_total=total_prod if donut_segs else None,
         gauge_svg=gauge_svg, fm_seec=fm_seec,
@@ -385,96 +412,6 @@ def seec_page():
         jam_page=jam_data.get("page", 1),
         jam_pages=jam_data.get("pages", 0),
         jam_blok_lbl=jam_data.get("blok_lbl", ""),
-        fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
-        fmt_full=cloud_data._fmt_full)
-
-
-@app.route("/product")
-def product_page():
-    # Tab per Tuban (user 29 Nov 2026): sama seperti Overview --
-    # Tuban 1 dan Tuban 2 dipisah. Default Tuban 1.
-    tab = (request.args.get("tab", "") or "").strip().lower()
-    if tab not in ("tuban1", "tuban2"):
-        tab = "tuban1"
-    tab_label = TAB_LABEL[tab]
-    data = cloud_data.load_product(request.args.get("dari", ""),
-                                  request.args.get("sampai", ""),
-                                  tuban=tab)
-    today = datetime.date.today()
-    return render_template(
-        "product.html",
-        tab=tab, tab_label=tab_label,
-        ok=data.get("ok", False),
-        error=data.get("error"),
-        note=data.get("note"),
-        dari_s=data.get("dari_s", ""),
-        sampai_s=data.get("sampai_s", ""),
-        dari_lbl=cloud_data._fmt_day(data["dari"]) if data.get("dari") else "",
-        sampai_lbl=cloud_data._fmt_day(data["sampai"])
-        if data.get("sampai") else "",
-        kemarin_lbl=cloud_data._fmt_day(
-            data["dari"] - datetime.timedelta(days=1))
-        if data.get("dari") else "",
-        clamped=data.get("clamped", False),
-        today_s=today.strftime("%Y-%m-%d"),
-        kemarin_s=(today - datetime.timedelta(days=1))
-        .strftime("%Y-%m-%d"),
-        dari7_s=(today - datetime.timedelta(days=6))
-        .strftime("%Y-%m-%d"),
-        dari30_s=(today - datetime.timedelta(days=30))
-        .strftime("%Y-%m-%d"),
-        gauges=data.get("gauges", []),
-        prod_max=data.get("prod_max"),
-        hourly=data.get("hourly", {}),
-        daily_chart=data.get("daily_chart"),
-        tersedia_sejak=data.get("tersedia_sejak"),
-        fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
-        fmt_full=cloud_data._fmt_full)
-
-
-@app.route("/product/tren")
-def product_tren_page():
-    # Tren dipisah ke halaman sendiri (user 29 Nov 2026): /product
-    # hanya gauge; grafik harian + per jam dibuka lewat link "Tren".
-    # `section` (opsional) = tren HANYA section yang diklik di /product
-    # (mis. klik KILN 2 -> tren Kiln 2 saja).
-    tab = (request.args.get("tab", "") or "").strip().lower()
-    if tab not in ("tuban1", "tuban2"):
-        tab = "tuban1"
-    tab_label = TAB_LABEL[tab]
-    section = (request.args.get("section", "") or "").strip()
-    data = cloud_data.load_product(request.args.get("dari", ""),
-                                  request.args.get("sampai", ""),
-                                  tuban=tab, section=section or None)
-    today = datetime.date.today()
-    return render_template(
-        "product_tren.html",
-        tab=tab, tab_label=tab_label,
-        section=section,
-        ok=data.get("ok", False),
-        error=data.get("error"),
-        note=data.get("note"),
-        dari_s=data.get("dari_s", ""),
-        sampai_s=data.get("sampai_s", ""),
-        dari_lbl=cloud_data._fmt_day(data["dari"]) if data.get("dari") else "",
-        sampai_lbl=cloud_data._fmt_day(data["sampai"])
-        if data.get("sampai") else "",
-        kemarin_lbl=cloud_data._fmt_day(
-            data["dari"] - datetime.timedelta(days=1))
-        if data.get("dari") else "",
-        clamped=data.get("clamped", False),
-        today_s=today.strftime("%Y-%m-%d"),
-        kemarin_s=(today - datetime.timedelta(days=1))
-        .strftime("%Y-%m-%d"),
-        dari7_s=(today - datetime.timedelta(days=6))
-        .strftime("%Y-%m-%d"),
-        dari30_s=(today - datetime.timedelta(days=30))
-        .strftime("%Y-%m-%d"),
-        gauges=data.get("gauges", []),
-        prod_max=data.get("prod_max"),
-        hourly=data.get("hourly", {}),
-        daily_chart=data.get("daily_chart"),
-        tersedia_sejak=data.get("tersedia_sejak"),
         fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
         fmt_full=cloud_data._fmt_full)
 

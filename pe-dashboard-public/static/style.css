@@ -93,6 +93,10 @@ a { color: var(--accent); }
 .kpi-sub { color: var(--muted); font-size: .84rem; margin-top: 4px; }
 .kpi-good { color: var(--green); font-weight: 700; }
 .kpi-bad { color: var(--red); font-weight: 700; }
+/* Kartu KPI equipment Run (Overview, gaya Fleet dashboard):
+   aksen hijau + glow tipis, biar langsung kelihatan yang jalan. */
+.kpi-run { border-top: 3px solid var(--green);
+  box-shadow: 0 0 0 1px rgba(22,163,74,.14), 0 4px 14px rgba(22,163,74,.10); }
 
 /* ---------- tabel ---------- */
 .pe-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
