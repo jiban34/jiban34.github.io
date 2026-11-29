@@ -6,22 +6,23 @@
 <div class="card" style="margin-bottom:18px">
   <form class="controls" method="get" action="/seec">
     <input type="hidden" name="interval" value="{{ jam_interval }}">
+    <input type="hidden" name="tab" value="{{ tab }}">
     <label>Dari <input type="date" name="dari" value="{{ dari_s }}"></label>
     <label>Sampai <input type="date" name="sampai" value="{{ sampai_s }}"></label>
     <button class="btn" type="submit">Tampilkan</button>
   </form>
   <div class="pill-bar">
-    <a href="/seec?dari={{ today_s }}&amp;sampai={{ today_s }}&amp;interval={{ jam_interval }}">Hari ini</a>
-    <a href="/seec?dari={{ kemarin_s }}&amp;sampai={{ kemarin_s }}&amp;interval={{ jam_interval }}">Kemarin</a>
-    <a href="/seec?dari={{ dari7_s }}&amp;sampai={{ today_s }}&amp;interval={{ jam_interval }}">7 hari</a>
-    <a href="/seec?dari={{ dari30_s }}&amp;sampai={{ today_s }}&amp;interval={{ jam_interval }}">30 hari</a>
+    <a href="/seec?dari={{ today_s }}&amp;sampai={{ today_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}">Hari ini</a>
+    <a href="/seec?dari={{ kemarin_s }}&amp;sampai={{ kemarin_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}">Kemarin</a>
+    <a href="/seec?dari={{ dari7_s }}&amp;sampai={{ today_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}">7 hari</a>
+    <a href="/seec?dari={{ dari30_s }}&amp;sampai={{ today_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}">30 hari</a>
   </div>
   <div class="pill-bar">
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=1"{% if jam_interval == 1 %} class="active"{% endif %}>1 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=3"{% if jam_interval == 3 %} class="active"{% endif %}>3 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=8"{% if jam_interval == 8 %} class="active"{% endif %}>8 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=16"{% if jam_interval == 16 %} class="active"{% endif %}>16 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=24"{% if jam_interval == 24 %} class="active"{% endif %}>1 Hari</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=1&amp;tab={{ tab }}"{% if jam_interval == 1 %} class="active"{% endif %}>1 Jam</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=3&amp;tab={{ tab }}"{% if jam_interval == 3 %} class="active"{% endif %}>3 Jam</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=8&amp;tab={{ tab }}"{% if jam_interval == 8 %} class="active"{% endif %}>8 Jam</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=16&amp;tab={{ tab }}"{% if jam_interval == 16 %} class="active"{% endif %}>16 Jam</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=24&amp;tab={{ tab }}"{% if jam_interval == 24 %} class="active"{% endif %}>1 Hari</a>
   </div>
 </div>
 
@@ -32,12 +33,16 @@
 {% if note %}<div class="hint" style="margin-bottom:12px">{{ note }}</div>{% endif %}
 {% if clamped %}<div class="hint" style="margin-bottom:12px">Rentang dibatasi 31 hari.</div>{% endif %}
 
+<div class="pe-tabs">
+  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
+  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+</div>
+
 {% if cards %}
 <div class="card" style="margin-bottom:18px">
-  <h2>SEEC &amp; KWH — {{ latest_lbl }}</h2>
+  <h2>SEEC &amp; KWH — {{ tab_label }} — {{ latest_lbl }}</h2>
   <div class="hint">SEEC = kWh per ton produk (makin kecil makin hemat). 🅾️ Stop = unit tidak berproduksi hari itu (SEEC tidak bisa dihitung). CM 1 / CM 2 / NCM tidak punya SEEC di Power BI — hanya KWH.</div>
   {% for g in cards %}
-  <h3 style="margin-top:14px">{{ g.group }}</h3>
   <div class="mon-grid">
     {% for r in g.rows %}
     <div class="card">
@@ -47,11 +52,17 @@
       <div class="seec-big">{{ fmt_id(r.kwh) }} <span class="unit">kWh</span></div>
       {% elif not r.ada or not r.running %}
       <div class="seec-stop">🅾️ Stop</div>
-      <div class="seec-sub">KWH {{ fmt_id(r.kwh) }} kWh</div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-label">Product</div><div class="stat-num">{{ fmt_id(r.product, 0) }} <span class="unit">ton</span></div></div>
+        <div class="stat"><div class="stat-label">KWH</div><div class="stat-num">{{ fmt_id(r.kwh, 0) }} <span class="unit">kWh</span></div></div>
+      </div>
       {% else %}
       <div class="seec-sub">SEEC</div>
       <div class="seec-big">{{ fmt_id(r.seec) }} <span class="unit">kWh/ton</span></div>
-      <div class="seec-sub">KWH {{ fmt_id(r.kwh) }} kWh &middot; Product {{ fmt_id(r.product) }} ton</div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-label">Product</div><div class="stat-num">{{ fmt_id(r.product, 0) }} <span class="unit">ton</span></div></div>
+        <div class="stat"><div class="stat-label">KWH</div><div class="stat-num">{{ fmt_id(r.kwh, 0) }} <span class="unit">kWh</span></div></div>
+      </div>
       {% endif %}
     </div>
     {% endfor %}
@@ -131,11 +142,11 @@
   {% if jam_pages > 1 %}
   <div class="pill-bar" style="margin-top:12px">
     {% if jam_page > 1 %}
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;hal={{ jam_page - 1 }}">‹ Lebih baru</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}&amp;hal={{ jam_page - 1 }}">‹ Lebih baru</a>
     {% endif %}
     <span class="hint">Halaman {{ jam_page }} dari {{ jam_pages }} — {{ jam_blok_lbl }}</span>
     {% if jam_page < jam_pages %}
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;hal={{ jam_page + 1 }}">Lebih lama ›</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}&amp;hal={{ jam_page + 1 }}">Lebih lama ›</a>
     {% endif %}
   </div>
   {% endif %}

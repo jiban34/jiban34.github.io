@@ -247,6 +247,13 @@ def overview_page():
 
 @app.route("/seec")
 def seec_page():
+    # Tab per plant (user 29 Nov 2026): satu plant per tab.
+    # Default Tuban 2 (kiln jalan; Tuban 1 stop sepanjang 2026).
+    tab = (request.args.get("tab", "") or "").strip().lower()
+    if tab not in ("tuban1", "tuban2"):
+        tab = "tuban2"
+    tab_label = TAB_LABEL[tab]
+    tab_units = dict(cloud_data.GROUPS)[tab_label]
     data = cloud_data.load_seec(request.args.get("dari", ""),
                                request.args.get("sampai", ""))
     jam_data = cloud_data.load_seec_hourly(
@@ -275,7 +282,9 @@ def seec_page():
         .strftime("%Y-%m-%d"),
         dari30_s=(today - datetime.timedelta(days=30))
         .strftime("%Y-%m-%d"),
-        cards=data.get("cards", []),
+        tab=tab, tab_label=tab_label,
+        cards=[g for g in data.get("cards", [])
+               if g["group"] == tab_label],
         jam_ok=jam_data.get("ok", False),
         jam_error=jam_data.get("error"),
         jam_note=jam_data.get("note"),
@@ -285,9 +294,12 @@ def seec_page():
         jam_sampai_lbl=jam_data.get("sampai_lbl", ""),
         jam_interval=jam_data.get("interval", 1),
         jam_interval_lbl=jam_data.get("interval_lbl", "1 Jam"),
-        jam_seec_charts=jam_data.get("seec_charts", []),
-        jam_kwh_charts=jam_data.get("kwh_charts", []),
-        jam_table=jam_data.get("table", []),
+        jam_seec_charts=[ch for ch in jam_data.get("seec_charts", [])
+                         if tab_label in ch.get("title", "")],
+        jam_kwh_charts=[ch for ch in jam_data.get("kwh_charts", [])
+                        if tab_label in ch.get("title", "")],
+        jam_table=[row for row in jam_data.get("table", [])
+                   if row["unit"] in tab_units],
         jam_page=jam_data.get("page", 1),
         jam_pages=jam_data.get("pages", 0),
         jam_blok_lbl=jam_data.get("blok_lbl", ""),

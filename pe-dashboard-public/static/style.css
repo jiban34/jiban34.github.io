@@ -154,6 +154,18 @@ a { color: var(--accent); }
 .seec-big .unit { font-size: .95rem; font-weight: 600; color: var(--muted); }
 .seec-stop { font-size: 1.35rem; font-weight: 700; color: var(--red); }
 .seec-sub { color: var(--muted); font-size: .88rem; }
+/* Stat Product / KWH per equipment (SEEC, user 29 Nov 2026): dua kolom
+   sama lebar, ukuran angka sama -- Product & KWH tampil proporsional,
+   bukan satu baris kecil yang timpang. */
+.stat-row { display: flex; gap: 10px; margin-top: 12px; }
+.stat-row .stat {
+  flex: 1; min-width: 0; background: #f4f6fb;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.stat-row .stat-label { color: var(--muted); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+.stat-row .stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+.stat-row .stat-num .unit { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .gauge-row { display: flex; gap: 18px; align-items: flex-start; }
 .gauge-row .gauge-box { flex: 1; min-width: 0; }
