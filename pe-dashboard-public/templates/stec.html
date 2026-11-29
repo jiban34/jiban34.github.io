@@ -40,12 +40,12 @@
     <div class="seec-sub">Kiln tidak berproduksi {{ c.row.tanggal_lbl }} (produksi 0 ton) — STEC tidak bisa dihitung. Nilai PBI-nya 0,00 semua, bukan kesalahan baca.</div>
     {% else %}
     <div class="hint">Per {{ c.row.tanggal_lbl }} — kCal/kg klinker</div>
-    <div class="seec-sub" style="margin-top:10px">STEC (Fusion — nilai tampil di dashboard GoPO)</div>
+    <div class="seec-sub" style="margin-top:10px">STEC</div>
     <div class="seec-big">{{ fmt_id(c.row.fusion) }} <span class="unit">kCal/kg</span></div>
     {% if c.row.fusion_atas is not none and c.row.fusion_bawah is not none %}
     <div class="seec-sub">CI 95%: {{ fmt_id(c.row.fusion_bawah) }} – {{ fmt_id(c.row.fusion_atas) }}</div>
     {% endif %}
-    <div class="seec-sub" style="margin-top:8px">Perhitungan Parameter (rumus PPT): <b>{{ fmt_id(c.row.parameter) }}</b></div>
+    <div class="seec-sub" style="margin-top:8px">Perhitungan Parameter: <b>{{ fmt_id(c.row.parameter) }}</b></div>
     <div class="seec-sub">Perhitungan Bahan Bakar: <b>{{ fmt_id(c.row.fuel) }}</b></div>
     <div class="seec-sub">Produksi: <b>{{ fmt_id(c.row.produksi, 0) }} ton</b>{% if c.row.batubara is not none %} &middot; Batubara {{ fmt_id(c.row.batubara) }}{% endif %}{% if c.row.af is not none %} &middot; AF {{ fmt_id(c.row.af) }}{% endif %}{% if c.row.ido is not none %} &middot; IDO {{ fmt_id(c.row.ido) }}{% endif %}</div>
     {% endif %}
@@ -57,7 +57,7 @@
 
 <div class="card" style="margin-bottom:18px">
   <h2>Tren STEC — {{ tab_label }}</h2>
-  <div class="hint">Tren STEC per jam (Fusion — nilai tampil di dashboard GoPO) — {{ dari_lbl }} s/d {{ sampai_lbl }} (kCal/kg klinker)</div>
+  <div class="hint">Tren STEC per jam — {{ dari_lbl }} s/d {{ sampai_lbl }} (kCal/kg klinker)</div>
   {% if plant_chart %}
   <div class="tren-chart">
     {% if plant_chart.plot %}<script type="application/json" class="tren-points">{{ plant_chart.plot | tojson }}</script>{% endif %}
@@ -73,17 +73,17 @@
     {% endfor %}
   </table>
   {% else %}
-  <div class="hint">Tidak ada data STEC (Fusion &gt; 0) pada rentang ini.</div>
+  <div class="hint">Tidak ada data STEC pada rentang ini.</div>
   {% endif %}
 </div>
 
 <div class="card">
   <h2>Detail harian — {{ tab_label }} — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
-  <div class="hint">Nilai aktual per hari. Parameter = rumus PPT (regresi suhu exit preheater, CO, dan TAD). Bahan Bakar = batubara + AF + IDO. Fusion = STEC yang tampil di dashboard GoPO. Nilai 0,00 = kiln stop hari itu (tidak berproduksi).</div>
+  <div class="hint">Nilai aktual per hari. Nilai 0,00 = kiln stop hari itu (tidak berproduksi).</div>
   {% if plant_rows %}
   <table class="pe-table" style="margin-top:12px">
     <thead>
-      <tr><th>Tanggal</th><th>Parameter (PPT)</th><th>Bahan Bakar</th><th>Fusion (STEC)</th><th>Produksi (ton)</th></tr>
+      <tr><th>Tanggal</th><th>Parameter</th><th>Bahan Bakar</th><th>Fusion</th><th>Produksi (ton)</th></tr>
     </thead>
     <tbody>
       {% for r in plant_rows %}
