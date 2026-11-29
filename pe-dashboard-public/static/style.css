@@ -166,6 +166,14 @@ a { color: var(--accent); }
 .stat-row .stat-label { color: var(--muted); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
 .stat-row .stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }
 .stat-row .stat-num .unit { font-size: .8rem; font-weight: 600; color: var(--muted); }
+.stat-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.stat-stack .stat {
+  background: #f4f6fb; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 8px 10px;
+}
+.stat-stack .stat-label { color: var(--muted); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+.stat-stack .stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+.stat-stack .stat-num .unit { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .gauge-row { display: flex; gap: 18px; align-items: flex-start; }
 .gauge-row .gauge-box { flex: 1; min-width: 0; }
