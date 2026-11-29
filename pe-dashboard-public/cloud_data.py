@@ -839,7 +839,7 @@ def load_stec(dari_s="", sampai_s=""):
     """Data STEC (dari stec_daily). Bentuk sama dgn stec_data.load_stec."""
     out = {"ok": False, "error": None, "note": None, "plants": {},
            "rows": [], "dari": None, "sampai": None, "latest": None,
-           "sumber": "Power BI STEC GoPO (stec_server3)",
+           "sumber": "Power BI COP_rev1",
            "diperbarui": ""}
     if not _sb_ok():
         out["error"] = _sb_err()

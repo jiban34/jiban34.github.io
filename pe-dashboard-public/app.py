@@ -16,7 +16,7 @@ Halaman (semua terbuka tanpa login, read-only terhadap data):
 Sumber data (read-only, via Supabase REST API + anon key):
   - seec_daily / seec_hourly (SEEC harian + per jam)
   - prod_daily / prod_hourly (produksi agregat per section)
-  - stec_daily (STEC: angka persis Power BI STEC GoPO)
+  - stec_daily (STEC: angka persis Power BI COP_rev1)
   Data di-sync per jam dari server plant oleh sync_to_supabase.py.
 
 TANPA LOGIN: dashboard ini public untuk siapa saja (keputusan user
@@ -321,7 +321,7 @@ def seec_page():
 @app.route("/stec")
 def stec_page():
     # v6 (29 Nov 2026): halaman STEC sendiri. Data = angka persis
-    # Power BI STEC GoPO dari cloud_data.json (di-upload manual),
+    # Power BI COP_rev1 dari cloud_data.json (di-upload manual),
     # bukan hitung ulang -- supaya hasilnya sama persis dengan PBI.
     data = cloud_data.load_stec(request.args.get("dari", ""),
                                request.args.get("sampai", ""))

@@ -20,7 +20,7 @@
 
 {% if not ok %}
 <div class="card"><b>⚠️ {{ error }}</b>
-<div class="hint">Halaman ini membaca stec_data.json di folder pe-dashboard — angka PERSIS dari Power BI STEC GoPO (model stec_server3), bukan hitung ulang. Cara isi: ambil nilai Perhitungan Parameter, Perhitungan Bahan Bakar, dan Fusion per plant dari halaman Tabel di report STEC GoPO, lalu tulis ke stec_data.json (satu baris per plant per tanggal).</div></div>
+<div class="hint">Halaman ini membaca stec_data.json di folder pe-dashboard — angka PERSIS dari Power BI COP_rev1 (halaman STEC), bukan hitung ulang. Cara isi: ambil nilai STEC + Preheater Exit Temp + TAD + Preheater Exit CO per plant dari halaman STEC di report COP_rev1, lalu tulis ke stec_data.json (satu baris per plant per tanggal). Fusion & Fuel tidak dipakai.</div></div>
 {% else %}
 {% if note %}<div class="hint" style="margin-bottom:12px">{{ note }}</div>{% endif %}
 
