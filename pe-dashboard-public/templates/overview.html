@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Overview — Tuban Energy Digital Plant{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block crumb %}Plant Overview &middot; {{ tab_label }} &middot; {{ tanggal_lbl }}{% endblock %}
+{% block topbar_right %}
+<form method="get" action="/" style="display:inline">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <input type="date" name="tanggal" value="{{ tanggal_s }}" style="padding:6px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font)">
+  <button class="btn" type="submit">Tampilkan</button>
+</form>
+{% endblock %}
+{% block content %}
+{% if seec_err %}<div class="card" style="margin-bottom:18px"><b>⚠️ {{ seec_err }}</b></div>{% endif %}
+{% if prod_err %}<div class="card" style="margin-bottom:18px"><b>⚠️ {{ prod_err }}</b></div>{% endif %}
+
+<div class="pe-tabs">
+  <a href="/?tanggal={{ tanggal_s }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
+  <a href="/?tanggal={{ tanggal_s }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+</div>
+
+<div class="pe-grid prod" style="margin-bottom:18px">
+  {% for g in prod_gauges %}
+  <div class="card">
+    <h2>{{ g.title }}</h2>
+    <div class="hint">Product hari ini — {{ tanggal_lbl }} (Ton)</div>
+    <div class="gauge-box">{{ g.svg | safe }}</div>
+  </div>
+  {% endfor %}
+  {% if not prod_gauges %}
+  <div class="card"><div class="hint">Tidak ada data product untuk tanggal ini.</div></div>
+  {% endif %}
+</div>
+
+<div class="pe-grid two" style="margin-bottom:18px">
+  <div class="card">
+    <h2>Productivity</h2>
+    <div class="hint">Produksi per jam — {{ hourly_date }} — {{ tab_label }} (Ton/jam)</div>
+    {% if hourly_chart %}
+    <div class="tren-chart">
+      {% if hourly_chart.plot %}<script type="application/json" class="tren-points">{{ hourly_chart.plot | tojson }}</script>{% endif %}
+      {{ hourly_chart.svg | safe }}
+    </div>
+    <table class="tren-sum">
+      {% for s in hourly_chart.series %}
+      <tr>
+        <td><b>{{ s.label }}</b></td>
+        <td>Terakhir: <b>{{ fmt_id(s.last) }} ton/jam</b></td>
+        <td>Total hari ini: <b>{{ fmt_id(s.total) }} ton</b></td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <div class="hint">Tidak ada data produksi per jam untuk tanggal ini.</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Efficiency</h2>
+    <div class="hint">SEEC FM rata-rata vs target {{ fmt_id(fm_target, 1) }} kWh/ton — {{ tab_label }}</div>
+    {% if gauge_svg %}
+    <div class="gauge-box">{{ gauge_svg | safe }}</div>
+    <div class="gauge-meta">
+      {{ fm_units_lbl }}, tertimbang produk.<br>
+      Hijau ≤ {{ fmt_id(fm_target, 1) }} (target) &middot; Kuning ≤ 40 &middot; Merah &gt; 40.<br>
+      Makin kecil SEEC, makin hemat energi.
+    </div>
+    {% else %}
+    <div class="hint">Tidak ada SEEC FM untuk tanggal ini.</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="pe-grid two">
+  <div class="card">
+    <h2>Quality — Komposisi Produksi</h2>
+    <div class="hint">Per {{ tanggal_lbl }} — {{ tab_label }} (ton)</div>
+    {% if donut_svg %}
+    <div style="max-width:300px;margin:0 auto">{{ donut_svg | safe }}</div>
+    <div class="legend">
+      {% for label, value, color in donut_segs %}
+      <span><span class="sw" style="background:{{ color }}"></span>{{ label }} — {{ fmt_id(value, 0) }} ton ({{ fmt_id(value / donut_total * 100, 0) }}%)</span>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="hint">Tidak ada data produksi untuk tanggal ini.</div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Unit {{ tab_label }}</h2>
+    <div class="hint">Per {{ tanggal_lbl }} — detail per unit</div>
+    {% if unit_rows %}
+    <table class="pe-table">
+      <thead>
+        <tr><th>Unit</th><th>Product (ton)</th><th>KWH (kWh)</th><th>SEEC (kWh/ton)</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in unit_rows %}
+        <tr>
+          <td><b>{{ r.unit }}</b></td>
+          <td>{% if r.product is not none %}{{ fmt_id(r.product, 0) }}{% else %}—{% endif %}</td>
+          <td>{% if r.kwh is not none %}{{ fmt_id(r.kwh, 0) }}{% else %}—{% endif %}</td>
+          <td>{% if r.seec is not none %}{{ fmt_id(r.seec) }}{% else %}—{% endif %}</td>
+          <td>{% if r.running %}🟢 Jalan{% else %}🅾️ Stop{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="hint">Tidak ada data SEEC untuk tanggal ini.</div>
+    {% endif %}
+    <div class="hint" style="margin-top:12px">
+      Detail lengkap: <a href="/seec">SEEC</a> &middot; <a href="/product">Product Plant</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/tracker.js"></script>
+{% endblock %}

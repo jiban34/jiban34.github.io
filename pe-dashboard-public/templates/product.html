@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Product Plant — Tuban Energy Digital Plant{% endblock %}
+{% block heading %}Product Plant{% endblock %}
+{% block crumb %}Kiln, Raw Mill, Coal Mill, Finish Mill{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:18px">
+  <form class="controls" method="get" action="/product">
+    <label>Dari <input type="date" name="dari" value="{{ dari_s }}"></label>
+    <label>Sampai <input type="date" name="sampai" value="{{ sampai_s }}"></label>
+    <button class="btn" type="submit">Tampilkan</button>
+  </form>
+  <div class="pill-bar">
+    <a href="/product?dari={{ today_s }}&amp;sampai={{ today_s }}">Hari ini</a>
+    <a href="/product?dari={{ kemarin_s }}&amp;sampai={{ kemarin_s }}">Kemarin</a>
+    <a href="/product?dari={{ dari7_s }}&amp;sampai={{ today_s }}">7 hari</a>
+    <a href="/product?dari={{ dari30_s }}&amp;sampai={{ today_s }}">30 hari</a>
+  </div>
+</div>
+
+{% if not ok %}
+<div class="card"><b>⚠️ {{ error }}</b>
+<div class="hint">Halaman ini membaca arsip sampler (tabel samples di shift.db). Bila sampler belum pernah jalan, halaman ini belum bisa menampilkan apa-apa.</div></div>
+{% else %}
+{% if note %}<div class="hint" style="margin-bottom:12px">{{ note }}</div>{% endif %}
+{% if tersedia_sejak %}<div class="hint" style="margin-bottom:12px">Arsip sampel shift tersedia sejak {{ fmt_full(tersedia_sejak) }} (data sebelum itu tidak ada — tanpa backfill).</div>{% endif %}
+{% if clamped %}<div class="hint" style="margin-bottom:12px">Rentang dibatasi 31 hari (arsip sampel shift 30 hari).</div>{% endif %}
+
+{% if gauges %}
+<div class="card" style="margin-bottom:18px">
+  <h2>Produksi — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
+  <div class="hint">Baris "kemarin" = total hari {{ kemarin_lbl }} (Last Day, dari arsip sampel — sama seperti kolom Last Day di tab Shift). ❓ = tidak ada sampel yang cukup.</div>
+  <div class="mon-grid" style="margin-top:14px">
+    {% for g in gauges %}
+    <div class="card">
+      <h3>{{ g.section }}</h3>
+      {% for r in g.rows %}
+      <div style="display:flex;justify-content:space-between;padding:3px 0">
+        <span>{{ r.label }}</span><b>{{ fmt_id(r.total, 2) }} {{ r.unit }}</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:3px 0;color:var(--muted);font-size:.88rem">
+        <span>{{ r.label }} kemarin</span><b>{{ fmt_id(r.kemarin, 2) }} {{ r.unit }}</b>
+      </div>
+      {% endfor %}
+      {% for r in g.rows %}
+      {% if r.kind == 'PRODUCT' and prod_max and r.total is not none %}
+      <div style="height:10px;background:#e8edf3;border-radius:6px;overflow:hidden;margin:8px 2px 2px 2px">
+        <span style="display:block;height:100%;background:var(--accent);border-radius:6px;width:{{ (r.total / prod_max * 100) | round(1) }}%"></span>
+      </div>
+      <div style="font-size:.8rem;color:var(--muted);padding:0 2px">PRODUCT {{ fmt_id(r.total, 2) }} dari max {{ fmt_id(prod_max, 2) }} {{ r.unit }}</div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if daily_chart %}
+<div class="card" style="margin-bottom:18px">
+  <h2>Produksi Harian (Ton/hari)</h2>
+  <div class="tren-chart">
+    <table class="tren-sum">
+      {% for s in daily_chart.series %}
+      <tr>
+        <td><b>{{ s.label }}</b></td>
+        <td>Terakhir: <b>{{ fmt_id(s.last, 2) }} ton</b></td>
+        <td>Total rentang: <b>{{ fmt_id(s.total, 2) }} ton</b></td>
+        <td>Max: <b>{{ fmt_id(s.max, 2) }} ton</b>{% if s.max_ts %} pada {{ fmt_full(s.max_ts) }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if daily_chart.plot %}<script type="application/json" class="tren-points">{{ daily_chart.plot | tojson }}</script>{% endif %}
+    {{ daily_chart.svg | safe }}
+  </div>
+</div>
+{% endif %}
+
+{% if hourly.chart %}
+<div class="card">
+  <h2>Produksi per Jam — {{ hourly.date.strftime('%d-%m-%Y') }}</h2>
+  <div class="tren-chart">
+    <table class="tren-sum">
+      {% for s in hourly.chart.series %}
+      <tr>
+        <td><b>{{ s.label }}</b></td>
+        <td>Total hari itu: <b>{{ fmt_id(s.total, 2) }} Ton</b></td>
+        <td>Jam tertinggi: <b>{{ fmt_id(s.max, s.decimals) }} Ton/jam</b>{% if s.max_ts %} pada {{ fmt_full(s.max_ts) }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if hourly.chart.plot %}<script type="application/json" class="tren-points">{{ hourly.chart.plot | tojson }}</script>{% endif %}
+    {{ hourly.chart.svg | safe }}
+  </div>
+  <div class="hint">Terisi {{ hourly.hours_with_data }}/24 jam. Sampler shift mencatat beberapa kali sehari (bukan tiap menit), jadi jam tanpa sampel tampil kosong — itu bukan nol. Tip: arahkan kursor ke grafik (atau sentuh dan geser di HP) untuk melihat nilai pada titik itu.</div>
+</div>
+{% elif gauges %}
+<div class="hint">Tidak ada data produksi per jam pada {{ hourly.date.strftime('%d-%m-%Y') }} (jam-jamnya belum punya sampel pembatas).</div>
+{% endif %}
+
+<div class="hint" style="margin-top:14px">Sumber: tabel samples (totalizer Shift, arsip 30 hari) di shift.db. Grafik dirender server (SVG, tanpa library eksternal) sehingga tetap tampil lewat tunnel SSH tanpa internet. Garis putus = jeda sampel (sampler sempat berhenti).</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/tracker.js"></script>
+{% endblock %}

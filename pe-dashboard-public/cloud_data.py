@@ -1,0 +1,826 @@
+"""cloud_data.py -- loader data PE Dashboard Public (Vercel + Supabase).
+
+Pengganti seec_data.py / prod_data.py / stec_data.py untuk deployment
+PUBLIC: data dibaca dari Supabase (Postgres) via REST API (anon key,
+read-only, RLS public read), BUKAN dari SQLite lokal server plant.
+
+Fungsi + bentuk kembalian SAMA PERSIS dengan loader server, supaya
+rute + template Flask tidak berubah:
+  load_seec(dari, sampai)          -> dict {ok, cards, ...}
+  load_seec_hourly(dari, sampai, interval, page) -> dict {ok, ...}
+  daily_product_max(sampai, days)  -> {unit: max}
+  load_product(dari, sampai, tuban) -> dict {ok, gauges, ...}
+  load_stec(dari, sampai)          -> dict {ok, plants, rows, ...}
+  _fmt_id / _fmt / _fmt_full / _fmt_day (format angka gaya Indonesia)
+
+Sumber (di-sync per jam dari server plant oleh sync_to_supabase.py):
+  seec_daily  (tanggal, unit, product_ton, kwh, seec)
+  seec_hourly (tanggal, jam, unit, kwh, product_ton)
+  prod_daily  (tanggal, section, kind, total)
+  prod_hourly (tanggal, jam, section, kind, total)
+  stec_daily  (tanggal, plant, parameter, fuel, fusion, ...)
+
+Env yang dibutuhkan (di Vercel: Project Settings -> Environment Variables):
+  SUPABASE_URL       (mis. https://xxx.supabase.co)
+  SUPABASE_ANON_KEY  (anon/public key -- hanya baca, aman dipublish)
+"""
+
+import datetime
+import json
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from chart import (
+    PALETTE, _chart_geom, _fmt, _fmt_full, _segments, svg_chart,
+)
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+
+MAX_RANGE_DAYS = 31   # rentang tanggal maks
+DEFAULT_DAYS = 7      # default: 7 hari terakhir
+DEC_SEEC = 2          # desimal SEEC (kWh/ton)
+DEC_KWH = 2           # desimal KWH
+DEC_TON = 2           # desimal ton produksi
+
+# Urutan tampil (sama dengan bot /seec): Tuban 1 lalu Tuban 2.
+ORDER = [
+    "Limestone 1", "Clay 1", "RM 1", "Kiln 1", "CM 1", "NCM",
+    "FM 1", "FM 2", "FM 9",
+    "Limestone 2", "Clay 2", "RM 2", "Kiln 2", "CM 2", "FM 3", "FM 4",
+]
+# Unit tanpa SEEC di Power BI (hanya KWH).
+NO_SEEC = {"CM 1", "CM 2", "NCM"}
+GROUPS = [("Tuban 1", ORDER[:9]), ("Tuban 2", ORDER[9:])]
+INTERVALS = [1, 3, 8, 16, 24]  # jam; 24 = 1 hari
+PLANTS = ["Tuban 1", "Tuban 2"]
+
+
+# ------------------------------------------------------------------ util
+def _fmt_id(x, dec=2):
+    """Angka -> string gaya Indonesia (titik ribuan, koma desimal)."""
+    if x is None:
+        return "❓"
+    if dec == 0:
+        return "{:,}".format(int(round(x))).replace(",", ".")
+    s = ("%.*f" % (dec, x)).replace(".", ",")
+    ip, _, fp = s.partition(",")
+    ip = "{:,}".format(int(ip)).replace(",", ".")
+    return ip + "," + fp
+
+
+def _parse_date(s, default):
+    try:
+        return datetime.datetime.strptime(
+            (s or "").strip(), "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return default
+
+
+def _fmt_day(d):
+    return d.strftime("%d-%m-%Y")
+
+
+def _noon_ts(d):
+    return datetime.datetime(d.year, d.month, d.day, 12).timestamp()
+
+
+def _parse_interval(s, default=1):
+    try:
+        v = int(s) if isinstance(s, int) else int((s or "").strip())
+    except (ValueError, TypeError):
+        return default
+    return v if v in INTERVALS else default
+
+
+def _interval_lbl(interval):
+    return "1 Hari" if interval == 24 else "%d Jam" % interval
+
+
+# ------------------------------------------------------------------ Supabase
+def _sb_select(table, select="*", filters=None, order=None, limit=1000):
+    """GET semua baris dari Supabase REST API (paginasi otomatis).
+
+    filters: list [(kolom, "op.nilai")] -- list supaya kolom yang sama
+    bisa difilter dua kali, mis. [("tanggal", "gte.2026-11-01"),
+    ("tanggal", "lte.2026-11-30")].
+    Kembali list[dict]. Raise RuntimeError bila config/API gagal.
+    """
+    if not SUPABASE_URL or not SUPABASE_ANON_KEY:
+        raise RuntimeError("SUPABASE_URL / SUPABASE_ANON_KEY belum diset")
+    rows = []
+    offset = 0
+    while True:
+        q = [("select", select), ("limit", str(limit)),
+             ("offset", str(offset))]
+        if filters:
+            q.extend(filters)
+        if order:
+            q.append(("order", order))
+        url = "%s/rest/v1/%s?%s" % (
+            SUPABASE_URL, table, urllib.parse.urlencode(q))
+        req = urllib.request.Request(url, method="GET")
+        req.add_header("apikey", SUPABASE_ANON_KEY)
+        req.add_header("Authorization", "Bearer " + SUPABASE_ANON_KEY)
+        req.add_header("Accept", "application/json")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                chunk = json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", "replace")[:300]
+            raise RuntimeError("Supabase %s gagal (HTTP %d): %s"
+                               % (table, e.code, body))
+        except urllib.error.URLError as e:
+            raise RuntimeError("Supabase %s tidak terjangkau: %s"
+                               % (table, e.reason))
+        if not isinstance(chunk, list):
+            raise RuntimeError("Supabase %s: respons bukan list" % table)
+        rows.extend(chunk)
+        if len(chunk) < limit:
+            break
+        offset += len(chunk)
+    return rows
+
+
+def _sb_ok():
+    return bool(SUPABASE_URL and SUPABASE_ANON_KEY)
+
+
+def _sb_err():
+    return ("Data cloud (Supabase) belum dikonfigurasi -- set "
+            "SUPABASE_URL + SUPABASE_ANON_KEY di environment.")
+
+
+# ------------------------------------------------------------------ SEEC harian
+def load_seec(dari_s="", sampai_s="", now=None):
+    """Data SEEC Trend untuk rentang tanggal (dari seec_daily)."""
+    today = (now or datetime.datetime.now()).date()
+    sampai = _parse_date(sampai_s, today)
+    dari = _parse_date(dari_s, today - datetime.timedelta(days=DEFAULT_DAYS - 1))
+    if sampai < dari:
+        dari, sampai = sampai, dari
+    clamped = False
+    if (sampai - dari).days > MAX_RANGE_DAYS - 1:
+        sampai = dari + datetime.timedelta(days=MAX_RANGE_DAYS - 1)
+        clamped = True
+    ndays = (sampai - dari).days + 1
+    day_list = [dari + datetime.timedelta(days=i) for i in range(ndays)]
+    ds0 = dari.strftime("%Y-%m-%d")
+    ds1 = sampai.strftime("%Y-%m-%d")
+
+    if not _sb_ok():
+        return {"ok": False, "dari": dari, "sampai": sampai,
+                "error": _sb_err()}
+    try:
+        rows = _sb_select(
+            "seec_daily", "tanggal,unit,product_ton,kwh,seec",
+            [("tanggal", "gte.%s" % ds0), ("tanggal", "lte.%s" % ds1)],
+            order="tanggal.asc,unit.asc")
+        first = _sb_select("seec_daily", "tanggal",
+                           {}, order="tanggal.asc", limit=1)
+    except RuntimeError as e:
+        return {"ok": False, "dari": dari, "sampai": sampai,
+                "error": str(e)}
+
+    by_day = {}
+    for r in rows:
+        by_day.setdefault(r["tanggal"], {})[r["unit"]] = {
+            "product": r.get("product_ton"), "kwh": r.get("kwh"),
+            "seec": r.get("seec"),
+        }
+    tersedia_sejak = None
+    if first:
+        try:
+            tersedia_sejak = datetime.datetime.strptime(
+                first[0]["tanggal"], "%Y-%m-%d").date()
+        except ValueError:
+            tersedia_sejak = None
+
+    latest = None
+    for d in reversed(day_list):
+        if d.strftime("%Y-%m-%d") in by_day:
+            latest = d
+            break
+
+    cards = []
+    if latest is not None:
+        ld = by_day[latest.strftime("%Y-%m-%d")]
+        for gname, gunits in GROUPS:
+            grows = []
+            for u in gunits:
+                r = ld.get(u)
+                if r is None:
+                    grows.append({"unit": u, "seec": None, "kwh": None,
+                                  "product": None, "running": False,
+                                  "ada": False})
+                    continue
+                prod = r["product"]
+                grows.append({
+                    "unit": u, "seec": r["seec"], "kwh": r["kwh"],
+                    "product": prod,
+                    "running": bool(prod and prod > 0),
+                    "ada": True,
+                })
+            cards.append({"group": gname, "rows": grows})
+
+    def _series(units, field, decimals):
+        out = []
+        for u in units:
+            pts = []
+            for d in day_list:
+                r = by_day.get(d.strftime("%Y-%m-%d"), {}).get(u)
+                if r is None:
+                    continue
+                v = r[field]
+                if v is None:
+                    continue
+                pts.append((_noon_ts(d), round(v, decimals)))
+            if not pts:
+                continue
+            pts.sort()
+            span_b = ((pts[-1][0] - pts[0][0]) / max(1, len(pts) - 1)
+                      if len(pts) > 1 else 0)
+            vals = [v for _, v in pts]
+            out.append({
+                "key": "%s_%s" % (field, u), "label": u, "decimals": decimals,
+                "color": PALETTE[len(out) % len(PALETTE)],
+                "points": pts, "segments": _segments(pts, span_b),
+                "last": vals[-1] if vals else None,
+                "total": round(sum(vals), decimals) if vals else None,
+                "max": max(vals) if vals else None,
+                "max_ts": (pts[vals.index(max(vals))][0] if vals else None),
+            })
+        return out
+
+    def _chart(title, series, span):
+        if not series:
+            return None
+        chart = {"title": title, "series": series}
+        all_pts = [(ts, v) for s in series
+                   for seg in s["segments"] for ts, v in seg]
+        plot = None
+        if all_pts:
+            plot = {
+                "geom": _chart_geom(all_pts),
+                "series": [{
+                    "label": s["label"], "decimals": s["decimals"],
+                    "color": s["color"],
+                    "points": [[ts, v] for ts, v in s["points"]],
+                } for s in series],
+            }
+        return {"title": title, "svg": svg_chart(chart, span),
+                "series": series, "plot": plot}
+
+    span = int(ndays * 86400)
+    seec_charts = []
+    kwh_charts = []
+    for gname, gunits in GROUPS:
+        s_series = _series([u for u in gunits if u not in NO_SEEC],
+                           "seec", DEC_SEEC)
+        ch = _chart("SEEC — %s (kWh/ton)" % gname, s_series, span)
+        if ch:
+            seec_charts.append(ch)
+        k_series = _series(gunits, "kwh", DEC_KWH)
+        ch = _chart("KWH — %s (kWh)" % gname, k_series, span)
+        if ch:
+            kwh_charts.append(ch)
+
+    table = []
+    for d in reversed(day_list):
+        ds = d.strftime("%Y-%m-%d")
+        for u in ORDER:
+            r = by_day.get(ds, {}).get(u)
+            if r is None:
+                continue
+            table.append({"tanggal": d, "tanggal_s": ds, "unit": u,
+                          "seec": r["seec"], "kwh": r["kwh"],
+                          "product": r["product"]})
+
+    note = None
+    if tersedia_sejak and tersedia_sejak > dari:
+        note = ("History SEEC tersedia sejak %s — rentang ini menampilkan "
+                "semua data yang ada (tanpa backfill)."
+                % _fmt_day(tersedia_sejak))
+    if latest is None:
+        note = ((note + " " if note else "") +
+                "Tidak ada data SEEC dalam rentang %s s/d %s."
+                % (_fmt_day(dari), _fmt_day(sampai)))
+    return {"ok": True, "dari": dari, "sampai": sampai,
+            "dari_s": ds0, "sampai_s": ds1,
+            "clamped": clamped, "days": day_list,
+            "latest": latest, "cards": cards,
+            "seec_charts": seec_charts, "kwh_charts": kwh_charts,
+            "table": table, "note": note,
+            "tersedia_sejak": tersedia_sejak}
+
+
+def daily_product_max(sampai, days=30):
+    """Max product_ton harian per unit dalam `days` hari terakhir."""
+    if not _sb_ok():
+        return {}
+    dari = sampai - datetime.timedelta(days=days - 1)
+    try:
+        rows = _sb_select(
+            "seec_daily", "unit,product_ton",
+            [("tanggal", "gte.%s" % dari.strftime("%Y-%m-%d")),
+             ("tanggal", "lte.%s" % sampai.strftime("%Y-%m-%d"))],
+            order="unit.asc")
+    except RuntimeError:
+        return {}
+    out = {}
+    for r in rows:
+        v = r.get("product_ton")
+        if v is None:
+            continue
+        u = r["unit"]
+        out[u] = v if u not in out else max(out[u], v)
+    return {u: (m if m is not None else 0.0) for u, m in out.items()}
+
+
+# ------------------------------------------------------------------ SEEC per interval
+def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None):
+    """Data SEEC Trend per interval (dari seec_hourly)."""
+    today = (now or datetime.datetime.now()).date()
+    sampai = _parse_date(sampai_s, today)
+    dari = _parse_date(dari_s, today)
+    if sampai < dari:
+        dari, sampai = sampai, dari
+    if (sampai - dari).days > MAX_RANGE_DAYS - 1:
+        sampai = dari + datetime.timedelta(days=MAX_RANGE_DAYS - 1)
+    ds0 = dari.strftime("%Y-%m-%d")
+    ds1 = sampai.strftime("%Y-%m-%d")
+    interval = _parse_interval(interval, 1)
+    ilbl = _interval_lbl(interval)
+    base_ts = datetime.datetime(dari.year, dari.month, dari.day).timestamp()
+    base = {"dari": dari, "sampai": sampai, "dari_s": ds0, "sampai_s": ds1,
+            "dari_lbl": _fmt_day(dari), "sampai_lbl": _fmt_day(sampai),
+            "interval": interval, "interval_lbl": ilbl}
+
+    if not _sb_ok():
+        return dict(base, ok=False, error=_sb_err())
+    try:
+        rows = _sb_select(
+            "seec_hourly", "tanggal,jam,unit,kwh,product_ton",
+            [("tanggal", "gte.%s" % ds0), ("tanggal", "lte.%s" % ds1)],
+            order="tanggal.asc,jam.asc,unit.asc")
+    except RuntimeError as e:
+        return dict(base, ok=False, error=str(e))
+
+    def _block_idx(tanggal_s, jam):
+        d = datetime.datetime.strptime(tanggal_s, "%Y-%m-%d").date()
+        total_jam = (d - dari).days * 24 + jam
+        return total_jam // interval
+
+    def _block_ts(bi):
+        return base_ts + bi * interval * 3600
+
+    def _block_lbl(bi):
+        t0 = datetime.datetime.fromtimestamp(_block_ts(bi))
+        t1 = datetime.datetime.fromtimestamp(
+            _block_ts(bi) + interval * 3600)
+        if interval == 24:
+            return t0.strftime("%d-%m-%Y")
+        return "%s %s-%s" % (t0.strftime("%d-%m"),
+                             t0.strftime("%H:%M"), t1.strftime("%H:%M"))
+
+    by_block = {}
+    for r in rows:
+        bi = _block_idx(r["tanggal"], r["jam"])
+        kwh = r.get("kwh") or 0.0
+        prod = r.get("product_ton") or 0.0
+        b = by_block.setdefault(bi, {}).setdefault(
+            r["unit"], {"kwh": 0.0, "product": 0.0})
+        b["kwh"] += kwh
+        b["product"] += prod
+    for b in by_block.values():
+        for u in b:
+            prod = b[u]["product"]
+            b[u]["seec"] = (b[u]["kwh"] / prod) if prod and prod > 0 else None
+    blocks = sorted(by_block.keys())
+
+    def _series(units, field, decimals):
+        out = []
+        for u in units:
+            pts = []
+            for bi in blocks:
+                r = by_block.get(bi, {}).get(u)
+                if r is None:
+                    continue
+                v = r[field]
+                if v is None:
+                    continue
+                pts.append((_block_ts(bi), round(v, decimals)))
+            if not pts:
+                continue
+            pts.sort()
+            span_b = ((pts[-1][0] - pts[0][0]) / max(1, len(pts) - 1)
+                      if len(pts) > 1 else 0)
+            vals = [v for _, v in pts]
+            out.append({
+                "key": "jam_%s_%s" % (field, u), "label": u,
+                "decimals": decimals,
+                "color": PALETTE[len(out) % len(PALETTE)],
+                "points": pts, "segments": _segments(pts, span_b),
+                "last": vals[-1] if vals else None,
+                "total": round(sum(vals), decimals) if vals else None,
+                "max": max(vals) if vals else None,
+                "max_ts": (pts[vals.index(max(vals))][0] if vals else None),
+            })
+        return out
+
+    def _chart(title, series, span):
+        if not series:
+            return None
+        chart = {"title": title, "series": series}
+        all_pts = [(ts, v) for s in series
+                   for seg in s["segments"] for ts, v in seg]
+        plot = None
+        if all_pts:
+            plot = {
+                "geom": _chart_geom(all_pts),
+                "series": [{
+                    "label": s["label"], "decimals": s["decimals"],
+                    "color": s["color"],
+                    "points": [[ts, v] for ts, v in s["points"]],
+                } for s in series],
+            }
+        return {"title": title, "svg": svg_chart(chart, span),
+                "series": series, "plot": plot}
+
+    ndays = (sampai - dari).days + 1
+    span = int(ndays * 86400)
+    seec_charts = []
+    kwh_charts = []
+    for gname, gunits in GROUPS:
+        s_series = _series([u for u in gunits if u not in NO_SEEC],
+                           "seec", DEC_SEEC)
+        ch = _chart("SEEC per %s — %s (kWh/ton)" % (ilbl, gname),
+                    s_series, span)
+        if ch:
+            seec_charts.append(ch)
+        k_series = _series(gunits, "kwh", DEC_KWH)
+        ch = _chart("KWH per %s — %s (kWh)" % (ilbl, gname),
+                    k_series, span)
+        if ch:
+            kwh_charts.append(ch)
+
+    try:
+        page = int(page)
+    except (ValueError, TypeError):
+        page = 1
+    pages = len(blocks)
+    if pages == 0:
+        page = 1
+        page_block = None
+    else:
+        page = max(1, min(page, pages))
+        page_block = blocks[-page]
+    table = []
+    blok_lbl = None
+    if page_block is not None:
+        blok_lbl = _block_lbl(page_block)
+        for u in ORDER:
+            r = by_block.get(page_block, {}).get(u)
+            if r is None:
+                continue
+            table.append({"blok": blok_lbl, "unit": u,
+                          "seec": r["seec"], "kwh": r["kwh"],
+                          "product": r["product"]})
+
+    note = None
+    if not blocks:
+        note = ("Tidak ada data SEEC per %s dalam rentang %s s/d %s."
+                % (ilbl.lower(), _fmt_day(dari), _fmt_day(sampai)))
+    return dict(base, ok=True, seec_charts=seec_charts,
+                kwh_charts=kwh_charts, table=table, page=page,
+                pages=pages, blok_lbl=blok_lbl, note=note)
+
+
+# ------------------------------------------------------------------ Product
+def _section_tuban(name):
+    """Nama section -> 'tuban1' / 'tuban2' / None (sama dgn prod_data)."""
+    n = (name or "").upper()
+    if "TUBAN 1" in n:
+        return "tuban1"
+    if "TUBAN 2" in n:
+        return "tuban2"
+    if "NCM" in n or "ATOX" in n or "NEW COAL" in n:
+        return "tuban1"
+    m = re.search(r"(\d+)\s*$", n)
+    if not m:
+        return None
+    num = int(m.group(1))
+    if "FINISH" in n or re.search(r"\bFM\b", n):
+        if num in (1, 2, 9):
+            return "tuban1"
+        if num in (3, 4):
+            return "tuban2"
+        return None
+    if num == 1:
+        return "tuban1"
+    if num == 2:
+        return "tuban2"
+    return None
+
+
+def _section_rank(name):
+    """Urutan tampil section (sama dgn Overview server)."""
+    n = (name or "").upper().strip()
+    if "KILN" in n:
+        kind = "kiln"
+    elif n.startswith("RM") or "RAW MILL" in n:
+        kind = "rm"
+    elif "COAL MILL" in n:
+        kind = "cm"
+    elif "FINISH MILL" in n or re.search(r"\bFM\b", n):
+        kind = "fm"
+    elif "LIMESTONE" in n:
+        kind = "limestone"
+    elif "CLAY" in n:
+        kind = "clay"
+    elif "NCM" in n or "ATOX" in n:
+        kind = "ncm"
+    else:
+        return (99, 0)
+    m = re.search(r"(\d+)\s*$", n)
+    num = int(m.group(1)) if m else 0
+    rank = {"rm": 0, "kiln": 1, "cm": 2, "fm": 3,
+            "limestone": 4, "clay": 5, "ncm": 6}.get(kind, 99)
+    return (rank, num)
+
+
+def load_product(dari_s="", sampai_s="", now=None, tuban=None):
+    """Data Product Plant untuk rentang tanggal (dari prod_daily/hourly)."""
+    today = (now or datetime.datetime.now()).date()
+    dari = _parse_date(dari_s, today)
+    sampai = _parse_date(sampai_s, today)
+    if sampai < dari:
+        dari, sampai = sampai, dari
+    clamped = False
+    if (sampai - dari).days > MAX_RANGE_DAYS - 1:
+        sampai = dari + datetime.timedelta(days=MAX_RANGE_DAYS - 1)
+        clamped = True
+    ndays = (sampai - dari).days + 1
+    day_list = [dari + datetime.timedelta(days=i) for i in range(ndays)]
+    ds0 = dari.strftime("%Y-%m-%d")
+    ds1 = sampai.strftime("%Y-%m-%d")
+    base = {"dari": dari, "sampai": sampai, "dari_s": ds0,
+            "sampai_s": ds1, "clamped": clamped, "days": day_list}
+
+    if not _sb_ok():
+        return dict(base, ok=False, error=_sb_err())
+    try:
+        # Satu hari sebelum rentang (untuk "kemarin" di gauge).
+        dmin = (dari - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+        draw = _sb_select(
+            "prod_daily", "tanggal,section,kind,total",
+            [("tanggal", "gte.%s" % dmin), ("tanggal", "lte.%s" % ds1)],
+            order="tanggal.asc,section.asc")
+        hrow = _sb_select(
+            "prod_hourly", "tanggal,jam,section,kind,total",
+            [("tanggal", "eq.%s" % ds1)],
+            order="jam.asc,section.asc")
+        first = _sb_select("prod_daily", "tanggal",
+                           {}, order="tanggal.asc", limit=1)
+    except RuntimeError as e:
+        return dict(base, ok=False, error=str(e))
+
+    # by_day[date][section][kind] = total ; kemarin = hari sebelum dari.
+    by_day = {}
+    for r in draw:
+        by_day.setdefault(r["tanggal"], {}).setdefault(
+            r["section"], {})[r["kind"]] = r.get("total")
+    kemarin_ds = (dari - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+    sections = sorted({s for d in by_day.values() for s in d},
+                      key=_section_rank)
+    if tuban in ("tuban1", "tuban2"):
+        sections = [s for s in sections if _section_tuban(s) == tuban]
+
+    gauges = []
+    prod_max = None
+    for s in sections:
+        rows = []
+        for kind in ("FEED", "PRODUCT"):
+            tot = None
+            any_day = False
+            for d in day_list:
+                v = by_day.get(d.strftime("%Y-%m-%d"), {}).get(s, {}).get(kind)
+                if v is not None:
+                    tot = (tot or 0.0) + v
+                    any_day = True
+            kem = by_day.get(kemarin_ds, {}).get(s, {}).get(kind)
+            label = ("Clinker Prod Today" if kind == "PRODUCT"
+                     and "KILN" in s.upper()
+                     else "%s %s" % (kind, s))
+            rows.append({"kind": kind, "label": label, "unit": "ton",
+                         "total": tot if any_day else None,
+                         "kemarin": kem})
+        if not any(r["total"] is not None for r in rows):
+            # Section tanpa data sama sekali di rentang ini -- tetap
+            # tampil bila ada baris (supaya gauge kosong konsisten).
+            if not rows:
+                continue
+        for r in rows:
+            if r["kind"] == "PRODUCT" and r["total"] is not None:
+                prod_max = r["total"] if prod_max is None \
+                    else max(prod_max, r["total"])
+        gauges.append({"section": s, "rows": rows})
+
+    # Grafik produksi per jam: hari terakhir rentang, seri PRODUCT.
+    jam_day = sampai
+    h0 = datetime.datetime(
+        jam_day.year, jam_day.month, jam_day.day).timestamp()
+    by_hour = {}
+    for r in hrow:
+        if r.get("kind") != "PRODUCT":
+            continue
+        by_hour.setdefault(r["section"], {})[r["jam"]] = r.get("total")
+    hourly_series = []
+    for s in sections:
+        pts = []
+        for h in sorted(by_hour.get(s, {})):
+            v = by_hour[s][h]
+            if v is not None:
+                pts.append((h0 + h * 3600, round(v, DEC_TON)))
+        if not pts:
+            continue
+        pts.sort()
+        span_b = ((pts[-1][0] - pts[0][0]) / max(1, len(pts) - 1)
+                  if len(pts) > 1 else 0)
+        vals = [v for _, v in pts]
+        hourly_series.append({
+            "key": "prod_%s" % s, "label": s, "decimals": DEC_TON,
+            "color": PALETTE[len(hourly_series) % len(PALETTE)],
+            "points": pts, "segments": _segments(pts, span_b),
+            "last": vals[-1] if vals else None,
+            "total": round(sum(vals), DEC_TON) if vals else None,
+            "max": max(vals) if vals else None,
+            "max_ts": (pts[vals.index(max(vals))][0] if vals else None),
+        })
+    hours_with_data = len({int((ts - h0) // 3600)
+                           for s in hourly_series for ts, _ in s["points"]})
+
+    def _chart_block(chart, span):
+        all_pts = [(ts, v) for s in chart["series"]
+                   for seg in s["segments"] for ts, v in seg]
+        plot = None
+        if all_pts:
+            plot = {
+                "geom": _chart_geom(all_pts),
+                "series": [{
+                    "label": s["label"], "decimals": s["decimals"],
+                    "color": s["color"],
+                    "points": [[ts, v] for ts, v in s["points"]],
+                } for s in chart["series"]],
+            }
+        return {"title": chart["title"], "svg": svg_chart(chart, span),
+                "series": chart["series"], "plot": plot}
+
+    hourly_chart_block = None
+    if hourly_series:
+        hourly_chart_block = _chart_block(
+            {"title": "Produksi per Jam — %s (Ton/jam)"
+                      % _fmt_day(jam_day),
+             "series": hourly_series}, 86400)
+
+    # Tren produksi HARIAN: seri PRODUCT per section, titik tengah hari.
+    span = int(ndays * 86400)
+    daily_series = []
+    for s in sections:
+        pts = []
+        for d in day_list:
+            v = by_day.get(d.strftime("%Y-%m-%d"), {}).get(s, {}).get("PRODUCT")
+            if v is not None:
+                pts.append((_noon_ts(d), round(v, DEC_TON)))
+        if not pts:
+            continue
+        pts.sort()
+        span_b = ((pts[-1][0] - pts[0][0]) / max(1, len(pts) - 1)
+                  if len(pts) > 1 else 0)
+        vals = [v for _, v in pts]
+        daily_series.append({
+            "key": "day_%s" % s, "label": s, "decimals": DEC_TON,
+            "color": PALETTE[len(daily_series) % len(PALETTE)],
+            "points": pts, "segments": _segments(pts, span_b),
+            "last": vals[-1] if vals else None,
+            "total": round(sum(vals), DEC_TON) if vals else None,
+            "max": max(vals) if vals else None,
+            "max_ts": (pts[vals.index(max(vals))][0] if vals else None),
+        })
+    daily_chart = None
+    if daily_series:
+        daily_chart = _chart_block(
+            {"title": "Produksi Harian (Ton/hari)",
+             "series": daily_series}, span)
+
+    tersedia_sejak = None
+    if first:
+        try:
+            tersedia_sejak = datetime.datetime.strptime(
+                first[0]["tanggal"], "%Y-%m-%d").date()
+            tersedia_sejak = datetime.datetime(
+                tersedia_sejak.year, tersedia_sejak.month,
+                tersedia_sejak.day).timestamp()
+        except ValueError:
+            tersedia_sejak = None
+    note = None
+    if tersedia_sejak and tersedia_sejak > datetime.datetime(
+            dari.year, dari.month, dari.day).timestamp():
+        note = ("Arsip produksi tersedia sejak %s — rentang ini "
+                "menampilkan semua data yang ada (tanpa backfill)."
+                % _fmt_full(tersedia_sejak))
+    if not gauges and not hourly_series and not daily_series:
+        note = ((note + " " if note else "") +
+                "Tidak ada data produksi dalam rentang %s s/d %s."
+                % (_fmt_day(dari), _fmt_day(sampai)))
+    return dict(base, ok=True, gauges=gauges, prod_max=prod_max,
+                hourly={"date": jam_day, "chart": hourly_chart_block,
+                        "hours_with_data": hours_with_data},
+                daily_chart=daily_chart,
+                tersedia_sejak=tersedia_sejak, note=note)
+
+
+# ------------------------------------------------------------------ STEC
+def _norm_plant(p):
+    s = (p or "").strip().lower().replace(" ", "")
+    if s in ("tuban1", "t1", "1"):
+        return "Tuban 1"
+    if s in ("tuban2", "t2", "2"):
+        return "Tuban 2"
+    return None
+
+
+def load_stec(dari_s="", sampai_s=""):
+    """Data STEC (dari stec_daily). Bentuk sama dgn stec_data.load_stec."""
+    out = {"ok": False, "error": None, "note": None, "plants": {},
+           "rows": [], "dari": None, "sampai": None, "latest": None,
+           "sumber": "Power BI STEC GoPO (stec_server3)",
+           "diperbarui": ""}
+    if not _sb_ok():
+        out["error"] = _sb_err()
+        return out
+    try:
+        rows = _sb_select(
+            "stec_daily",
+            "tanggal,plant,parameter,fuel,fusion,fusion_atas,"
+            "fusion_bawah,produksi,batubara,af,ido",
+            {}, order="tanggal.desc,plant.asc")
+    except RuntimeError as e:
+        out["error"] = str(e)
+        return out
+    if not rows:
+        out["error"] = ("Tabel stec_daily masih kosong -- jalankan "
+                        "sync_to_supabase.py di server plant.")
+        return out
+
+    clean = []
+    for r in rows:
+        d = _parse_date(r.get("tanggal"), None)
+        plant = _norm_plant(r.get("plant"))
+        if d is None or plant is None:
+            continue
+        clean.append({
+            "tanggal": d, "tanggal_s": d.strftime("%Y-%m-%d"),
+            "tanggal_lbl": _fmt_day(d), "plant": plant,
+            "parameter": r.get("parameter"), "fuel": r.get("fuel"),
+            "fusion": r.get("fusion"),
+            "fusion_atas": r.get("fusion_atas"),
+            "fusion_bawah": r.get("fusion_bawah"),
+            "produksi": r.get("produksi"), "batubara": r.get("batubara"),
+            "af": r.get("af"), "ido": r.get("ido"),
+        })
+    if not clean:
+        out["error"] = "stec_daily tidak berisi baris yang valid."
+        return out
+    clean.sort(key=lambda r: (r["tanggal"], r["plant"]), reverse=True)
+    latest = max(r["tanggal"] for r in clean)
+    out["latest"] = latest
+    out["latest_s"] = latest.strftime("%Y-%m-%d")
+    out["latest_lbl"] = _fmt_day(latest)
+    for plant in PLANTS:
+        cand = [r for r in clean if r["plant"] == plant]
+        if cand:
+            out["plants"][plant] = cand[0]
+    dari = _parse_date(dari_s, latest - datetime.timedelta(days=6))
+    sampai = _parse_date(sampai_s, latest)
+    if dari > sampai:
+        dari, sampai = sampai, dari
+    if (sampai - dari).days > MAX_RANGE_DAYS - 1:
+        dari = sampai - datetime.timedelta(days=MAX_RANGE_DAYS - 1)
+        out["note"] = "Rentang dibatasi %d hari." % MAX_RANGE_DAYS
+    out["dari"] = dari
+    out["sampai"] = sampai
+    out["dari_s"] = dari.strftime("%Y-%m-%d")
+    out["sampai_s"] = sampai.strftime("%Y-%m-%d")
+    out["dari_lbl"] = _fmt_day(dari)
+    out["sampai_lbl"] = _fmt_day(sampai)
+    out["dari7_s"] = (latest - datetime.timedelta(days=6)) \
+        .strftime("%Y-%m-%d")
+    out["dari30_s"] = (latest - datetime.timedelta(days=29)) \
+        .strftime("%Y-%m-%d")
+    out["rows"] = [r for r in clean if dari <= r["tanggal"] <= sampai]
+    out["ok"] = True
+    return out

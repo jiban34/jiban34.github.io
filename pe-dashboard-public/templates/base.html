@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Tuban Energy Digital Plant{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="pe-layout">
+  <aside class="pe-sidebar">
+    <div class="pe-brand">
+      <div class="pe-logo">Tuban Energy</div>
+      <div class="pe-sub">Digital Plant — Tuban 1 &amp; 2</div>
+    </div>
+    <nav class="pe-nav">
+      <a href="/" class="{% if active == 'overview' %}active{% endif %}"><span class="pe-ic">▦</span><span class="pe-label">Overview</span></a>
+      <a href="/seec" class="{% if active == 'seec' %}active{% endif %}"><span class="pe-ic">⚡</span><span class="pe-label">SEEC</span></a>
+      <a href="/product" class="{% if active == 'product' %}active{% endif %}"><span class="pe-ic">🏭</span><span class="pe-label">Product Plant</span></a>
+      <a href="/stec" class="{% if active == 'stec' %}active{% endif %}"><span class="pe-ic">🔥</span><span class="pe-label">STEC</span></a>
+    </nav>
+  </aside>
+  <div class="pe-main">
+    <div class="pe-topbar">
+      <h1>{% block heading %}Overview{% endblock %}</h1>
+      <span class="pe-crumb">{% block crumb %}{% endblock %}</span>
+      <span class="pe-right">{% block topbar_right %}{% endblock %}</span>
+    </div>
+    <div class="pe-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>
