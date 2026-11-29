@@ -29,6 +29,7 @@ import datetime
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -101,6 +102,14 @@ def _interval_lbl(interval):
 
 
 # ------------------------------------------------------------------ Supabase
+# Cache hasil query Supabase (TTL 5 menit) supaya satu halaman yang
+# manggil _sb_select berkali-kali (overview manggil seec_daily 2x,
+# prod_daily/hourly, dll) tidak bolak-balik ke Supabase tiap load.
+# Data sync per jam dari server plant, jadi cache 5 menit aman.
+_CACHE_TTL = 300  # detik
+_cache = {}  # key -> (timestamp, rows)
+
+
 def _sb_select(table, select="*", filters=None, order=None, limit=1000):
     """GET semua baris dari Supabase REST API (paginasi otomatis).
 
@@ -111,6 +120,14 @@ def _sb_select(table, select="*", filters=None, order=None, limit=1000):
     """
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         raise RuntimeError("SUPABASE_URL / SUPABASE_ANON_KEY belum diset")
+    fkey = tuple(filters) if filters else ()
+    key = (table, select, fkey, order, limit)
+    now_ts = time.time()
+    hit = _cache.get(key)
+    if hit is not None:
+        ts, cached = hit
+        if now_ts - ts < _CACHE_TTL:
+            return cached
     rows = []
     offset = 0
     while True:
@@ -142,6 +159,7 @@ def _sb_select(table, select="*", filters=None, order=None, limit=1000):
         if len(chunk) < limit:
             break
         offset += len(chunk)
+    _cache[key] = (now_ts, rows)
     return rows
 
 
