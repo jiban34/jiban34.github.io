@@ -64,7 +64,7 @@ ORDER = [
 NO_SEEC = {"CM 1", "CM 2", "NCM"}
 GROUPS = [("Tuban 1", ORDER[:9]), ("Tuban 2", ORDER[9:])]
 INTERVALS = [1, 3, 8, 16, 24]  # jam; 24 = 1 hari
-PLANTS = ["Tuban 1", "Tuban 2"]
+PLANTS = ["Tuban 1", "Tuban 2", "Tuban 3", "Tuban 4"]
 
 
 # ------------------------------------------------------------------ util
@@ -807,6 +807,10 @@ def _norm_plant(p):
         return "Tuban 1"
     if s in ("tuban2", "t2", "2"):
         return "Tuban 2"
+    if s in ("tuban3", "t3", "3"):
+        return "Tuban 3"
+    if s in ("tuban4", "t4", "4"):
+        return "Tuban 4"
     return None
 
 

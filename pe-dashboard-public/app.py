@@ -137,7 +137,7 @@ def _short_section(name):
     return n
 
 
-TAB_LABEL = {"tuban1": "Tuban 1", "tuban2": "Tuban 2"}
+TAB_LABEL = {"tuban1": "Tuban 1", "tuban2": "Tuban 2", "tuban3": "Tuban 3", "tuban4": "Tuban 4"}
 
 
 # ------------------------------------------------------------------ rute
@@ -317,7 +317,7 @@ def stec_page():
     # Tab per plant (user 29 Nov 2026): satu plant per tab.
     # Default Tuban 2 (kiln jalan; Tuban 1 stop sepanjang 2026).
     tab = (request.args.get("tab", "") or "").strip().lower()
-    if tab not in ("tuban1", "tuban2"):
+    if tab not in ("tuban1", "tuban2", "tuban3", "tuban4"):
         tab = "tuban2"
     tab_label = TAB_LABEL[tab]
     latest = data.get("latest")
