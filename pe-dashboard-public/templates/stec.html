@@ -50,6 +50,28 @@
   {% endfor %}
 </div>
 
+<div class="card" style="margin-bottom:18px">
+  <h2>STEC by Plant</h2>
+  <div class="hint">Tren STEC harian (Fusion — nilai tampil di dashboard GoPO) — {{ dari_lbl }} s/d {{ sampai_lbl }} (kCal/kg klinker)</div>
+  {% if stec_chart %}
+  <div class="tren-chart">
+    {% if stec_chart.plot %}<script type="application/json" class="tren-points">{{ stec_chart.plot | tojson }}</script>{% endif %}
+    {{ stec_chart.svg | safe }}
+  </div>
+  <table class="tren-sum">
+    {% for s in stec_chart.series %}
+    <tr>
+      <td><b>{{ s.label }}</b></td>
+      <td>Terakhir: <b>{{ fmt_id(s.last) }} kCal/kg</b></td>
+      <td>Tertinggi: <b>{{ fmt_id(s.max) }} kCal/kg</b></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="hint">Tidak ada data STEC (Fusion &gt; 0) pada rentang ini.</div>
+  {% endif %}
+</div>
+
 <div class="card">
   <h2>Detail harian — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
   <div class="hint">Nilai aktual per hari per plant. Parameter = rumus PPT (regresi suhu exit preheater, CO, dan TAD). Bahan Bakar = batubara + AF + IDO. Fusion = STEC yang tampil di dashboard GoPO. Nilai 0,00 = kiln stop hari itu (tidak berproduksi).</div>

@@ -35,7 +35,7 @@
 <div class="pe-grid two" style="margin-bottom:18px">
   <div class="card">
     <h2>Productivity</h2>
-    <div class="hint">Produksi per jam — {{ hourly_date }} — {{ tab_label }} (Ton/jam)</div>
+    <div class="hint">Tren Product Today — {{ hourly_date }} — {{ tab_label }} (Ton, kumulatif per jam)</div>
     {% if hourly_chart %}
     <div class="tren-chart">
       {% if hourly_chart.plot %}<script type="application/json" class="tren-points">{{ hourly_chart.plot | tojson }}</script>{% endif %}
@@ -45,8 +45,7 @@
       {% for s in hourly_chart.series %}
       <tr>
         <td><b>{{ s.label }}</b></td>
-        <td>Terakhir: <b>{{ fmt_id(s.last) }} ton/jam</b></td>
-        <td>Total hari ini: <b>{{ fmt_id(s.total) }} ton</b></td>
+        <td>Product Today: <b>{{ fmt_id(s.total) }} ton</b></td>
       </tr>
       {% endfor %}
     </table>
@@ -55,36 +54,31 @@
     {% endif %}
   </div>
   <div class="card">
-    <h2>Efficiency</h2>
-    <div class="hint">SEEC FM rata-rata vs target {{ fmt_id(fm_target, 1) }} kWh/ton — {{ tab_label }}</div>
-    {% if gauge_svg %}
-    <div class="gauge-box">{{ gauge_svg | safe }}</div>
-    <div class="gauge-meta">
-      {{ fm_units_lbl }}, tertimbang produk.<br>
-      Hijau ≤ {{ fmt_id(fm_target, 1) }} (target) &middot; Kuning ≤ 40 &middot; Merah &gt; 40.<br>
-      Makin kecil SEEC, makin hemat energi.
-    </div>
+    <h2>SEEC Ranking</h2>
+    <div class="hint">Paling optimal (SEEC terkecil) di atas — {{ tab_label }} — makin kecil makin hemat (kWh/ton)</div>
+    {% if seec_ranking %}
+    <table class="pe-table" style="margin-top:10px">
+      <thead>
+        <tr><th>#</th><th>Unit</th><th>SEEC</th><th>Product</th></tr>
+      </thead>
+      <tbody>
+        {% for r in seec_ranking %}
+        <tr>
+          <td><b>{% if r.rank == 1 %}🥇{% elif r.rank == 2 %}🥈{% elif r.rank == 3 %}🥉{% else %}{{ r.rank }}{% endif %}</b></td>
+          <td><b>{{ r.unit }}</b></td>
+          <td><b>{{ fmt_id(r.seec) }}</b> kWh/ton</td>
+          <td>{% if r.product is not none %}{{ fmt_id(r.product, 0) }} ton{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
     {% else %}
-    <div class="hint">Tidak ada SEEC FM untuk tanggal ini.</div>
+    <div class="hint">Tidak ada SEEC untuk tanggal ini.</div>
     {% endif %}
   </div>
 </div>
 
 <div class="pe-grid two">
-  <div class="card">
-    <h2>Quality — Komposisi Produksi</h2>
-    <div class="hint">Per {{ tanggal_lbl }} — {{ tab_label }} (ton)</div>
-    {% if donut_svg %}
-    <div style="max-width:300px;margin:0 auto">{{ donut_svg | safe }}</div>
-    <div class="legend">
-      {% for label, value, color in donut_segs %}
-      <span><span class="sw" style="background:{{ color }}"></span>{{ label }} — {{ fmt_id(value, 0) }} ton ({{ fmt_id(value / donut_total * 100, 0) }}%)</span>
-      {% endfor %}
-    </div>
-    {% else %}
-    <div class="hint">Tidak ada data produksi untuk tanggal ini.</div>
-    {% endif %}
-  </div>
   <div class="card">
     <h2>Unit {{ tab_label }}</h2>
     <div class="hint">Per {{ tanggal_lbl }} — detail per unit</div>

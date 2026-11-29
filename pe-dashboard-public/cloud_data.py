@@ -681,6 +681,9 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
                        "hide_product": hide_product})
 
     # Grafik produksi per jam: hari terakhir rentang, seri PRODUCT.
+    # (user 29 Nov 2026) Tren KUMULATIF Product Today per jam -- bukan
+    # laju per jam. Tiap titik = total produk dari 00:00 s/d jam itu,
+    # jadi garis naik terus sepanjang hari.
     jam_day = sampai
     h0 = datetime.datetime(
         jam_day.year, jam_day.month, jam_day.day).timestamp()
@@ -692,10 +695,12 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
     hourly_series = []
     for s in sections:
         pts = []
+        cum = 0.0
         for h in sorted(by_hour.get(s, {})):
             v = by_hour[s][h]
             if v is not None:
-                pts.append((h0 + h * 3600, round(v, DEC_TON)))
+                cum += v
+                pts.append((h0 + h * 3600, round(cum, DEC_TON)))
         if not pts:
             continue
         pts.sort()
@@ -706,10 +711,11 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
             "key": "prod_%s" % s, "label": s, "decimals": DEC_TON,
             "color": PALETTE[len(hourly_series) % len(PALETTE)],
             "points": pts, "segments": _segments(pts, span_b),
+            # Kumulatif: last = total hari ini = nilai akhir.
             "last": vals[-1] if vals else None,
-            "total": round(sum(vals), DEC_TON) if vals else None,
-            "max": max(vals) if vals else None,
-            "max_ts": (pts[vals.index(max(vals))][0] if vals else None),
+            "total": vals[-1] if vals else None,
+            "max": vals[-1] if vals else None,
+            "max_ts": (pts[-1][0] if vals else None),
         })
     hours_with_data = len({int((ts - h0) // 3600)
                            for s in hourly_series for ts, _ in s["points"]})
@@ -733,7 +739,7 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
     hourly_chart_block = None
     if hourly_series:
         hourly_chart_block = _chart_block(
-            {"title": "Produksi per Jam — %s (Ton/jam)"
+            {"title": "Tren Product Today — %s (Ton, kumulatif)"
                       % _fmt_day(jam_day),
              "series": hourly_series}, 86400)
 
@@ -873,5 +879,63 @@ def load_stec(dari_s="", sampai_s=""):
     out["dari30_s"] = (latest - datetime.timedelta(days=29)) \
         .strftime("%Y-%m-%d")
     out["rows"] = [r for r in clean if dari <= r["tanggal"] <= sampai]
+    # --- Tren STEC harian (user 29 Nov 2026, ala "STEC by Plant" PBI) ---
+    # Satu garis per plant, nilai = Fusion (STEC tampil di GoPO).
+    # HANYA STEC -- chart Parameter by Plant TIDAK dibuat (user: ga usah).
+    # Nilai fusion None / <= 0 (kiln stop, mis. Tuban 1 = 0 sepanjang
+    # 2026) dilewat supaya garis tidak datar di 0.
+    ndays = (sampai - dari).days + 1
+    span = int(ndays * 86400)
+    stec_series = []
+    for plant in PLANTS:
+        pts = []
+        for r in out["rows"]:
+            if r["plant"] != plant:
+                continue
+            v = r.get("fusion")
+            if v is None:
+                continue
+            try:
+                v = float(v)
+            except (TypeError, ValueError):
+                continue
+            if v <= 0:
+                continue
+            pts.append((_noon_ts(r["tanggal"]), round(v, 2)))
+        if not pts:
+            continue
+        pts.sort()
+        span_b = ((pts[-1][0] - pts[0][0]) / max(1, len(pts) - 1)
+                  if len(pts) > 1 else 0)
+        vals = [v for _, v in pts]
+        stec_series.append({
+            "key": "stec_%s" % plant, "label": plant, "decimals": 2,
+            "color": PALETTE[len(stec_series) % len(PALETTE)],
+            "points": pts, "segments": _segments(pts, span_b),
+            "last": vals[-1] if vals else None,
+            "total": None,
+            "max": max(vals) if vals else None,
+            "max_ts": (pts[vals.index(max(vals))][0] if vals else None),
+        })
+    out["stec_chart"] = None
+    if stec_series:
+        _chart = {"title": "STEC by Plant — %s s/d %s (kCal/kg klinker)"
+                           % (_fmt_day(dari), _fmt_day(sampai)),
+                  "series": stec_series}
+        all_pts = [(ts, v) for s in stec_series
+                   for seg in s["segments"] for ts, v in seg]
+        plot = None
+        if all_pts:
+            plot = {
+                "geom": _chart_geom(all_pts),
+                "series": [{
+                    "label": s["label"], "decimals": s["decimals"],
+                    "color": s["color"],
+                    "points": [[ts, v] for ts, v in s["points"]],
+                } for s in stec_series],
+            }
+        out["stec_chart"] = {"title": _chart["title"],
+                             "svg": svg_chart(_chart, span),
+                             "series": stec_series, "plot": plot}
     out["ok"] = True
     return out

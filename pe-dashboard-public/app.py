@@ -33,7 +33,6 @@ import sys
 from flask import Flask, render_template, request
 
 import cloud_data
-from chart import donut_chart, gauge_chart
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, template_folder=os.path.join(APP_DIR, "templates"),
@@ -50,24 +49,6 @@ def _parse_date(s, default):
 
 def _fmt_day(d):
     return d.strftime("%d-%m-%Y")
-
-
-def _wavg_seec(rows):
-    """SEEC rata-rata tertimbang produk dari baris kartu SEEC.
-
-    rows: [{seec, product}] -- hanya baris dengan seec + product > 0.
-    Kembali None bila tidak ada.
-    """
-    tot_kwh = 0.0
-    tot_prod = 0.0
-    for r in rows:
-        if r.get("seec") is None or not r.get("product"):
-            continue
-        tot_kwh += r["seec"] * r["product"]
-        tot_prod += r["product"]
-    if tot_prod <= 0:
-        return None
-    return tot_kwh / tot_prod
 
 
 def _equip_key(name):
@@ -156,37 +137,7 @@ def _short_section(name):
     return n
 
 
-def _group_section(name):
-    """Klasifikasi section produksi -> grup donut/overview.
-
-    Klinker (Kiln), Raw Meal (RM/Raw Mill), Batubara (Coal/CM/NCM/Atox),
-    Semen (Finish Mill/FM). Tidak cocok -> 'Lainnya'.
-    """
-    n = (name or "").upper()
-    if "KILN" in n:
-        return "Klinker"
-    if "RAW" in n or "RM" in n:
-        return "Raw Meal"
-    if "COAL" in n or "CM" in n or "NCM" in n or "ATOX" in n:
-        return "Batubara"
-    if "FINISH" in n or "FM" in n:
-        return "Semen"
-    return "Lainnya"
-
-
-DONUT_COLORS = {
-    "Klinker": "#e53935",
-    "Raw Meal": "#fb8c00",
-    "Batubara": "#3949ab",
-    "Semen": "#43a047",
-    "Lainnya": "#8e24aa",
-}
-
 TAB_LABEL = {"tuban1": "Tuban 1", "tuban2": "Tuban 2"}
-# FM per tab + target SEEC rata-rata tab itu (dari Power BI:
-# FM 1 = 31, FM 2 = 33, FM 3 = 29, FM 4 = 30).
-FM_UNITS_BY_TAB = {"tuban1": ["FM 1", "FM 2"], "tuban2": ["FM 3", "FM 4"]}
-FM_TARGET_BY_TAB = {"tuban1": 32.0, "tuban2": 29.5}
 
 
 # ------------------------------------------------------------------ rute
@@ -201,8 +152,6 @@ def overview_page():
     if tab not in ("tuban1", "tuban2"):
         tab = "tuban1"
     tab_label = TAB_LABEL[tab]
-    fm_units = FM_UNITS_BY_TAB[tab]
-    fm_target = FM_TARGET_BY_TAB[tab]
 
     # SEEC hari itu (kartu per unit, hari terbaru = tanggal itu).
     seec = None
@@ -225,104 +174,38 @@ def overview_page():
     except Exception as e:
         prod_err = "Gagal membaca history produksi: %s" % e
 
-    # Donut: komposisi produksi per grup (PRODUCT, fallback FEED).
-    donut_segs = []
-    # Baris unit Tuban yang dipilih (untuk tabel detail + gauge SEEC FM).
+    # Baris unit Tuban yang dipilih (untuk tabel detail + ranking SEEC).
     unit_rows = []
-    fm_seec = None
     if seec and seec.get("ok") and seec.get("cards"):
         grp = next((g for g in seec["cards"]
                     if g["group"] == tab_label), None)
         if grp is not None:
             unit_rows = grp["rows"]
+    # --- Ranking SEEC (user 29 Nov 2026): ganti gauge FM ---
+    # Urut dari SEEC TERKECIL (paling optimal/hemat) ke terbesar.
+    # Hanya unit yang jalan + punya SEEC. Gauge dihapus (membingungkan).
+    seec_ranking = []
     if unit_rows:
-        fm_rows = [r for r in unit_rows if r["unit"] in fm_units]
-        fm_seec = _wavg_seec(fm_rows)
-    if prod and prod.get("ok") and prod.get("gauges"):
-        by_group = {}
-        for g in prod["gauges"]:
-            grp = _group_section(g["section"])
-            # PRODUCT dulu; bila section tidak punya PRODUCT, pakai FEED.
-            vals = [r["total"] for r in g["rows"]
-                    if r["kind"] == "PRODUCT" and r["total"] is not None]
-            if not vals:
-                vals = [r["total"] for r in g["rows"]
-                        if r["kind"] == "FEED" and r["total"] is not None]
-            if vals:
-                by_group[grp] = by_group.get(grp, 0.0) + sum(vals)
-        order = ["Klinker", "Raw Meal", "Batubara", "Semen", "Lainnya"]
-        # Grup bernilai 0 tidak ditampilkan (mis. Kiln 1 berhenti).
-        donut_segs = [(grp, by_group[grp], DONUT_COLORS[grp])
-                      for grp in order
-                      if grp in by_group and by_group[grp] > 0]
-
-    total_prod = sum(v for _, v, _ in donut_segs)
-    donut_svg = None
-    if donut_segs:
-        donut_svg = donut_chart(
-            donut_segs, center_label="Total Produksi",
-            center_value=cloud_data._fmt_id(total_prod, 0) + " ton")
-
-    gauge_svg = None
-    if fm_seec is not None:
-        gauge_svg = gauge_chart(
-            fm_seec, 0, 60,
-            [(fm_target / 60, "#16a34a"), (40.0 / 60, "#d97706"),
-             (1.0, "#dc2626")],
-            unit="", target=fm_target)
-
-    # --- Gauge product per equipment (satu display per data) ---
-    # Satu gauge per section Tuban yang dipilih, nilai = PRODUCT hari
-    # itu (dari shift.db). Kiln pakai 'Clinker Prod Today' (sudah
-    # dikenali sebagai PRODUCT di prod_data). Raw Mill belum punya tag
-    # PRODUCT -- pakai FEED sementara (keputusan user 27 Nov 2026).
-    # Skala = hari terbaik 30 hari terakhir (dari history SEEC; bila
-    # belum ada, nilai hari ini sendiri). Urutan gauge: Raw Mill,
-    # Kiln, Coal Mill, Finish Mill, Limestone, Clay, NCM.
-    prod_gauges = []
-    if prod and prod.get("ok") and prod.get("gauges"):
-        try:
-            seec_max = cloud_data.daily_product_max(tanggal, days=30)
-        except Exception:
-            seec_max = {}
-        _RANK = {"rm": 0, "kiln": 1, "cm": 2, "fm": 3,
-                 "limestone": 4, "clay": 5, "ncm": 6}
-        _ranked = []
-        for g in prod["gauges"]:
-            section = g["section"]
-            vals = [r["total"] for r in g["rows"]
-                    if r["kind"] == "PRODUCT" and r["total"] is not None]
-            if not vals:
-                key = _equip_key(section)
-                if key is not None and key[0] == "rm":
-                    vals = [r["total"] for r in g["rows"]
-                            if r["kind"] == "FEED"
-                            and r["total"] is not None]
-            if not vals:
-                continue
-            value = sum(vals)
-            hist_max = seec_max.get(_section_to_seec_unit(section), 0.0)
-            vmax = max(value, hist_max, 1.0)
-            key = _equip_key(section)
-            rank = (_RANK.get(key[0], 99), key[1] or 0) \
-                if key is not None else (99, 0)
-            _ranked.append((rank, {
-                "title": "Product %s" % _equip_display(section),
-                "svg": gauge_chart(
-                    value, 0, vmax, [(1.0, "#4f46e5")],
-                    width=260, height=160,
-                    value_text=cloud_data._fmt_id(value, 0)),
-            }))
-        _ranked.sort(key=lambda item: item[0])
-        prod_gauges = [g for _, g in _ranked]
+        _ranked = [r for r in unit_rows
+                   if r.get("running") and r.get("seec") is not None]
+        _ranked.sort(key=lambda r: r["seec"])
+        seec_ranking = [{"rank": i + 1, "unit": r["unit"],
+                         "seec": r["seec"],
+                         "product": r.get("product"),
+                         "kwh": r.get("kwh")}
+                        for i, r in enumerate(_ranked)]
+    # Donut Komposisi Produksi DIHAPUS (user 29 Nov 2026).
 
     # --- Kartu KPI equipment RUNNING saja (user 29 Nov 2026) ---
     # Product Plant dihapus; status equipment pindah ke Overview.
     # Hanya yang Run yang tampil (Off disembunyikan). Tiap kartu:
     # nama equipment + Product Today (besar) + Product Lastday.
     # Sumber = gauge PRODUCT di prod (today + kemarin).
+    # (Gauge product SVG dihapus -- diganti kartu KPI.)
     running_cards = []
     if prod and prod.get("ok") and prod.get("gauges"):
+        _RANK = {"rm": 0, "kiln": 1, "cm": 2, "fm": 3,
+                 "limestone": 4, "clay": 5, "ncm": 6}
         _cards = []
         for g in prod["gauges"]:
             if not g.get("running"):
@@ -352,12 +235,9 @@ def overview_page():
         today_s=today.strftime("%Y-%m-%d"),
         kemarin_s=(today - datetime.timedelta(days=1)).strftime("%Y-%m-%d"),
         tab=tab, tab_label=tab_label,
-        unit_rows=unit_rows, prod_gauges=prod_gauges,
+        unit_rows=unit_rows,
         running_cards=running_cards,
-        donut_svg=donut_svg, donut_segs=donut_segs,
-        donut_total=total_prod if donut_segs else None,
-        gauge_svg=gauge_svg, fm_seec=fm_seec,
-        fm_target=fm_target, fm_units_lbl=" / ".join(fm_units),
+        seec_ranking=seec_ranking,
         hourly_chart=hourly_chart,
         hourly_date=_fmt_day((prod or {}).get("hourly", {}).get("date", tanggal))
         if prod else _fmt_day(tanggal),
@@ -442,6 +322,7 @@ def stec_page():
         plant_cards=[{"plant": p, "row": data.get("plants", {}).get(p)}
                      for p in cloud_data.PLANTS],
         rows=data.get("rows", []),
+        stec_chart=data.get("stec_chart"),
         fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
         fmt_full=cloud_data._fmt_full,
         active="stec")
