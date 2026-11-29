@@ -1052,22 +1052,21 @@ def load_stec(dari_s="", sampai_s=""):
             return {"title": title, "svg": svg_chart(_ch, span),
                     "series": series, "plot": _plot}
 
+        # Satu tren untuk 3 parameter (user 29 Nov 2026): CO memang
+        # kecil jadi garisnya rata di bawah — tidak apa-apa, yang
+        # penting nilainya bisa di-track trennya.
         charts = {}
-        suhu = [s for s in (
+        all3 = [s for s in (
             _mk_series("temp_%s" % plant, "Preheater Exit Temp",
                        "temp_exit", 2, PALETTE[0]),
             _mk_series("tad_%s" % plant, "TAD Temperature",
-                       "tad", 2, PALETTE[1])) if s]
-        if suhu:
-            charts["suhu"] = _mk_chart(
-                "Suhu %s — %s s/d %s (°C)"
-                % (plant, _fmt_day(dari), _fmt_day(sampai)), suhu)
-        co = _mk_series("co_%s" % plant, "Preheater Exit CO",
-                        "co", 4, PALETTE[2])
-        if co:
-            charts["co"] = _mk_chart(
-                "Preheater Exit CO %s — %s s/d %s"
-                % (plant, _fmt_day(dari), _fmt_day(sampai)), [co])
+                       "tad", 2, PALETTE[1]),
+            _mk_series("co_%s" % plant, "Preheater Exit CO",
+                       "co", 4, PALETTE[2])) if s]
+        if all3:
+            charts["all"] = _mk_chart(
+                "Parameter %s — %s s/d %s"
+                % (plant, _fmt_day(dari), _fmt_day(sampai)), all3)
         if charts:
             out["param_charts"][plant] = charts
     out["ok"] = True

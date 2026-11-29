@@ -35,34 +35,18 @@
   <div class="card">
     <h2>Parameter by Plant — {{ tab_label }}</h2>
     {% if param_charts %}
-    {% if param_charts.suhu %}
-    <div class="hint">{{ param_charts.suhu.title }}</div>
+    {% if param_charts.all %}
+    <div class="hint">{{ param_charts.all.title }}</div>
     <div class="tren-chart">
-      {% if param_charts.suhu.plot %}<script type="application/json" class="tren-points">{{ param_charts.suhu.plot | tojson }}</script>{% endif %}
-      {{ param_charts.suhu.svg | safe }}
+      {% if param_charts.all.plot %}<script type="application/json" class="tren-points">{{ param_charts.all.plot | tojson }}</script>{% endif %}
+      {{ param_charts.all.svg | safe }}
     </div>
     <table class="tren-sum">
-      {% for s in param_charts.suhu.series %}
+      {% for s in param_charts.all.series %}
       <tr>
         <td><b>{{ s.label }}</b></td>
-        <td>Terakhir: <b>{{ fmt_id(s.last) }} °C</b></td>
-        <td>Tertinggi: <b>{{ fmt_id(s.max) }} °C</b></td>
-      </tr>
-      {% endfor %}
-    </table>
-    {% endif %}
-    {% if param_charts.co %}
-    <div class="hint">{{ param_charts.co.title }}</div>
-    <div class="tren-chart">
-      {% if param_charts.co.plot %}<script type="application/json" class="tren-points">{{ param_charts.co.plot | tojson }}</script>{% endif %}
-      {{ param_charts.co.svg | safe }}
-    </div>
-    <table class="tren-sum">
-      {% for s in param_charts.co.series %}
-      <tr>
-        <td><b>{{ s.label }}</b></td>
-        <td>Terakhir: <b>{{ fmt_id(s.last, 4) }}</b></td>
-        <td>Tertinggi: <b>{{ fmt_id(s.max, 4) }}</b></td>
+        <td>Terakhir: <b>{{ fmt_id(s.last, s.decimals) }}{% if s.label != 'Preheater Exit CO' %} °C{% endif %}</b></td>
+        <td>Tertinggi: <b>{{ fmt_id(s.max, s.decimals) }}{% if s.label != 'Preheater Exit CO' %} °C{% endif %}</b></td>
       </tr>
       {% endfor %}
     </table>
