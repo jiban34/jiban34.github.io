@@ -187,15 +187,13 @@ def overview_page():
             prod_err = "Gagal membaca history produksi: %s" % e
 
     # Jam sync terakhir (dari sync_meta) -- tampil di bawah tab,
-    # sama seperti /seec dan /stec. load_seec sudah membawa
-    # diperbarui (sync seec_daily, ditulis sync yang sama dengan
-    # prod_daily, jadi jamnya sama); bila seec gagal, hitung dari
-    # sync_meta (yang terbaru dari seec_daily / prod_daily).
-    diperbarui = (seec or {}).get("diperbarui", "") or ""
-    if not diperbarui:
-        _st = cloud_data._sync_times()
-        _times = [_st[k] for k in ("seec_daily", "prod_daily") if k in _st]
-        diperbarui = cloud_data._fmt_sync(max(_times)) if _times else ""
+    # sama seperti /seec dan /stec. Yang terbaru dari seec_daily /
+    # prod_daily (sync menulis keduanya berurutan, bisa beda menit
+    # bila sync melewati batas menit). Panggilan ke-2 ini cache-hit
+    # (load_seec sudah baca sync_meta), jadi tanpa HTTP tambahan.
+    _st = cloud_data._sync_times()
+    _times = [_st[k] for k in ("seec_daily", "prod_daily") if k in _st]
+    diperbarui = cloud_data._fmt_sync(max(_times)) if _times else ""
 
     # Baris unit Tuban yang dipilih (untuk tabel detail + ranking SEEC).
     unit_rows = []
