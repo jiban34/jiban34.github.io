@@ -24,6 +24,7 @@
     <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=16&amp;tab={{ tab }}"{% if jam_interval == 16 %} class="active"{% endif %}>16 Jam</a>
     <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=24&amp;tab={{ tab }}"{% if jam_interval == 24 %} class="active"{% endif %}>1 Hari</a>
   </div>
+  <div class="hint">Data terakhir: <b>{{ latest_lbl }}</b>{% if diperbarui %} &middot; sync terakhir {{ diperbarui }}{% endif %}</div>
 </div>
 
 {% if not ok %}

@@ -285,6 +285,7 @@ def seec_page():
         if data.get("sampai") else "",
         latest_lbl=cloud_data._fmt_day(data["latest"])
         if data.get("latest") else "",
+        diperbarui=data.get("diperbarui", ""),
         clamped=data.get("clamped", False),
         today_s=today.strftime("%Y-%m-%d"),
         kemarin_s=(today - datetime.timedelta(days=1))

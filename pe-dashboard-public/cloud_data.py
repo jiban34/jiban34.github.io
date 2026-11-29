@@ -114,6 +114,50 @@ def _fmt_day(d):
     return d.strftime("%d-%m-%Y")
 
 
+# WIB (UTC+7, tanpa DST) -- untuk label "sync terakhir".
+_WIB = datetime.timezone(datetime.timedelta(hours=7))
+
+
+def _parse_sync_ts(s):
+    """Parse timestamp ISO (mis. dari sync_meta.last_sync) -> datetime
+    WIB (aware). Kembali None bila tak bisa diparse."""
+    if not s:
+        return None
+    try:
+        dt = datetime.datetime.fromisoformat(str(s).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.astimezone(_WIB)
+
+
+def _fmt_sync(dt):
+    """Format datetime WIB -> '29-11-2026 21:50 WIB'."""
+    if dt is None:
+        return ""
+    return dt.strftime("%d-%m-%Y %H:%M WIB")
+
+
+def _sync_times():
+    """Baca sync_meta -> {nama_tabel: datetime WIB last_sync}.
+
+    Gagal (tabel belum dibuat / Supabase belum dikonfigurasi) =
+    {} (dashboard tetap jalan, label sync disembunyikan).
+    """
+    try:
+        rows = _sb_select("sync_meta", "key,last_sync")
+    except RuntimeError:
+        return {}
+    out = {}
+    for r in rows or []:
+        k = (r.get("key") or "").strip()
+        dt = _parse_sync_ts(r.get("last_sync"))
+        if k and dt is not None:
+            out[k] = dt
+    return out
+
+
 def _noon_ts(d):
     return datetime.datetime(d.year, d.month, d.day, 12).timestamp()
 
@@ -542,7 +586,9 @@ def load_seec(dari_s="", sampai_s="", now=None):
             "latest": latest, "cards": cards,
             "seec_charts": seec_charts, "kwh_charts": kwh_charts,
             "table": table, "note": note,
-            "tersedia_sejak": tersedia_sejak}
+            "tersedia_sejak": tersedia_sejak,
+            "diperbarui": _fmt_sync(
+                _sync_times().get("seec_daily"))}
 
 
 def daily_product_max(sampai, days=30):
@@ -1066,6 +1112,9 @@ def load_stec(dari_s="", sampai_s=""):
     out["latest"] = latest
     out["latest_s"] = latest.strftime("%Y-%m-%d")
     out["latest_lbl"] = _fmt_day(latest)
+    # Jam sync terakhir (dari sync_meta, ditulis sync_to_supabase.py).
+    _st = _sync_times().get("stec_daily")
+    out["diperbarui"] = _fmt_sync(_st) if _st else ""
     for plant in PLANTS:
         cand = [r for r in clean if r["plant"] == plant]
         if cand:
