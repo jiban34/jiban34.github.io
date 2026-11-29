@@ -391,11 +391,19 @@ def seec_page():
 
 @app.route("/product")
 def product_page():
+    # Tab per Tuban (user 29 Nov 2026): sama seperti Overview --
+    # Tuban 1 dan Tuban 2 dipisah. Default Tuban 1.
+    tab = (request.args.get("tab", "") or "").strip().lower()
+    if tab not in ("tuban1", "tuban2"):
+        tab = "tuban1"
+    tab_label = TAB_LABEL[tab]
     data = cloud_data.load_product(request.args.get("dari", ""),
-                                  request.args.get("sampai", ""))
+                                  request.args.get("sampai", ""),
+                                  tuban=tab)
     today = datetime.date.today()
     return render_template(
         "product.html",
+        tab=tab, tab_label=tab_label,
         ok=data.get("ok", False),
         error=data.get("error"),
         note=data.get("note"),

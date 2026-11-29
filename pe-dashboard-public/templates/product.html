@@ -5,15 +5,20 @@
 {% block content %}
 <div class="card" style="margin-bottom:18px">
   <form class="controls" method="get" action="/product">
+    <input type="hidden" name="tab" value="{{ tab }}">
     <label>Dari <input type="date" name="dari" value="{{ dari_s }}"></label>
     <label>Sampai <input type="date" name="sampai" value="{{ sampai_s }}"></label>
     <button class="btn" type="submit">Tampilkan</button>
   </form>
+  <div class="pe-tabs">
+    <a href="/product?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
+    <a href="/product?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+  </div>
   <div class="pill-bar">
-    <a href="/product?dari={{ today_s }}&amp;sampai={{ today_s }}">Hari ini</a>
-    <a href="/product?dari={{ kemarin_s }}&amp;sampai={{ kemarin_s }}">Kemarin</a>
-    <a href="/product?dari={{ dari7_s }}&amp;sampai={{ today_s }}">7 hari</a>
-    <a href="/product?dari={{ dari30_s }}&amp;sampai={{ today_s }}">30 hari</a>
+    <a href="/product?dari={{ today_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}">Hari ini</a>
+    <a href="/product?dari={{ kemarin_s }}&amp;sampai={{ kemarin_s }}&amp;tab={{ tab }}">Kemarin</a>
+    <a href="/product?dari={{ dari7_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}">7 hari</a>
+    <a href="/product?dari={{ dari30_s }}&amp;sampai={{ today_s }}&amp;tab={{ tab }}">30 hari</a>
   </div>
 </div>
 
@@ -27,7 +32,7 @@
 
 {% if gauges %}
 <div class="card" style="margin-bottom:18px">
-  <h2>Produksi — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
+  <h2>Produksi — {{ tab_label }} — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
   <div class="hint">Baris "kemarin" = total hari {{ kemarin_lbl }} (Last Day, dari arsip sampel — sama seperti kolom Last Day di tab Shift).</div>
   <div class="mon-grid" style="margin-top:14px">
     {% for g in gauges %}
