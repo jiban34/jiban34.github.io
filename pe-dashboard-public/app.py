@@ -432,6 +432,49 @@ def product_page():
         fmt_full=cloud_data._fmt_full)
 
 
+@app.route("/product/tren")
+def product_tren_page():
+    # Tren dipisah ke halaman sendiri (user 29 Nov 2026): /product
+    # hanya gauge; grafik harian + per jam dibuka lewat link "Tren".
+    tab = (request.args.get("tab", "") or "").strip().lower()
+    if tab not in ("tuban1", "tuban2"):
+        tab = "tuban1"
+    tab_label = TAB_LABEL[tab]
+    data = cloud_data.load_product(request.args.get("dari", ""),
+                                  request.args.get("sampai", ""),
+                                  tuban=tab)
+    today = datetime.date.today()
+    return render_template(
+        "product_tren.html",
+        tab=tab, tab_label=tab_label,
+        ok=data.get("ok", False),
+        error=data.get("error"),
+        note=data.get("note"),
+        dari_s=data.get("dari_s", ""),
+        sampai_s=data.get("sampai_s", ""),
+        dari_lbl=cloud_data._fmt_day(data["dari"]) if data.get("dari") else "",
+        sampai_lbl=cloud_data._fmt_day(data["sampai"])
+        if data.get("sampai") else "",
+        kemarin_lbl=cloud_data._fmt_day(
+            data["dari"] - datetime.timedelta(days=1))
+        if data.get("dari") else "",
+        clamped=data.get("clamped", False),
+        today_s=today.strftime("%Y-%m-%d"),
+        kemarin_s=(today - datetime.timedelta(days=1))
+        .strftime("%Y-%m-%d"),
+        dari7_s=(today - datetime.timedelta(days=6))
+        .strftime("%Y-%m-%d"),
+        dari30_s=(today - datetime.timedelta(days=30))
+        .strftime("%Y-%m-%d"),
+        gauges=data.get("gauges", []),
+        prod_max=data.get("prod_max"),
+        hourly=data.get("hourly", {}),
+        daily_chart=data.get("daily_chart"),
+        tersedia_sejak=data.get("tersedia_sejak"),
+        fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
+        fmt_full=cloud_data._fmt_full)
+
+
 @app.route("/stec")
 def stec_page():
     # v6 (29 Nov 2026): halaman STEC sendiri. Data = angka persis
