@@ -131,16 +131,16 @@
   {% if plant_rows %}
   <table class="pe-table" style="margin-top:12px">
     <thead>
-      <tr><th>Tanggal</th><th>Parameter</th><th>Bahan Bakar</th><th>Fusion</th><th>Produksi (ton)</th></tr>
+      <tr><th>Tanggal</th><th>Preheater Exit Temp (°C)</th><th>TAD Temperature (°C)</th><th>Preheater Exit CO</th><th>STEC</th></tr>
     </thead>
     <tbody>
       {% for r in plant_rows %}
       <tr>
         <td>{{ r.tanggal_lbl }}</td>
-        <td>{% if r.parameter is not none %}{{ fmt_id(r.parameter) }}{% else %}—{% endif %}</td>
-        <td>{% if r.fuel is not none %}{{ fmt_id(r.fuel) }}{% else %}—{% endif %}</td>
+        <td>{% if r.temp_exit is not none %}{{ fmt_id(r.temp_exit) }}{% else %}—{% endif %}</td>
+        <td>{% if r.tad is not none %}{{ fmt_id(r.tad) }}{% else %}—{% endif %}</td>
+        <td>{% if r.co is not none %}{{ fmt_id(r.co, 4) }}{% else %}—{% endif %}</td>
         <td>{% if r.fusion is not none %}{{ fmt_id(r.fusion) }}{% else %}—{% endif %}</td>
-        <td>{% if r.produksi is not none %}{{ fmt_id(r.produksi, 0) }}{% else %}—{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -149,8 +149,6 @@
   <div class="hint" style="margin-top:12px">Tidak ada data STEC pada rentang ini.</div>
   {% endif %}
 </div>
-
-<div class="hint" style="margin-top:14px">Sumber: {{ sumber or "Power BI STEC GoPO (stec_server3)" }} — angka persis dari dashboard PBI (halaman Tabel Tuban 1/2), di-upload ke stec_data.json supaya hasilnya sama persis, tanpa hitung ulang. Rumus PPT: STEC = (3322 + (A−400)×2,2 + (B−0,1)×149,76 + (870−C)×0,78) / 4,184 — A = rata-rata suhu exit preheater, B = rata-rata CO exit, C = rata-rata suhu TAD.</div>
 {% endif %}
 {% endblock %}
 {% block scripts %}
