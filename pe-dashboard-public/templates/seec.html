@@ -51,24 +51,24 @@
       <div class="seec-sub">KWH</div>
       <div class="seec-big">{{ fmt_id(r.kwh) }} <span class="unit">kWh</span></div>
       {% if r.rkap is not none %}
-      <div class="seec-rkap" style="margin-top:8px">Target RKAP: <b>{{ fmt_id(r.rkap) }}</b></div>
+      <div class="seec-kpi" style="margin-top:8px"><div class="seec-rkap">Target RKAP: <b>{{ fmt_id(r.rkap) }}</b></div></div>
       {% endif %}
       {% elif not r.ada or not r.running %}
       <div class="seec-stop">🅾️ Stop</div>
-      <div class="stat-row">
+      <div class="stat-row seec-stats">
         <div class="stat"><div class="stat-label">Product</div><div class="stat-num">{{ fmt_id(r.product, 0) }} <span class="unit">ton</span></div></div>
         <div class="stat"><div class="stat-label">KWH</div><div class="stat-num">{{ fmt_id(r.kwh, 0) }} <span class="unit">kWh</span></div></div>
       </div>
       {% else %}
       <div class="seec-sub">SEEC</div>
       <div class="seec-big">{{ fmt_id(r.seec) }} <span class="unit">kWh/ton</span></div>
-      <div class="stat-row">
+      <div class="stat-row seec-stats">
         <div class="stat"><div class="stat-label">Product</div><div class="stat-num">{{ fmt_id(r.product, 0) }} <span class="unit">ton</span></div></div>
         <div class="stat"><div class="stat-label">KWH</div><div class="stat-num">{{ fmt_id(r.kwh, 0) }} <span class="unit">kWh</span></div></div>
       </div>
       {% if r.rkap is not none and r.realisasi is not none %}
-      <div class="seec-rkap" style="margin-top:8px">Target RKAP: <b>{{ fmt_id(r.rkap) }}</b></div>
-      <div class="seec-rkap">Realisasi <b>{{ fmt_id(r.realisasi, 1) }}%</b> ({% if r.selisih < 0 %}hemat {{ fmt_id(-r.selisih) }}{% else %}boros {{ fmt_id(r.selisih) }}{% endif %})</div>
+      <div class="seec-kpi" style="margin-top:8px"><div class="seec-rkap">Target RKAP: <b>{{ fmt_id(r.rkap) }}</b></div>
+      <div class="seec-rkap">Realisasi <b>{{ fmt_id(r.realisasi, 1) }}%</b> ({% if r.selisih < 0 %}hemat {{ fmt_id(-r.selisih) }}{% else %}boros {{ fmt_id(r.selisih) }}{% endif %})</div></div>
       {% endif %}
       {% endif %}
     </div>

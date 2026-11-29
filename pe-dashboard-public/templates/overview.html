@@ -19,16 +19,16 @@
 </div>
 
 <div class="pe-grid kpi" style="margin-bottom:18px">
-  {% for c in running_cards %}
-  <div class="card kpi-run">
-    <div class="kpi-label">{{ c.display }} &middot; <span class="kpi-good">🟢 Run</span></div>
-    <div class="kpi-num">{{ fmt_id(c.today, 0) }} <span class="unit">ton</span></div>
+  {% for c in equip_cards %}
+  <div class="card {% if c.running %}kpi-run{% else %}kpi-off{% endif %}">
+    <div class="kpi-label">{{ c.display }} &middot; {% if c.running %}<span class="kpi-good">🟢 Run</span>{% else %}<span class="kpi-bad">🔴 Off</span>{% endif %}</div>
+    <div class="kpi-num">{% if c.today is not none %}{{ fmt_id(c.today, 0) }} <span class="unit">ton</span>{% else %}—{% endif %}</div>
     <div class="kpi-sub">Product Today — {{ tanggal_lbl }}</div>
-    <div class="kpi-sub">Product Lastday: <b>{{ fmt_id(c.kemarin, 0) }} ton</b></div>
+    <div class="kpi-sub">Product Lastday: <b>{% if c.kemarin is not none %}{{ fmt_id(c.kemarin, 0) }} ton{% else %}—{% endif %}</b></div>
   </div>
   {% endfor %}
-  {% if not running_cards %}
-  <div class="card"><div class="hint">Tidak ada equipment yang Run pada tanggal ini.</div></div>
+  {% if not equip_cards %}
+  <div class="card"><div class="hint">Tidak ada equipment pada tanggal ini.</div></div>
   {% endif %}
 </div>
 

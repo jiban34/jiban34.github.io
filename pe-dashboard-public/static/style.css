@@ -97,6 +97,10 @@ a { color: var(--accent); }
    aksen hijau + glow tipis, biar langsung kelihatan yang jalan. */
 .kpi-run { border-top: 3px solid var(--green);
   box-shadow: 0 0 0 1px rgba(22,163,74,.14), 0 4px 14px rgba(22,163,74,.10); }
+/* Kartu KPI equipment Off (user 29 Nov 2026): garis merah di atas,
+   label Off merah -- equipment mati tetap tampil, bukan disembunyikan. */
+.kpi-off { border-top: 3px solid var(--red);
+  box-shadow: 0 0 0 1px rgba(217,45,32,.14), 0 4px 14px rgba(217,45,32,.08); }
 
 /* ---------- tabel ---------- */
 .pe-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
@@ -155,6 +159,12 @@ a { color: var(--accent); }
 .seec-stop { font-size: 1.35rem; font-weight: 700; color: var(--red); }
 .seec-sub { color: var(--muted); font-size: .88rem; }
 .seec-rkap { color: var(--muted); font-size: .82rem; line-height: 1.55; }
+/* Warna kartu /seec (user 29 Nov 2026): tabel Product/KWH merah muda,
+   blok Target/Realisasi hijau muda -- warna lembut biar rapih. */
+.stat-row.seec-stats .stat { background: #fef2f2; border-color: #fecaca; }
+.stat-row.seec-stats .stat-label { color: #b91c1c; }
+.seec-kpi { background: #f0fdf4; border: 1px solid #bbf7d0;
+  border-radius: var(--radius-sm); padding: 6px 10px; }
 /* Stat Product / KWH per equipment (SEEC, user 29 Nov 2026): dua kolom
    sama lebar, ukuran angka sama -- Product & KWH tampil proporsional,
    bukan satu baris kecil yang timpang. */

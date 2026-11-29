@@ -185,12 +185,14 @@ def overview_page():
     # Ranking = Realisasi RKAP = SEEC aktual / Target RKAP * 100%.
     # Urut dari realisasi TERKECIL (paling hemat relatif thd target).
     # Hanya unit yang jalan + punya SEEC + punya target RKAP.
-    # CM 1 / CM 2 / NCM tidak punya SEEC aktual -> tidak masuk ranking.
+    # CM 1 / CM 2 / NCM tidak punya SEEC di Power BI (hanya KWH) ->
+    # TIDAK masuk ranking (user 29 Nov 2026).
     seec_ranking = []
     if unit_rows:
         _ranked = [r for r in unit_rows
                    if r.get("running") and r.get("seec") is not None
-                   and r.get("realisasi") is not None]
+                   and r.get("realisasi") is not None
+                   and r["unit"] not in ("CM 1", "CM 2", "NCM")]
         _ranked.sort(key=lambda r: r["realisasi"])
         seec_ranking = [{"rank": i + 1, "unit": r["unit"],
                          "seec": r["seec"],
@@ -202,23 +204,22 @@ def overview_page():
                         for i, r in enumerate(_ranked)]
     # Donut Komposisi Produksi DIHAPUS (user 29 Nov 2026).
 
-    # --- Kartu KPI equipment RUNNING saja (user 29 Nov 2026) ---
+    # --- Kartu KPI equipment (user 29 Nov 2026) ---
     # Product Plant dihapus; status equipment pindah ke Overview.
-    # Hanya yang Run yang tampil (Off disembunyikan). Tiap kartu:
-    # nama equipment + Product Today (besar) + Product Lastday.
+    # SEMUA equipment tampil (Run + Off). Yang Off ditulis "Off"
+    # + garis merah (kpi-off). Tiap kartu: nama equipment + status +
+    # Product Today (besar) + Product Lastday.
     # Sumber = gauge PRODUCT di prod (today + kemarin).
     # (Gauge product SVG dihapus -- diganti kartu KPI.)
-    running_cards = []
+    equip_cards = []
     if prod and prod.get("ok") and prod.get("gauges"):
         _RANK = {"rm": 0, "kiln": 1, "cm": 2, "fm": 3,
                  "limestone": 4, "clay": 5, "ncm": 6}
         _cards = []
         for g in prod["gauges"]:
-            if not g.get("running"):
-                continue
             prow = next((r for r in g["rows"]
                          if r["kind"] == "PRODUCT"), None)
-            if prow is None or prow.get("total") is None:
+            if prow is None:
                 continue
             key = _equip_key(g["section"])
             rank = (_RANK.get(key[0], 99), key[1] or 0) \
@@ -226,11 +227,12 @@ def overview_page():
             _cards.append((rank, {
                 "section": g["section"],
                 "display": _equip_display(g["section"]),
-                "today": prow["total"],
+                "running": bool(g.get("running")),
+                "today": prow.get("total"),
                 "kemarin": prow.get("kemarin"),
             }))
         _cards.sort(key=lambda item: item[0])
-        running_cards = [c for _, c in _cards]
+        equip_cards = [c for _, c in _cards]
 
     hourly_chart = (prod or {}).get("hourly", {}).get("chart") \
         if prod else None
@@ -241,7 +243,7 @@ def overview_page():
         today_s=today.strftime("%Y-%m-%d"),
         kemarin_s=(today - datetime.timedelta(days=1)).strftime("%Y-%m-%d"),
         tab=tab, tab_label=tab_label,
-        running_cards=running_cards,
+        equip_cards=equip_cards,
         seec_ranking=seec_ranking,
         hourly_chart=hourly_chart,
         hourly_date=_fmt_day((prod or {}).get("hourly", {}).get("date", tanggal))
