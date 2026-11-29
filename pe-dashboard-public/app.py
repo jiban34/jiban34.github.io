@@ -9,6 +9,9 @@ Halaman (semua terbuka tanpa login, read-only terhadap data):
     /                  Overview (KPI equipment Run + grafik + donut + gauge)
     /seec              SEEC per interval (1/3/8/16 jam, 1 hari)
     /stec              STEC (angka persis Power BI, dari Supabase)
+    /stock /trs /cleaning-inlet
+                       Menu baru (user 29 Nov 2026) -- masih Coming Soon,
+                       halaman placeholder under maintenance.
 
 Sumber data (read-only, via Supabase REST API + anon key):
   - seec_daily / seec_hourly (SEEC harian + per jam)
@@ -355,6 +358,43 @@ def stec_page():
         fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
         fmt_full=cloud_data._fmt_full,
         active="stec")
+
+
+# ------------------------------------------------------------------ menu baru
+# Menu Stock / TRS / Cleaning Inlet (user 29 Nov 2026): baru ditambahkan
+# sebagai placeholder Coming Soon / Under Maintenance. Belum ada data
+# atau modul di belakangnya -- halaman hanya menampilkan penanda bahwa
+# modulnya sedang disiapkan. Rute + nav sengaja dibuat sekarang supaya
+# strukturnya sudah ada saat modulnya dibangun nanti.
+def _coming_soon(title, icon, desc, active):
+    return render_template(
+        "coming_soon.html",
+        page_title=title, page_icon=icon, page_desc=desc,
+        active=active)
+
+
+@app.route("/stock")
+def stock_page():
+    return _coming_soon(
+        "Stock", "📦",
+        "Stok material dan produk plant.",
+        "stock")
+
+
+@app.route("/trs")
+def trs_page():
+    return _coming_soon(
+        "TRS", "📊",
+        "TRS plant.",
+        "trs")
+
+
+@app.route("/cleaning-inlet")
+def cleaning_inlet_page():
+    return _coming_soon(
+        "Cleaning Inlet", "🧹",
+        "Cleaning inlet plant.",
+        "cleaning")
 
 
 if __name__ == "__main__":

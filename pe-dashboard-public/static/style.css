@@ -195,6 +195,51 @@ a { color: var(--accent); }
 .gauge-row .gauge-box { flex: 1; min-width: 0; }
 .gauge-meta { font-size: .88rem; color: var(--muted); line-height: 1.6; }
 
+/* ---------- coming soon / under maintenance (menu baru 29 Nov 2026) ---------- */
+.coming-soon {
+  max-width: 620px; margin: 48px auto 0 auto; text-align: center;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 44px 32px 36px 32px;
+  box-shadow: 0 1px 3px rgba(16,24,40,.06);
+}
+.cs-icon {
+  width: 88px; height: 88px; margin: 0 auto 18px auto; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.4rem; box-shadow: 0 8px 22px rgba(79,70,229,.35);
+  animation: cs-float 3s ease-in-out infinite;
+}
+@keyframes cs-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.cs-badge {
+  display: inline-block; background: #fef3c7; color: #92400e;
+  border: 1px solid #fcd34d; font-weight: 800; font-size: .78rem;
+  letter-spacing: 1.5px; padding: 5px 14px; border-radius: 999px;
+  animation: cs-pulse 2s ease-in-out infinite;
+}
+@keyframes cs-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .65; }
+}
+.cs-title { font-size: 1.7rem; font-weight: 800; margin: 14px 0 6px 0; }
+.cs-desc { color: var(--muted); font-size: 1rem; margin: 0 0 22px 0; }
+.cs-bar {
+  height: 8px; border-radius: 999px; background: #eef2f7;
+  overflow: hidden; margin: 0 auto 14px auto; max-width: 340px;
+}
+.cs-bar span {
+  display: block; height: 100%; width: 40%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  animation: cs-slide 1.6s ease-in-out infinite;
+}
+@keyframes cs-slide {
+  0% { margin-left: -40%; }
+  100% { margin-left: 100%; }
+}
+.cs-note { color: var(--muted); font-size: .88rem; margin: 0 0 22px 0; }
+
 @media (max-width: 900px) {
   .pe-grid.kpi { grid-template-columns: repeat(2, 1fr); }
   .pe-grid.two, .pe-grid.three, .pe-grid.prod { grid-template-columns: 1fr; }
