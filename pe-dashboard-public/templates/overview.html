@@ -18,6 +18,8 @@
   <a href="/?tanggal={{ tanggal_s }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
 </div>
 
+<div class="hint" style="margin-bottom:18px">Data terakhir: <b>{{ tanggal_lbl }}</b>{% if diperbarui %} &middot; sync terakhir {{ diperbarui }}{% endif %}</div>
+
 <div class="pe-grid kpi" style="margin-bottom:18px">
   {% for c in equip_cards %}
   <div class="card {% if c.running %}kpi-run{% else %}kpi-off{% endif %}">

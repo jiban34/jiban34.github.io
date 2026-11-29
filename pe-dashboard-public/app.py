@@ -32,6 +32,7 @@ import datetime
 import os
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from flask import Flask, render_template, request
 
@@ -156,26 +157,45 @@ def overview_page():
         tab = "tuban1"
     tab_label = TAB_LABEL[tab]
 
-    # SEEC hari itu (kartu per unit, hari terbaru = tanggal itu).
+    # SEEC hari itu (kartu per unit, hari terbaru = tanggal itu) dan
+    # Produksi hari itu (gauge per section + per jam) -- hanya
+    # section Tuban yang dipilih. Keduanya independen, jadi diambil
+    # PARALEL (2 thread) supaya total tunggu = yang paling lama,
+    # bukan jumlah keduanya. need_first=False: query tanggal-terawal
+    # (untuk note "tersedia sejak") tidak dipakai di Overview, jadi
+    # dilewati -- hemat 2 round-trip ke Supabase per load.
     seec = None
     seec_err = None
-    try:
-        seec = cloud_data.load_seec(ds, ds)
-        if not seec.get("ok"):
-            seec_err = seec.get("error")
-    except Exception as e:
-        seec_err = "Gagal membaca history SEEC: %s" % e
-
-    # Produksi hari itu (gauge per section + per jam) -- hanya
-    # section Tuban yang dipilih.
     prod = None
     prod_err = None
-    try:
-        prod = cloud_data.load_product(ds, ds, tuban=tab)
-        if not prod.get("ok"):
-            prod_err = prod.get("error")
-    except Exception as e:
-        prod_err = "Gagal membaca history produksi: %s" % e
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        f_seec = ex.submit(cloud_data.load_seec, ds, ds,
+                           need_first=False)
+        f_prod = ex.submit(cloud_data.load_product, ds, ds, tuban=tab,
+                           need_first=False)
+        try:
+            seec = f_seec.result()
+            if not seec.get("ok"):
+                seec_err = seec.get("error")
+        except Exception as e:
+            seec_err = "Gagal membaca history SEEC: %s" % e
+        try:
+            prod = f_prod.result()
+            if not prod.get("ok"):
+                prod_err = prod.get("error")
+        except Exception as e:
+            prod_err = "Gagal membaca history produksi: %s" % e
+
+    # Jam sync terakhir (dari sync_meta) -- tampil di bawah tab,
+    # sama seperti /seec dan /stec. load_seec sudah membawa
+    # diperbarui (sync seec_daily, ditulis sync yang sama dengan
+    # prod_daily, jadi jamnya sama); bila seec gagal, hitung dari
+    # sync_meta (yang terbaru dari seec_daily / prod_daily).
+    diperbarui = (seec or {}).get("diperbarui", "") or ""
+    if not diperbarui:
+        _st = cloud_data._sync_times()
+        _times = [_st[k] for k in ("seec_daily", "prod_daily") if k in _st]
+        diperbarui = cloud_data._fmt_sync(max(_times)) if _times else ""
 
     # Baris unit Tuban yang dipilih (untuk tabel detail + ranking SEEC).
     unit_rows = []
@@ -246,6 +266,7 @@ def overview_page():
         today_s=today.strftime("%Y-%m-%d"),
         kemarin_s=(today - datetime.timedelta(days=1)).strftime("%Y-%m-%d"),
         tab=tab, tab_label=tab_label,
+        diperbarui=diperbarui,
         equip_cards=equip_cards,
         seec_ranking=seec_ranking,
         hourly_chart=hourly_chart,

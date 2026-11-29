@@ -418,8 +418,13 @@ def _data_source():
 
 
 # ------------------------------------------------------------------ SEEC harian
-def load_seec(dari_s="", sampai_s="", now=None):
-    """Data SEEC Trend untuk rentang tanggal (dari seec_daily)."""
+def load_seec(dari_s="", sampai_s="", now=None, need_first=True):
+    """Data SEEC Trend untuk rentang tanggal (dari seec_daily).
+
+    `need_first=False` = lewati query tanggal-terawal (untuk
+    `tersedia_sejak`/`note`); dipakai halaman yang tidak menampilkan
+    note (mis. Overview) supaya hemat 1 round-trip ke Supabase.
+    """
     today = (now or datetime.datetime.now()).date()
     sampai = _parse_date(sampai_s, today)
     dari = _parse_date(dari_s, today - datetime.timedelta(days=DEFAULT_DAYS - 1))
@@ -443,7 +448,8 @@ def load_seec(dari_s="", sampai_s="", now=None):
             [("tanggal", "gte.%s" % ds0), ("tanggal", "lte.%s" % ds1)],
             order="tanggal.asc,unit.asc")
         first = _sb_select("seec_daily", "tanggal",
-                           {}, order="tanggal.asc", limit=1)
+                           {}, order="tanggal.asc", limit=1) \
+            if need_first else []
     except RuntimeError as e:
         return {"ok": False, "dari": dari, "sampai": sampai,
                 "error": str(e)}
@@ -827,10 +833,13 @@ def _section_rank(name):
 
 
 def load_product(dari_s="", sampai_s="", now=None, tuban=None,
-                 section=None):
+                 section=None, need_first=True):
     """Produksi per section dari Supabase (prod_daily + prod_hourly).
     `section` (opsional) = hanya section itu yang tampil (dipakai
-    halaman tren saat user klik satu section di /product)."""
+    halaman tren saat user klik satu section di /product).
+    `need_first=False` = lewati query tanggal-terawal (untuk
+    `tersedia_sejak`/`note`); dipakai halaman yang tidak menampilkan
+    note (mis. Overview) supaya hemat 1 round-trip ke Supabase."""
     """Data Product Plant untuk rentang tanggal (dari prod_daily/hourly)."""
     today = (now or datetime.datetime.now()).date()
     dari = _parse_date(dari_s, today)
@@ -862,7 +871,8 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
             [("tanggal", "eq.%s" % ds1)],
             order="jam.asc,section.asc")
         first = _sb_select("prod_daily", "tanggal",
-                           {}, order="tanggal.asc", limit=1)
+                           {}, order="tanggal.asc", limit=1) \
+            if need_first else []
     except RuntimeError as e:
         return dict(base, ok=False, error=str(e))
 
