@@ -945,13 +945,15 @@ def load_stec(dari_s="", sampai_s=""):
             "max": max(vals) if vals else None,
             "max_ts": (pts[vals.index(max(vals))][0] if vals else None),
         })
-    out["stec_chart"] = None
-    if stec_series:
-        _chart = {"title": "STEC by Plant — %s s/d %s (kCal/kg klinker)"
-                           % (_fmt_day(dari), _fmt_day(sampai)),
-                  "series": stec_series}
-        all_pts = [(ts, v) for s in stec_series
-                   for seg in s["segments"] for ts, v in seg]
+    # Tren per plant (tab Tuban 1 / Tuban 2, user 29 Nov 2026): satu
+    # chart per plant (satu seri), bukan lagi gabungan "STEC by Plant".
+    out["plant_charts"] = {}
+    for s in stec_series:
+        _chart = {"title": "STEC %s — %s s/d %s (kCal/kg klinker)"
+                           % (s["label"], _fmt_day(dari),
+                              _fmt_day(sampai)),
+                  "series": [s]}
+        all_pts = [(ts, v) for seg in s["segments"] for ts, v in seg]
         plot = None
         if all_pts:
             plot = {
@@ -960,10 +962,11 @@ def load_stec(dari_s="", sampai_s=""):
                     "label": s["label"], "decimals": s["decimals"],
                     "color": s["color"],
                     "points": [[ts, v] for ts, v in s["points"]],
-                } for s in stec_series],
+                }],
             }
-        out["stec_chart"] = {"title": _chart["title"],
-                             "svg": svg_chart(_chart, span),
-                             "series": stec_series, "plot": plot}
+        out["plant_charts"][s["label"]] = {
+            "title": _chart["title"],
+            "svg": svg_chart(_chart, span),
+            "series": [s], "plot": plot}
     out["ok"] = True
     return out

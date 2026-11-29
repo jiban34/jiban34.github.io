@@ -78,35 +78,6 @@
   </div>
 </div>
 
-<div class="pe-grid two">
-  <div class="card">
-    <h2>Unit {{ tab_label }}</h2>
-    <div class="hint">Per {{ tanggal_lbl }} — detail per unit</div>
-    {% if unit_rows %}
-    <table class="pe-table">
-      <thead>
-        <tr><th>Unit</th><th>Product (ton)</th><th>KWH (kWh)</th><th>SEEC (kWh/ton)</th><th>Status</th></tr>
-      </thead>
-      <tbody>
-        {% for r in unit_rows %}
-        <tr>
-          <td><b>{{ r.unit }}</b></td>
-          <td>{% if r.product is not none %}{{ fmt_id(r.product, 0) }}{% else %}—{% endif %}</td>
-          <td>{% if r.kwh is not none %}{{ fmt_id(r.kwh, 0) }}{% else %}—{% endif %}</td>
-          <td>{% if r.seec is not none %}{{ fmt_id(r.seec) }}{% else %}—{% endif %}</td>
-          <td>{% if r.running %}🟢 Jalan{% else %}🅾️ Stop{% endif %}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <div class="hint">Tidak ada data SEEC untuk tanggal ini.</div>
-    {% endif %}
-    <div class="hint" style="margin-top:12px">
-      Detail lengkap: <a href="/seec">SEEC</a>
-    </div>
-  </div>
-</div>
 {% endblock %}
 {% block scripts %}
 <script src="/static/tracker.js"></script>

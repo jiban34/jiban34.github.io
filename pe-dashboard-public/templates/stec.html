@@ -5,14 +5,15 @@
 {% block content %}
 <div class="card" style="margin-bottom:18px">
   <form class="controls" method="get" action="/stec">
+    <input type="hidden" name="tab" value="{{ tab }}">
     <label>Dari <input type="date" name="dari" value="{{ dari_s }}"></label>
     <label>Sampai <input type="date" name="sampai" value="{{ sampai_s }}"></label>
     <button class="btn" type="submit">Tampilkan</button>
   </form>
   <div class="pill-bar">
-    <a href="/stec?dari={{ latest_s }}&amp;sampai={{ latest_s }}">Terbaru</a>
-    <a href="/stec?dari={{ dari7_s }}&amp;sampai={{ latest_s }}">7 hari</a>
-    <a href="/stec?dari={{ dari30_s }}&amp;sampai={{ latest_s }}">30 hari</a>
+    <a href="/stec?dari={{ latest_s }}&amp;sampai={{ latest_s }}&amp;tab={{ tab }}">Terbaru</a>
+    <a href="/stec?dari={{ dari7_s }}&amp;sampai={{ latest_s }}&amp;tab={{ tab }}">7 hari</a>
+    <a href="/stec?dari={{ dari30_s }}&amp;sampai={{ latest_s }}&amp;tab={{ tab }}">30 hari</a>
   </div>
   <div class="hint">Data terakhir: <b>{{ latest_lbl }}</b>{% if diperbarui %} &middot; file diperbarui {{ diperbarui }}{% endif %}</div>
 </div>
@@ -23,8 +24,13 @@
 {% else %}
 {% if note %}<div class="hint" style="margin-bottom:12px">{{ note }}</div>{% endif %}
 
+<div class="pe-tabs">
+  <a href="/stec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
+  <a href="/stec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+</div>
+
 <div class="pe-grid two" style="margin-bottom:18px">
-  {% for c in plant_cards %}
+  {% set c = plant_card %}
   <div class="card">
     <h2>STEC — {{ c.plant }}</h2>
     {% if c.row %}
@@ -47,19 +53,18 @@
     <div class="hint">Belum ada data STEC untuk {{ c.plant }} di file ini.</div>
     {% endif %}
   </div>
-  {% endfor %}
 </div>
 
 <div class="card" style="margin-bottom:18px">
-  <h2>STEC by Plant</h2>
+  <h2>Tren STEC — {{ tab_label }}</h2>
   <div class="hint">Tren STEC per jam (Fusion — nilai tampil di dashboard GoPO) — {{ dari_lbl }} s/d {{ sampai_lbl }} (kCal/kg klinker)</div>
-  {% if stec_chart %}
+  {% if plant_chart %}
   <div class="tren-chart">
-    {% if stec_chart.plot %}<script type="application/json" class="tren-points">{{ stec_chart.plot | tojson }}</script>{% endif %}
-    {{ stec_chart.svg | safe }}
+    {% if plant_chart.plot %}<script type="application/json" class="tren-points">{{ plant_chart.plot | tojson }}</script>{% endif %}
+    {{ plant_chart.svg | safe }}
   </div>
   <table class="tren-sum">
-    {% for s in stec_chart.series %}
+    {% for s in plant_chart.series %}
     <tr>
       <td><b>{{ s.label }}</b></td>
       <td>Terakhir: <b>{{ fmt_id(s.last) }} kCal/kg</b></td>
@@ -73,18 +78,17 @@
 </div>
 
 <div class="card">
-  <h2>Detail harian — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
-  <div class="hint">Nilai aktual per hari per plant. Parameter = rumus PPT (regresi suhu exit preheater, CO, dan TAD). Bahan Bakar = batubara + AF + IDO. Fusion = STEC yang tampil di dashboard GoPO. Nilai 0,00 = kiln stop hari itu (tidak berproduksi).</div>
-  {% if rows %}
+  <h2>Detail harian — {{ tab_label }} — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
+  <div class="hint">Nilai aktual per hari. Parameter = rumus PPT (regresi suhu exit preheater, CO, dan TAD). Bahan Bakar = batubara + AF + IDO. Fusion = STEC yang tampil di dashboard GoPO. Nilai 0,00 = kiln stop hari itu (tidak berproduksi).</div>
+  {% if plant_rows %}
   <table class="pe-table" style="margin-top:12px">
     <thead>
-      <tr><th>Tanggal</th><th>Plant</th><th>Parameter (PPT)</th><th>Bahan Bakar</th><th>Fusion (STEC)</th><th>Produksi (ton)</th></tr>
+      <tr><th>Tanggal</th><th>Parameter (PPT)</th><th>Bahan Bakar</th><th>Fusion (STEC)</th><th>Produksi (ton)</th></tr>
     </thead>
     <tbody>
-      {% for r in rows %}
+      {% for r in plant_rows %}
       <tr>
         <td>{{ r.tanggal_lbl }}</td>
-        <td>{{ r.plant }}</td>
         <td>{% if r.parameter is not none %}{{ fmt_id(r.parameter) }}{% else %}—{% endif %}</td>
         <td>{% if r.fuel is not none %}{{ fmt_id(r.fuel) }}{% else %}—{% endif %}</td>
         <td>{% if r.fusion is not none %}{{ fmt_id(r.fusion) }}{% else %}—{% endif %}</td>

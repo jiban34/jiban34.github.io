@@ -235,7 +235,6 @@ def overview_page():
         today_s=today.strftime("%Y-%m-%d"),
         kemarin_s=(today - datetime.timedelta(days=1)).strftime("%Y-%m-%d"),
         tab=tab, tab_label=tab_label,
-        unit_rows=unit_rows,
         running_cards=running_cards,
         seec_ranking=seec_ranking,
         hourly_chart=hourly_chart,
@@ -303,6 +302,12 @@ def stec_page():
     # bukan hitung ulang -- supaya hasilnya sama persis dengan PBI.
     data = cloud_data.load_stec(request.args.get("dari", ""),
                                request.args.get("sampai", ""))
+    # Tab per plant (user 29 Nov 2026): satu plant per tab.
+    # Default Tuban 2 (kiln jalan; Tuban 1 stop sepanjang 2026).
+    tab = (request.args.get("tab", "") or "").strip().lower()
+    if tab not in ("tuban1", "tuban2"):
+        tab = "tuban2"
+    tab_label = TAB_LABEL[tab]
     latest = data.get("latest")
     return render_template(
         "stec.html",
@@ -319,10 +324,12 @@ def stec_page():
         dari30_s=data.get("dari30_s", ""),
         sumber=data.get("sumber", ""),
         diperbarui=data.get("diperbarui", ""),
-        plant_cards=[{"plant": p, "row": data.get("plants", {}).get(p)}
-                     for p in cloud_data.PLANTS],
-        rows=data.get("rows", []),
-        stec_chart=data.get("stec_chart"),
+        tab=tab, tab_label=tab_label,
+        plant_card={"plant": tab_label,
+                    "row": data.get("plants", {}).get(tab_label)},
+        plant_rows=[r for r in data.get("rows", [])
+                    if r["plant"] == tab_label],
+        plant_chart=(data.get("plant_charts") or {}).get(tab_label),
         fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
         fmt_full=cloud_data._fmt_full,
         active="stec")
