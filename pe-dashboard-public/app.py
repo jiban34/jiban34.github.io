@@ -182,15 +182,21 @@ def overview_page():
         if grp is not None:
             unit_rows = grp["rows"]
     # --- Ranking SEEC (user 29 Nov 2026): ganti gauge FM ---
-    # Urut dari SEEC TERKECIL (paling optimal/hemat) ke terbesar.
-    # Hanya unit yang jalan + punya SEEC. Gauge dihapus (membingungkan).
+    # Ranking = Realisasi RKAP = SEEC aktual / Target RKAP * 100%.
+    # Urut dari realisasi TERKECIL (paling hemat relatif thd target).
+    # Hanya unit yang jalan + punya SEEC + punya target RKAP.
+    # CM 1 / CM 2 / NCM tidak punya SEEC aktual -> tidak masuk ranking.
     seec_ranking = []
     if unit_rows:
         _ranked = [r for r in unit_rows
-                   if r.get("running") and r.get("seec") is not None]
-        _ranked.sort(key=lambda r: r["seec"])
+                   if r.get("running") and r.get("seec") is not None
+                   and r.get("realisasi") is not None]
+        _ranked.sort(key=lambda r: r["realisasi"])
         seec_ranking = [{"rank": i + 1, "unit": r["unit"],
                          "seec": r["seec"],
+                         "rkap": r.get("rkap"),
+                         "realisasi": r.get("realisasi"),
+                         "selisih": r.get("selisih"),
                          "product": r.get("product"),
                          "kwh": r.get("kwh")}
                         for i, r in enumerate(_ranked)]

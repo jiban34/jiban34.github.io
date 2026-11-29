@@ -66,6 +66,18 @@ GROUPS = [("Tuban 1", ORDER[:9]), ("Tuban 2", ORDER[9:])]
 INTERVALS = [1, 3, 8, 16, 24]  # jam; 24 = 1 hari
 PLANTS = ["Tuban 1", "Tuban 2", "Tuban 3", "Tuban 4"]
 
+# Target SEEC RKAP per equipment (kWh/ton) — dari user 29 Nov 2026.
+# Realisasi = SEEC aktual / target * 100% (makin kecil makin hemat).
+RKAP_SEEC = {
+    "Limestone 1": 1.18, "Limestone 2": 1.18,
+    "Clay 1": 1.18, "Clay 2": 1.18,
+    "RM 1": 20.0, "RM 2": 20.0,
+    "CM 1": 55.0, "CM 2": 55.0, "NCM": 55.0,
+    "Kiln 1": 33.5, "Kiln 2": 32.0,
+    "FM 1": 41.0, "FM 2": 42.0, "FM 9": 28.0,
+    "FM 3": 36.5, "FM 4": 36.5,
+}
+
 
 # ------------------------------------------------------------------ util
 def _fmt_id(x, dec=2):
@@ -236,18 +248,27 @@ def load_seec(dari_s="", sampai_s="", now=None):
         for gname, gunits in GROUPS:
             grows = []
             for u in gunits:
+                rkap = RKAP_SEEC.get(u)
                 r = ld.get(u)
                 if r is None:
                     grows.append({"unit": u, "seec": None, "kwh": None,
                                   "product": None, "running": False,
-                                  "ada": False})
+                                  "ada": False, "rkap": rkap,
+                                  "realisasi": None, "selisih": None})
                     continue
                 prod = r["product"]
+                seec = r["seec"]
+                realisasi = None
+                selisih = None
+                if seec is not None and rkap:
+                    realisasi = seec / rkap * 100.0
+                    selisih = seec - rkap
                 grows.append({
-                    "unit": u, "seec": r["seec"], "kwh": r["kwh"],
+                    "unit": u, "seec": seec, "kwh": r["kwh"],
                     "product": prod,
                     "running": bool(prod and prod > 0),
-                    "ada": True,
+                    "ada": True, "rkap": rkap,
+                    "realisasi": realisasi, "selisih": selisih,
                 })
             cards.append({"group": gname, "rows": grows})
 

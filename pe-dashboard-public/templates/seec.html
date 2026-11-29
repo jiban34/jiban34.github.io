@@ -41,7 +41,7 @@
 {% if cards %}
 <div class="card" style="margin-bottom:18px">
   <h2>SEEC &amp; KWH — {{ tab_label }} — {{ latest_lbl }}</h2>
-  <div class="hint">SEEC = kWh per ton produk (makin kecil makin hemat). 🅾️ Stop = unit tidak berproduksi hari itu (SEEC tidak bisa dihitung). CM 1 / CM 2 / NCM tidak punya SEEC di Power BI — hanya KWH.</div>
+  <div class="hint">SEEC = kWh per ton produk (makin kecil makin hemat). 🅾️ Stop = unit tidak berproduksi hari itu (SEEC tidak bisa dihitung). CM 1 / CM 2 / NCM tidak punya SEEC di Power BI — hanya KWH. Target RKAP = target SEEC tahunan per equipment; Realisasi = SEEC aktual ÷ Target RKAP (di bawah 100% = hemat).</div>
   {% for g in cards %}
   <div class="mon-grid">
     {% for r in g.rows %}
@@ -50,6 +50,9 @@
       {% if r.unit in ('CM 1', 'CM 2', 'NCM') %}
       <div class="seec-sub">KWH</div>
       <div class="seec-big">{{ fmt_id(r.kwh) }} <span class="unit">kWh</span></div>
+      {% if r.rkap is not none %}
+      <div class="seec-sub" style="margin-top:8px">Target RKAP: <b>{{ fmt_id(r.rkap) }}</b></div>
+      {% endif %}
       {% elif not r.ada or not r.running %}
       <div class="seec-stop">🅾️ Stop</div>
       <div class="stat-row">
@@ -63,6 +66,9 @@
         <div class="stat"><div class="stat-label">Product</div><div class="stat-num">{{ fmt_id(r.product, 0) }} <span class="unit">ton</span></div></div>
         <div class="stat"><div class="stat-label">KWH</div><div class="stat-num">{{ fmt_id(r.kwh, 0) }} <span class="unit">kWh</span></div></div>
       </div>
+      {% if r.rkap is not none and r.realisasi is not none %}
+      <div class="seec-sub" style="margin-top:8px">Target RKAP: <b>{{ fmt_id(r.rkap) }}</b> · Realisasi <b>{{ fmt_id(r.realisasi, 1) }}%</b> ({% if r.selisih < 0 %}hemat {{ fmt_id(-r.selisih) }}{% else %}boros {{ fmt_id(r.selisih) }}{% endif %})</div>
+      {% endif %}
       {% endif %}
     </div>
     {% endfor %}
