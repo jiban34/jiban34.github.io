@@ -348,6 +348,8 @@ def stec_page():
         plant_rows=[r for r in data.get("rows", [])
                     if r["plant"] == tab_label],
         plant_chart=(data.get("plant_charts") or {}).get(tab_label),
+        param_card=(data.get("param_latest") or {}).get(tab_label),
+        param_charts=(data.get("param_charts") or {}).get(tab_label),
         fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
         fmt_full=cloud_data._fmt_full,
         active="stec")

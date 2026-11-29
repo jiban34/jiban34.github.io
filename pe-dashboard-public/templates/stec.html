@@ -79,6 +79,58 @@
   {% endif %}
 </div>
 
+<div class="card" style="margin-bottom:18px">
+  <h2>Parameter — {{ tab_label }}</h2>
+  {% if param_card %}
+  <div class="hint">Per {{ param_card.tanggal_lbl }} — rata-rata harian dari halaman STEC COP_rev1 (bukan GoPO)</div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-label">Preheater Exit Temp</div><div class="stat-num">{{ fmt_id(param_card.temp_exit) }} <span class="unit">°C</span></div></div>
+    <div class="stat"><div class="stat-label">TAD Temperature</div><div class="stat-num">{{ fmt_id(param_card.tad) }} <span class="unit">°C</span></div></div>
+    <div class="stat"><div class="stat-label">Preheater Exit CO</div><div class="stat-num">{{ fmt_id(param_card.co, 4) }}</div></div>
+  </div>
+  {% else %}
+  <div class="hint">Belum ada data Parameter untuk {{ tab_label }} di file ini.</div>
+  {% endif %}
+</div>
+
+{% if param_charts %}
+<div class="card" style="margin-bottom:18px">
+  <h2>Tren Parameter — {{ tab_label }}</h2>
+  {% if param_charts.suhu %}
+  <div class="hint">{{ param_charts.suhu.title }}</div>
+  <div class="tren-chart">
+    {% if param_charts.suhu.plot %}<script type="application/json" class="tren-points">{{ param_charts.suhu.plot | tojson }}</script>{% endif %}
+    {{ param_charts.suhu.svg | safe }}
+  </div>
+  <table class="tren-sum">
+    {% for s in param_charts.suhu.series %}
+    <tr>
+      <td><b>{{ s.label }}</b></td>
+      <td>Terakhir: <b>{{ fmt_id(s.last) }} °C</b></td>
+      <td>Tertinggi: <b>{{ fmt_id(s.max) }} °C</b></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% if param_charts.co %}
+  <div class="hint">{{ param_charts.co.title }}</div>
+  <div class="tren-chart">
+    {% if param_charts.co.plot %}<script type="application/json" class="tren-points">{{ param_charts.co.plot | tojson }}</script>{% endif %}
+    {{ param_charts.co.svg | safe }}
+  </div>
+  <table class="tren-sum">
+    {% for s in param_charts.co.series %}
+    <tr>
+      <td><b>{{ s.label }}</b></td>
+      <td>Terakhir: <b>{{ fmt_id(s.last, 4) }}</b></td>
+      <td>Tertinggi: <b>{{ fmt_id(s.max, 4) }}</b></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="card">
   <h2>Detail harian — {{ tab_label }} — {{ dari_lbl }} s/d {{ sampai_lbl }}</h2>
   <div class="hint">Nilai aktual per hari. Nilai 0,00 = kiln stop hari itu (tidak berproduksi).</div>

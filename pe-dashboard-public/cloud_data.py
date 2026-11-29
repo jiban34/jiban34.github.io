@@ -848,7 +848,7 @@ def load_stec(dari_s="", sampai_s=""):
         rows = _sb_select(
             "stec_daily",
             "tanggal,plant,parameter,fuel,fusion,fusion_atas,"
-            "fusion_bawah,produksi,batubara,af,ido",
+            "fusion_bawah,produksi,batubara,af,ido,temp_exit,tad,co",
             {}, order="tanggal.desc,plant.asc")
     except RuntimeError as e:
         out["error"] = str(e)
@@ -873,6 +873,8 @@ def load_stec(dari_s="", sampai_s=""):
             "fusion_bawah": r.get("fusion_bawah"),
             "produksi": r.get("produksi"), "batubara": r.get("batubara"),
             "af": r.get("af"), "ido": r.get("ido"),
+            "temp_exit": r.get("temp_exit"), "tad": r.get("tad"),
+            "co": r.get("co"),
         })
     if not clean:
         out["error"] = "stec_daily tidak berisi baris yang valid."
@@ -993,5 +995,80 @@ def load_stec(dari_s="", sampai_s=""):
             "title": _chart["title"],
             "svg": svg_chart(_chart, span),
             "series": [s], "plot": plot}
+    # --- Parameter (Temp Exit / TAD / CO) per plant (user 29 Nov 2026) ---
+    # Sumber: halaman STEC COP_rev1 (bukan GoPO) — rata-rata harian.
+    # Kartu = nilai terbaru yang ada; tren = harian dari stec_daily.
+    # Suhu (Temp+TAD, °C) dan CO dipisah karena skalanya jauh beda.
+    out["param_latest"] = {}
+    for plant in PLANTS:
+        cand = [r for r in clean if r["plant"] == plant
+                and r.get("temp_exit") is not None]
+        if cand:
+            out["param_latest"][plant] = cand[0]
+    out["param_charts"] = {}
+    for plant in PLANTS:
+        prows = [r for r in out["rows"] if r["plant"] == plant]
+        if not prows:
+            continue
+
+        def _mk_series(key, label, field, decimals, color):
+            pts = []
+            for r in prows:
+                v = r.get(field)
+                if v is None:
+                    continue
+                try:
+                    v = float(v)
+                except (TypeError, ValueError):
+                    continue
+                pts.append((_noon_ts(r["tanggal"]), round(v, decimals)))
+            if not pts:
+                return None
+            pts.sort()
+            span_b = ((pts[-1][0] - pts[0][0]) / max(1, len(pts) - 1)
+                      if len(pts) > 1 else 0)
+            vals = [v for _, v in pts]
+            return {"key": key, "label": label, "decimals": decimals,
+                    "color": color, "points": pts,
+                    "segments": _segments(pts, span_b),
+                    "last": vals[-1] if vals else None,
+                    "total": None,
+                    "max": max(vals) if vals else None,
+                    "max_ts": (pts[vals.index(max(vals))][0]
+                               if vals else None)}
+
+        def _mk_chart(title, series):
+            _ch = {"title": title, "series": series}
+            _all = [(ts, v) for s in series for seg in s["segments"]
+                    for ts, v in seg]
+            _plot = None
+            if _all:
+                _plot = {"geom": _chart_geom(_all),
+                         "series": [{"label": s["label"],
+                                     "decimals": s["decimals"],
+                                     "color": s["color"],
+                                     "points": [[ts, v] for ts, v in s["points"]]}
+                                    for s in series]}
+            return {"title": title, "svg": svg_chart(_ch, span),
+                    "series": series, "plot": _plot}
+
+        charts = {}
+        suhu = [s for s in (
+            _mk_series("temp_%s" % plant, "Preheater Exit Temp",
+                       "temp_exit", 2, PALETTE[0]),
+            _mk_series("tad_%s" % plant, "TAD Temperature",
+                       "tad", 2, PALETTE[1])) if s]
+        if suhu:
+            charts["suhu"] = _mk_chart(
+                "Suhu %s — %s s/d %s (°C)"
+                % (plant, _fmt_day(dari), _fmt_day(sampai)), suhu)
+        co = _mk_series("co_%s" % plant, "Preheater Exit CO",
+                        "co", 4, PALETTE[2])
+        if co:
+            charts["co"] = _mk_chart(
+                "Preheater Exit CO %s — %s s/d %s"
+                % (plant, _fmt_day(dari), _fmt_day(sampai)), [co])
+        if charts:
+            out["param_charts"][plant] = charts
     out["ok"] = True
     return out
