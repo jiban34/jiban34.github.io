@@ -166,6 +166,10 @@ a { color: var(--accent); }
 .seec-big.bad { color: var(--red); }
 .seec-rkap .good { color: var(--green); }
 .seec-rkap .bad { color: var(--red); }
+/* Warna kartu /seec (user 29 Nov 2026): kartu ikut SEEC vs target --
+   hemat = hijau, boros = merah (garis atas + tint lembut). */
+.seec-card.good { border-top: 3px solid var(--green); background: #f0fdf4; }
+.seec-card.bad { border-top: 3px solid var(--red); background: #fef2f2; }
 /* Stat Product / KWH per equipment (SEEC, user 29 Nov 2026): dua kolom
    sama lebar, ukuran angka sama -- Product & KWH tampil proporsional,
    bukan satu baris kecil yang timpang. */

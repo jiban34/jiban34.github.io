@@ -41,11 +41,10 @@
 {% if cards %}
 <div class="card" style="margin-bottom:18px">
   <h2>SEEC &amp; KWH — {{ tab_label }} — {{ latest_lbl }}</h2>
-  <div class="hint">SEEC = kWh per ton produk (makin kecil makin hemat). 🅾️ Stop = unit tidak berproduksi hari itu (SEEC tidak bisa dihitung). CM 1 / CM 2 / NCM tidak punya SEEC di Power BI — hanya KWH. Target RKAP = target SEEC tahunan per equipment; Realisasi = SEEC aktual ÷ Target RKAP (di bawah 100% = hemat).</div>
   {% for g in cards %}
   <div class="mon-grid">
     {% for r in g.rows %}
-    <div class="card">
+    <div class="card{% if r.selisih is not none %}{% if r.selisih <= 0 %} seec-card good{% else %} seec-card bad{% endif %}{% endif %}">
       <h3>{{ r.unit }}</h3>
       {% if r.unit in ('CM 1', 'CM 2', 'NCM') %}
       <div class="seec-sub">KWH</div>
