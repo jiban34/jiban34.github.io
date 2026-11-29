@@ -45,6 +45,12 @@ MAX_RANGE_DAYS = 31   # rentang tanggal maks
 DEFAULT_DAYS = 7      # default: 7 hari terakhir
 DEC_SEEC = 2          # desimal SEEC (kWh/ton)
 DEC_KWH = 2           # desimal KWH
+# Section yang belum ada datanya tapi tetap ditampilkan OFF tanpa
+# angka product (user 29 Nov 2026): RAWMILL 1 + KILN 1 (Tuban 1).
+# Begitu datanya masuk prod_daily, section asli yang tampil
+# (STATIC_OFF hanya mengisi yang belum ada).
+STATIC_OFF = {"tuban1": ["RAWMILL 1", "KILN 1"], "tuban2": []}
+
 DEC_TON = 2           # desimal ton produksi
 
 # Urutan tampil (sama dengan bot /seec): Tuban 1 lalu Tuban 2.
@@ -616,6 +622,13 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None):
                       key=_section_rank)
     if tuban in ("tuban1", "tuban2"):
         sections = [s for s in sections if _section_tuban(s) == tuban]
+        # Section yang belum ada datanya tapi tetap ditampilkan OFF
+        # (user 29 Nov 2026): RAWMILL 1 + KILN 1 (Tuban 1, data
+        # belum ada) -- tampil "Stop" tanpa angka product.
+        for s in STATIC_OFF.get(tuban, []):
+            if s not in sections:
+                sections.append(s)
+        sections.sort(key=_section_rank)
 
     gauges = []
     prod_max = None
