@@ -879,29 +879,57 @@ def load_stec(dari_s="", sampai_s=""):
     out["dari30_s"] = (latest - datetime.timedelta(days=29)) \
         .strftime("%Y-%m-%d")
     out["rows"] = [r for r in clean if dari <= r["tanggal"] <= sampai]
-    # --- Tren STEC harian (user 29 Nov 2026, ala "STEC by Plant" PBI) ---
-    # Satu garis per plant, nilai = Fusion (STEC tampil di GoPO).
+    # --- Tren STEC (user 29 Nov 2026, ala "STEC by Plant" PBI) ---
+    # UTAMA: per JAM dari stec_hourly (24 titik/hari, persis PBI).
+    # Fallback: per hari dari stec_daily bila belum ada data hourly.
     # HANYA STEC -- chart Parameter by Plant TIDAK dibuat (user: ga usah).
     # Nilai fusion None / <= 0 (kiln stop, mis. Tuban 1 = 0 sepanjang
     # 2026) dilewat supaya garis tidak datar di 0.
     ndays = (sampai - dari).days + 1
     span = int(ndays * 86400)
+    hourly_pts = {}  # plant -> [(ts, fusion)]
+    try:
+        hrows = _sb_select(
+            "stec_hourly", "tanggal,jam,plant,fusion",
+            [("tanggal", "gte.%s" % out["dari_s"]),
+             ("tanggal", "lte.%s" % out["sampai_s"])],
+            order="tanggal.asc,jam.asc")
+    except RuntimeError:
+        hrows = []
+    for r in (hrows or []):
+        d = _parse_date(r.get("tanggal"), None)
+        plant = _norm_plant(r.get("plant"))
+        if d is None or plant is None:
+            continue
+        try:
+            jam = int(r.get("jam"))
+            v = float(r.get("fusion"))
+        except (TypeError, ValueError):
+            continue
+        if v <= 0 or not (0 <= jam <= 23):
+            continue
+        ts = datetime.datetime(
+            d.year, d.month, d.day, jam).timestamp()
+        hourly_pts.setdefault(plant, []).append((ts, round(v, 2)))
     stec_series = []
     for plant in PLANTS:
-        pts = []
-        for r in out["rows"]:
-            if r["plant"] != plant:
-                continue
-            v = r.get("fusion")
-            if v is None:
-                continue
-            try:
-                v = float(v)
-            except (TypeError, ValueError):
-                continue
-            if v <= 0:
-                continue
-            pts.append((_noon_ts(r["tanggal"]), round(v, 2)))
+        pts = hourly_pts.get(plant)
+        if not pts:
+            # Fallback harian (titik tengah hari).
+            pts = []
+            for r in out["rows"]:
+                if r["plant"] != plant:
+                    continue
+                v = r.get("fusion")
+                if v is None:
+                    continue
+                try:
+                    v = float(v)
+                except (TypeError, ValueError):
+                    continue
+                if v <= 0:
+                    continue
+                pts.append((_noon_ts(r["tanggal"]), round(v, 2)))
         if not pts:
             continue
         pts.sort()

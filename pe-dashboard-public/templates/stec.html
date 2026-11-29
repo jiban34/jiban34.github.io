@@ -52,7 +52,7 @@
 
 <div class="card" style="margin-bottom:18px">
   <h2>STEC by Plant</h2>
-  <div class="hint">Tren STEC harian (Fusion — nilai tampil di dashboard GoPO) — {{ dari_lbl }} s/d {{ sampai_lbl }} (kCal/kg klinker)</div>
+  <div class="hint">Tren STEC per jam (Fusion — nilai tampil di dashboard GoPO) — {{ dari_lbl }} s/d {{ sampai_lbl }} (kCal/kg klinker)</div>
   {% if stec_chart %}
   <div class="tren-chart">
     {% if stec_chart.plot %}<script type="application/json" class="tren-points">{{ stec_chart.plot | tojson }}</script>{% endif %}
