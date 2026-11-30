@@ -11,12 +11,9 @@
     <button class="btn" type="submit">Tampilkan</button>
   </form>
   <div class="pill-bar">
-    <a href="/stec?window=1h&amp;tab={{ tab }}"{% if window == '1h' %} class="active"{% endif %}>1 jam</a>
-    <a href="/stec?window=6h&amp;tab={{ tab }}"{% if window == '6h' %} class="active"{% endif %}>6 jam</a>
-    <a href="/stec?window=12h&amp;tab={{ tab }}"{% if window == '12h' %} class="active"{% endif %}>12 jam</a>
-    <a href="/stec?window=1d&amp;tab={{ tab }}"{% if window == '1d' %} class="active"{% endif %}>1 hari</a>
-    <a href="/stec?window=7d&amp;tab={{ tab }}"{% if window == '7d' %} class="active"{% endif %}>7 hari</a>
-    <a href="/stec?window=30d&amp;tab={{ tab }}"{% if window == '30d' %} class="active"{% endif %}>30 hari</a>
+    <a href="/stec?dari={{ latest_s }}&amp;sampai={{ latest_s }}&amp;tab={{ tab }}"{% if dari_s == latest_s and sampai_s == latest_s %} class="active"{% endif %}>Terbaru</a>
+    <a href="/stec?dari={{ dari7_s }}&amp;sampai={{ latest_s }}&amp;tab={{ tab }}"{% if dari_s == dari7_s %} class="active"{% endif %}>7 hari</a>
+    <a href="/stec?dari={{ dari30_s }}&amp;sampai={{ latest_s }}&amp;tab={{ tab }}"{% if dari_s == dari30_s %} class="active"{% endif %}>30 hari</a>
   </div>
   <div class="hint">Data terakhir: <b>{{ latest_lbl }}</b>{% if diperbarui %} &middot; sync terakhir {{ diperbarui }}{% endif %}</div>
 </div>
@@ -28,10 +25,10 @@
 {% if note %}<div class="hint" style="margin-bottom:12px">{{ note }}</div>{% endif %}
 
 <div class="pe-tabs">
-  <a href="/stec?{% if window %}window={{ window }}{% else %}dari={{ dari_s }}&amp;sampai={{ sampai_s }}{% endif %}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
-  <a href="/stec?{% if window %}window={{ window }}{% else %}dari={{ dari_s }}&amp;sampai={{ sampai_s }}{% endif %}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
-  <a href="/stec?{% if window %}window={{ window }}{% else %}dari={{ dari_s }}&amp;sampai={{ sampai_s }}{% endif %}&amp;tab=tuban3" class="pe-tab{% if tab == 'tuban3' %} active{% endif %}">Tuban 3</a>
-  <a href="/stec?{% if window %}window={{ window }}{% else %}dari={{ dari_s }}&amp;sampai={{ sampai_s }}{% endif %}&amp;tab=tuban4" class="pe-tab{% if tab == 'tuban4' %} active{% endif %}">Tuban 4</a>
+  <a href="/stec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
+  <a href="/stec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+  <a href="/stec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban3" class="pe-tab{% if tab == 'tuban3' %} active{% endif %}">Tuban 3</a>
+  <a href="/stec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;tab=tuban4" class="pe-tab{% if tab == 'tuban4' %} active{% endif %}">Tuban 4</a>
 </div>
 
 <div class="pe-grid two" style="margin-bottom:18px">
@@ -76,7 +73,7 @@
 <div class="pe-grid two" style="margin-bottom:18px">
   <div class="card">
     <h2>STEC by Plant — {{ tab_label }}</h2>
-    <div class="hint">Tren STEC per jam — {{ dari_lbl }} s/d {{ sampai_lbl }}{% if window_lbl %} ({{ window_lbl }} terakhir){% endif %} (kCal/kg klinker)</div>
+    <div class="hint">Tren STEC per jam — {{ dari_lbl }} s/d {{ sampai_lbl }} (kCal/kg klinker)</div>
     {% if plant_chart %}
     <div class="tren-chart">
       {% if plant_chart.plot %}<script type="application/json" class="tren-points">{{ plant_chart.plot | tojson }}</script>{% endif %}

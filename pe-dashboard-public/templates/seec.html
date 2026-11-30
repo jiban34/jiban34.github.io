@@ -18,19 +18,10 @@
     <a href="/seec?dari={{ dari30_s }}&amp;sampai={{ today_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}">30 hari</a>
   </div>
   <div class="pill-bar">
-    <a href="/seec?window=1h&amp;interval={{ jam_interval }}&amp;tab={{ tab }}"{% if window == '1h' %} class="active"{% endif %}>1 jam</a>
-    <a href="/seec?window=6h&amp;interval={{ jam_interval }}&amp;tab={{ tab }}"{% if window == '6h' %} class="active"{% endif %}>6 jam</a>
-    <a href="/seec?window=12h&amp;interval={{ jam_interval }}&amp;tab={{ tab }}"{% if window == '12h' %} class="active"{% endif %}>12 jam</a>
-    <a href="/seec?window=1d&amp;interval={{ jam_interval }}&amp;tab={{ tab }}"{% if window == '1d' %} class="active"{% endif %}>1 hari</a>
-    <a href="/seec?window=7d&amp;interval={{ jam_interval }}&amp;tab={{ tab }}"{% if window == '7d' %} class="active"{% endif %}>7 hari</a>
-    <a href="/seec?window=30d&amp;interval={{ jam_interval }}&amp;tab={{ tab }}"{% if window == '30d' %} class="active"{% endif %}>30 hari</a>
-  </div>
-  <div class="pill-bar">
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=1&amp;tab={{ tab }}{% if window %}&amp;window={{ window }}{% endif %}"{% if jam_interval == 1 %} class="active"{% endif %}>1 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=3&amp;tab={{ tab }}{% if window %}&amp;window={{ window }}{% endif %}"{% if jam_interval == 3 %} class="active"{% endif %}>3 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=8&amp;tab={{ tab }}{% if window %}&amp;window={{ window }}{% endif %}"{% if jam_interval == 8 %} class="active"{% endif %}>8 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=16&amp;tab={{ tab }}{% if window %}&amp;window={{ window }}{% endif %}"{% if jam_interval == 16 %} class="active"{% endif %}>16 Jam</a>
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=24&amp;tab={{ tab }}{% if window %}&amp;window={{ window }}{% endif %}"{% if jam_interval == 24 %} class="active"{% endif %}>1 Hari</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=1&amp;tab={{ tab }}"{% if jam_interval == 1 %} class="active"{% endif %}>1 Jam</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=6&amp;tab={{ tab }}"{% if jam_interval == 6 %} class="active"{% endif %}>6 Jam</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=12&amp;tab={{ tab }}"{% if jam_interval == 12 %} class="active"{% endif %}>12 Jam</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval=24&amp;tab={{ tab }}"{% if jam_interval == 24 %} class="active"{% endif %}>1 Hari</a>
   </div>
   <div class="hint">Data terakhir: <b>{{ latest_lbl }}</b>{% if diperbarui %} &middot; sync terakhir {{ diperbarui }}{% endif %}</div>
 </div>
@@ -43,8 +34,8 @@
 {% if clamped %}<div class="hint" style="margin-bottom:12px">Rentang dibatasi 31 hari.</div>{% endif %}
 
 <div class="pe-tabs">
-  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban1{% if window %}&amp;window={{ window }}{% endif %}" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
-  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban2{% if window %}&amp;window={{ window }}{% endif %}" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
+  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
 </div>
 
 {% if cards %}
@@ -91,7 +82,7 @@
 {% else %}
 {% if jam_note %}<div class="hint" style="margin-bottom:12px">{{ jam_note }}</div>{% endif %}
 <div class="card" style="margin-bottom:18px">
-  <h2>Tren SEEC per {{ jam_interval_lbl }} — {{ jam_dari_lbl }} s/d {{ jam_sampai_lbl }}{% if jam_window_lbl %} ({{ jam_window_lbl }} terakhir){% endif %}</h2>
+  <h2>Tren SEEC per {{ jam_interval_lbl }} — {{ jam_dari_lbl }} s/d {{ jam_sampai_lbl }}</h2>
   <div class="hint">Blok yang unitnya stop (product 0) tidak muncul di grafik. Data per jam tersedia mulai 26 Nov 2026.</div>
   {% if jam_seec_charts %}
   {% for ch in jam_seec_charts %}
@@ -114,7 +105,7 @@
 </div>
 {% if jam_kwh_charts %}
 <div class="card" style="margin-bottom:18px">
-  <h2>Tren KWH per {{ jam_interval_lbl }} — {{ jam_dari_lbl }} s/d {{ jam_sampai_lbl }}{% if jam_window_lbl %} ({{ jam_window_lbl }} terakhir){% endif %}</h2>
+  <h2>Tren KWH per {{ jam_interval_lbl }} — {{ jam_dari_lbl }} s/d {{ jam_sampai_lbl }}</h2>
   {% for ch in jam_kwh_charts %}
   <div class="tren-chart">
     <h3>{{ ch.title }}</h3>
@@ -157,11 +148,11 @@
   {% if jam_pages > 1 %}
   <div class="pill-bar" style="margin-top:12px">
     {% if jam_page > 1 %}
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}&amp;hal={{ jam_page - 1 }}{% if window %}&amp;window={{ window }}{% endif %}">‹ Lebih baru</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}&amp;hal={{ jam_page - 1 }}">‹ Lebih baru</a>
     {% endif %}
     <span class="hint">Halaman {{ jam_page }} dari {{ jam_pages }} — {{ jam_blok_lbl }}</span>
     {% if jam_page < jam_pages %}
-    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}&amp;hal={{ jam_page + 1 }}{% if window %}&amp;window={{ window }}{% endif %}">Lebih lama ›</a>
+    <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab={{ tab }}&amp;hal={{ jam_page + 1 }}">Lebih lama ›</a>
     {% endif %}
   </div>
   {% endif %}
