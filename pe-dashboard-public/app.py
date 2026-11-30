@@ -284,13 +284,18 @@ def seec_page():
         tab = "tuban2"
     tab_label = TAB_LABEL[tab]
     tab_units = dict(cloud_data.GROUPS)[tab_label]
+    window_s = (request.args.get("window", "") or "").strip().lower()
+    window_h = cloud_data._parse_window(window_s)
+    if window_h is None:
+        window_s = ""
     data = cloud_data.load_seec(request.args.get("dari", ""),
                                request.args.get("sampai", ""))
     jam_data = cloud_data.load_seec_hourly(
         request.args.get("dari", ""),
         request.args.get("sampai", ""),
         request.args.get("interval", "1"),
-        request.args.get("hal", "1"))
+        request.args.get("hal", "1"),
+        window_h=window_h)
     today = datetime.date.today()
     return render_template(
         "seec.html",
@@ -334,6 +339,8 @@ def seec_page():
         jam_page=jam_data.get("page", 1),
         jam_pages=jam_data.get("pages", 0),
         jam_blok_lbl=jam_data.get("blok_lbl", ""),
+        window=window_s,
+        jam_window_lbl=jam_data.get("window_lbl", ""),
         fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
         fmt_full=cloud_data._fmt_full)
 
@@ -343,8 +350,13 @@ def stec_page():
     # v6 (29 Nov 2026): halaman STEC sendiri. Data = angka persis
     # Power BI COP_rev1 dari cloud_data.json (di-upload manual),
     # bukan hitung ulang -- supaya hasilnya sama persis dengan PBI.
+    window_s = (request.args.get("window", "") or "").strip().lower()
+    window_h = cloud_data._parse_window(window_s)
+    if window_h is None:
+        window_s = ""
     data = cloud_data.load_stec(request.args.get("dari", ""),
-                               request.args.get("sampai", ""))
+                               request.args.get("sampai", ""),
+                               window_h=window_h)
     # Tab per plant (user 29 Nov 2026): satu plant per tab.
     # Default Tuban 2 (kiln jalan; Tuban 1 stop sepanjang 2026).
     tab = (request.args.get("tab", "") or "").strip().lower()
@@ -375,6 +387,8 @@ def stec_page():
         plant_chart=(data.get("plant_charts") or {}).get(tab_label),
         param_card=(data.get("param_latest") or {}).get(tab_label),
         param_charts=(data.get("param_charts") or {}).get(tab_label),
+        window=window_s,
+        window_lbl=data.get("window_lbl", ""),
         fmt_id=cloud_data._fmt_id, fmt=cloud_data._fmt,
         fmt_full=cloud_data._fmt_full,
         active="stec")
