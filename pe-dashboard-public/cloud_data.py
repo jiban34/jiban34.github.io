@@ -1235,7 +1235,17 @@ def load_stec(dari_s="", sampai_s="", window_h=None):
              ("tanggal", "lte.%s" % fetch_sampai.strftime("%Y-%m-%d"))],
             order="tanggal.asc,jam.asc")
     except RuntimeError:
-        hrows = []
+        # Kolom temp/tad/co belum ada (migrasi belum jalan) -- ambil
+        # fusion saja supaya tren STEC tetap per jam; Parameter
+        # fallback ke harian dari stec_daily.
+        try:
+            hrows = _sb_select(
+                "stec_hourly", "tanggal,jam,plant,fusion",
+                [("tanggal", "gte.%s" % fetch_dari.strftime("%Y-%m-%d")),
+                 ("tanggal", "lte.%s" % fetch_sampai.strftime("%Y-%m-%d"))],
+                order="tanggal.asc,jam.asc")
+        except RuntimeError:
+            hrows = []
     for r in (hrows or []):
         d = _parse_date(r.get("tanggal"), None)
         plant = _norm_plant(r.get("plant"))
@@ -1421,9 +1431,11 @@ def load_stec(dari_s="", sampai_s="", window_h=None):
             _mk_series("co_%s" % plant, "Preheater Exit CO",
                        "co", 4, PALETTE[2])) if s]
         if all3:
-            charts["all"] = _mk_chart(
-                "Parameter %s — %s s/d %s"
-                % (plant, _fmt_day(dari), _fmt_day(sampai)), all3)
+            _t = ("Parameter %s — %s s/d %s"
+                  % (plant, _fmt_day(dari), _fmt_day(sampai)))
+            if window_h:
+                _t += " (%s terakhir)" % _window_lbl(window_h)
+            charts["all"] = _mk_chart(_t, all3)
         if charts:
             out["param_charts"][plant] = charts
     out["ok"] = True
