@@ -174,6 +174,30 @@ def _interval_lbl(interval):
     return "1 Hari" if interval == 24 else "%d Jam" % interval
 
 
+# Horizon tren (ala historian plant, user 30 Nov 2026): rentang waktu
+# yang ditampilkan, berakhir di jam data terakhir yang ada.
+# 1 jam / 6 jam / 12 jam / 1 hari / 7 hari / 30 hari.
+# Data selalu per JAM (jarak antar titik = 1 jam); Horizon hanya
+# menentukan berapa banyak titik yang tampil.
+WINDOWS = {"1h": 1, "6h": 6, "12h": 12, "1d": 24, "7d": 168, "30d": 720}
+WINDOW_LABELS = {"1h": "1 jam", "6h": "6 jam", "12h": "12 jam",
+                 "1d": "1 hari", "7d": "7 hari", "30d": "30 hari"}
+
+
+def _parse_window(s):
+    """'1h'/'6h'/'12h'/'1d'/'7d'/'30d' -> jam (int) atau None."""
+    if not s:
+        return None
+    return WINDOWS.get(str(s).strip().lower())
+
+
+def _window_lbl(window_h):
+    for k, v in WINDOWS.items():
+        if v == window_h:
+            return WINDOW_LABELS[k]
+    return ""
+
+
 # ------------------------------------------------------------------ Supabase
 # Cache hasil query Supabase (TTL 5 menit) supaya satu halaman yang
 # manggil _sb_select berkali-kali (overview manggil seec_daily 2x,
@@ -621,19 +645,29 @@ def daily_product_max(sampai, days=30):
 
 
 # ------------------------------------------------------------------ SEEC per interval
-def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None):
+def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None,
+                     window_h=None):
     """Data SEEC Trend per interval (dari seec_hourly).
 
-    Rentang (dari/sampai) yang dipilih user menentukan data yang
-    tampil; interval = jarak antar titik tren (1/6/12 jam, 1 hari).
+    window_h (Horizon, ala historian): bila diisi (jam), tren
+    menampilkan N jam terakhir -- jangkar = jam data terakhir yang
+    ada, bukan jam dinding (aman dari lag sync + beda zona waktu).
+    Tanpa window_h: rentang dari/sampai yang dipilih user.
+    Data selalu per JAM; interval = jarak antar titik (default 1).
     """
     today = (now or datetime.datetime.now()).date()
-    sampai = _parse_date(sampai_s, today)
-    dari = _parse_date(dari_s, today)
-    if sampai < dari:
-        dari, sampai = sampai, dari
-    if (sampai - dari).days > MAX_RANGE_DAYS - 1:
-        sampai = dari + datetime.timedelta(days=MAX_RANGE_DAYS - 1)
+    if window_h:
+        # Ambil tanggal secukupnya supaya mencakup window walau
+        # melewati tengah malam.
+        sampai = today
+        dari = today - datetime.timedelta(days=window_h // 24 + 1)
+    else:
+        sampai = _parse_date(sampai_s, today)
+        dari = _parse_date(dari_s, today)
+        if sampai < dari:
+            dari, sampai = sampai, dari
+        if (sampai - dari).days > MAX_RANGE_DAYS - 1:
+            sampai = dari + datetime.timedelta(days=MAX_RANGE_DAYS - 1)
     ds0 = dari.strftime("%Y-%m-%d")
     ds1 = sampai.strftime("%Y-%m-%d")
     interval = _parse_interval(interval, 1)
@@ -641,7 +675,8 @@ def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None):
     base_ts = datetime.datetime(dari.year, dari.month, dari.day).timestamp()
     base = {"dari": dari, "sampai": sampai, "dari_s": ds0, "sampai_s": ds1,
             "dari_lbl": _fmt_day(dari), "sampai_lbl": _fmt_day(sampai),
-            "interval": interval, "interval_lbl": ilbl}
+            "interval": interval, "interval_lbl": ilbl,
+            "window_h": window_h, "window_lbl": _window_lbl(window_h)}
 
     if not _sb_ok():
         return dict(base, ok=False, error=_sb_err())
@@ -652,6 +687,31 @@ def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None):
             order="tanggal.asc,jam.asc,unit.asc")
     except RuntimeError as e:
         return dict(base, ok=False, error=str(e))
+
+    if window_h and rows:
+        def _row_ts(r):
+            try:
+                d = datetime.datetime.strptime(
+                    r["tanggal"], "%Y-%m-%d").date()
+                return datetime.datetime(
+                    d.year, d.month, d.day, int(r["jam"])).timestamp()
+            except (ValueError, TypeError, KeyError):
+                return None
+        ts_list = [t for t in (_row_ts(r) for r in rows) if t is not None]
+        if ts_list:
+            anchor = max(ts_list)
+            cutoff = anchor - window_h * 3600
+            rows = [r for r in rows if (_row_ts(r) or 0) >= cutoff]
+            dari = datetime.datetime.fromtimestamp(cutoff).date()
+            sampai = datetime.datetime.fromtimestamp(anchor).date()
+            ds0 = dari.strftime("%Y-%m-%d")
+            ds1 = sampai.strftime("%Y-%m-%d")
+            base_ts = datetime.datetime(
+                dari.year, dari.month, dari.day).timestamp()
+            base.update({"dari": dari, "sampai": sampai,
+                         "dari_s": ds0, "sampai_s": ds1,
+                         "dari_lbl": _fmt_day(dari),
+                         "sampai_lbl": _fmt_day(sampai)})
 
     def _block_idx(tanggal_s, jam):
         d = datetime.datetime.strptime(tanggal_s, "%Y-%m-%d").date()
@@ -1077,17 +1137,20 @@ def _norm_plant(p):
     return None
 
 
-def load_stec(dari_s="", sampai_s=""):
+def load_stec(dari_s="", sampai_s="", window_h=None):
     """Data STEC (dari stec_daily). Bentuk sama dgn stec_data.load_stec.
 
-    Rentang (dari/sampai) yang dipilih user menentukan data yang
-    tampil; tren STEC + Parameter per JAM (dari stec_hourly),
-    fallback harian bila belum ada data per jam.
+    window_h (Horizon, ala historian): bila diisi (jam), tren
+    menampilkan N jam terakhir -- jangkar = jam data terakhir.
+    Tanpa window_h: rentang dari/sampai yang dipilih user.
+    Tren STEC + Parameter per JAM (dari stec_hourly), fallback
+    harian bila belum ada data per jam.
     """
     out = {"ok": False, "error": None, "note": None, "plants": {},
            "rows": [], "dari": None, "sampai": None, "latest": None,
            "sumber": "Power BI COP_rev1",
-           "diperbarui": ""}
+           "diperbarui": "", "window_h": window_h,
+           "window_lbl": _window_lbl(window_h)}
     if not _sb_ok():
         out["error"] = _sb_err()
         return out
@@ -1156,7 +1219,13 @@ def load_stec(dari_s="", sampai_s=""):
     # 2026) dilewat supaya garis tidak datar di 0.
     # Parameter (Temp/TAD/CO) juga per JAM dari stec_hourly
     # (user 30 Nov 2026: jarak antar titik tren = 1 jam).
-    fetch_dari, fetch_sampai = dari, sampai
+    # window_h (Horizon): potong ke N jam terakhir, jangkar = jam
+    # data terakhir.
+    if window_h:
+        fetch_dari = latest - datetime.timedelta(days=window_h // 24 + 1)
+        fetch_sampai = latest
+    else:
+        fetch_dari, fetch_sampai = dari, sampai
     hourly_pts = {}  # plant -> [(ts, fusion)]
     hourly_param = {}  # plant -> [(ts, temp, tad, co)]
     try:
@@ -1190,6 +1259,24 @@ def load_stec(dari_s="", sampai_s=""):
             continue
         hourly_param.setdefault(plant, []).append(
             (ts, round(_t, 2), round(_ta, 2), round(_c, 4)))
+    if window_h:
+        all_ts = [ts for pts in hourly_pts.values() for ts, _ in pts]
+        if all_ts:
+            anchor = max(all_ts)
+            cutoff = anchor - window_h * 3600
+            for plant in list(hourly_pts):
+                hourly_pts[plant] = [
+                    p for p in hourly_pts[plant] if p[0] >= cutoff]
+            for plant in list(hourly_param):
+                hourly_param[plant] = [
+                    p for p in hourly_param[plant] if p[0] >= cutoff]
+            dari = datetime.datetime.fromtimestamp(cutoff).date()
+            sampai = datetime.datetime.fromtimestamp(anchor).date()
+        else:
+            # Tanpa data per jam: rentang harian dari jangkar latest.
+            dari = latest - datetime.timedelta(days=window_h // 24)
+            sampai = latest
+        out["note"] = None
     out["dari"] = dari
     out["sampai"] = sampai
     out["dari_s"] = dari.strftime("%Y-%m-%d")
