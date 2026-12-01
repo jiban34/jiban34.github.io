@@ -292,6 +292,38 @@ def seec_page():
         request.args.get("interval", "1"),
         request.args.get("hal", "1"))
     today = datetime.date.today()
+    # Kartu ikut interval (user 1 Des 2026): interval < 24 jam ->
+    # kartu = blok jam terbaru (per jam); interval 1 hari -> harian.
+    jam_interval = jam_data.get("interval", 1)
+    cards = [g for g in data.get("cards", [])
+             if g["group"] == tab_label]
+    cards_lbl = cloud_data._fmt_day(data["latest"]) \
+        if data.get("latest") else ""
+    if jam_interval < 24 and jam_data.get("ok") \
+            and jam_data.get("latest_block"):
+        cards = [g for g in cloud_data.build_seec_cards(
+                     jam_data["latest_block"])
+                 if g["group"] == tab_label]
+        cards_lbl = jam_data.get("latest_blok_lbl") or cards_lbl
+
+    # Rekap SEEC harian (user 1 Des 2026): SEEC per tanggal, per unit
+    # (rekap bulanan saat rentang 30 hari). Hanya unit ber-SEEC.
+    recap_units = [u for u in tab_units if u not in cloud_data.NO_SEEC]
+    _recap = {}
+    for row in data.get("table", []):
+        if row["unit"] not in tab_units:
+            continue
+        _recap.setdefault(row["tanggal_s"], {})[row["unit"]] = \
+            row.get("seec")
+    daily_recap = []
+    for ds in sorted(_recap.keys(), reverse=True):
+        _d = datetime.datetime.strptime(ds, "%Y-%m-%d").date()
+        daily_recap.append({
+            "tanggal_s": ds,
+            "tanggal_lbl": cloud_data._fmt_day(_d),
+            "per_unit": _recap[ds],
+        })
+
     return render_template(
         "seec.html",
         ok=data.get("ok", False),
@@ -314,8 +346,10 @@ def seec_page():
         dari30_s=(today - datetime.timedelta(days=30))
         .strftime("%Y-%m-%d"),
         tab=tab, tab_label=tab_label,
-        cards=[g for g in data.get("cards", [])
-               if g["group"] == tab_label],
+        cards=cards,
+        cards_lbl=cards_lbl,
+        daily_recap=daily_recap,
+        recap_units=recap_units,
         jam_ok=jam_data.get("ok", False),
         jam_error=jam_data.get("error"),
         jam_note=jam_data.get("note"),

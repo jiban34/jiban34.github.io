@@ -418,6 +418,44 @@ def _data_source():
 
 
 # ------------------------------------------------------------------ SEEC harian
+def build_seec_cards(by_unit):
+    """Kartu SEEC per unit dari dict {unit: {seec, kwh, product}}.
+
+    Dipakai load_seec (harian, hari terbaru) dan halaman /seec saat
+    interval < 24 jam (blok jam terbaru dari seec_hourly, user 1 Des
+    2026: kartu ikut interval). Bentuk hasil sama persis supaya
+    Overview (ranking harian) tidak berubah.
+    """
+    cards = []
+    for gname, gunits in GROUPS:
+        grows = []
+        for u in gunits:
+            rkap = RKAP_SEEC.get(u)
+            r = by_unit.get(u)
+            if r is None:
+                grows.append({"unit": u, "seec": None, "kwh": None,
+                              "product": None, "running": False,
+                              "ada": False, "rkap": rkap,
+                              "realisasi": None, "selisih": None})
+                continue
+            prod = r.get("product")
+            seec = r.get("seec")
+            realisasi = None
+            selisih = None
+            if seec is not None and rkap:
+                realisasi = seec / rkap * 100.0
+                selisih = seec - rkap
+            grows.append({
+                "unit": u, "seec": seec, "kwh": r.get("kwh"),
+                "product": prod,
+                "running": bool(prod and prod > 0),
+                "ada": True, "rkap": rkap,
+                "realisasi": realisasi, "selisih": selisih,
+            })
+        cards.append({"group": gname, "rows": grows})
+    return cards
+
+
 def load_seec(dari_s="", sampai_s="", now=None, need_first=True):
     """Data SEEC Trend untuk rentang tanggal (dari seec_daily).
 
@@ -476,33 +514,7 @@ def load_seec(dari_s="", sampai_s="", now=None, need_first=True):
 
     cards = []
     if latest is not None:
-        ld = by_day[latest.strftime("%Y-%m-%d")]
-        for gname, gunits in GROUPS:
-            grows = []
-            for u in gunits:
-                rkap = RKAP_SEEC.get(u)
-                r = ld.get(u)
-                if r is None:
-                    grows.append({"unit": u, "seec": None, "kwh": None,
-                                  "product": None, "running": False,
-                                  "ada": False, "rkap": rkap,
-                                  "realisasi": None, "selisih": None})
-                    continue
-                prod = r["product"]
-                seec = r["seec"]
-                realisasi = None
-                selisih = None
-                if seec is not None and rkap:
-                    realisasi = seec / rkap * 100.0
-                    selisih = seec - rkap
-                grows.append({
-                    "unit": u, "seec": seec, "kwh": r["kwh"],
-                    "product": prod,
-                    "running": bool(prod and prod > 0),
-                    "ada": True, "rkap": rkap,
-                    "realisasi": realisasi, "selisih": selisih,
-                })
-            cards.append({"group": gname, "rows": grows})
+        cards = build_seec_cards(by_day[latest.strftime("%Y-%m-%d")])
 
     def _series(units, field, decimals):
         out = []
@@ -778,9 +790,23 @@ def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None):
     if not blocks:
         note = ("Tidak ada data SEEC per %s dalam rentang %s s/d %s."
                 % (ilbl.lower(), _fmt_day(dari), _fmt_day(sampai)))
+    # Blok terbaru (untuk kartu /seec saat interval < 24 jam).
+    # Selalu blok terakhir, tidak ikut halaman detail (hal).
+    latest_block = {}
+    latest_blok_lbl = None
+    if blocks:
+        lb = blocks[-1]
+        latest_blok_lbl = _block_lbl(lb)
+        for u in ORDER:
+            r = by_block.get(lb, {}).get(u)
+            if r is not None:
+                latest_block[u] = {"seec": r["seec"], "kwh": r["kwh"],
+                                   "product": r["product"]}
     return dict(base, ok=True, seec_charts=seec_charts,
                 kwh_charts=kwh_charts, table=table, page=page,
-                pages=pages, blok_lbl=blok_lbl, note=note)
+                pages=pages, blok_lbl=blok_lbl, note=note,
+                latest_block=latest_block,
+                latest_blok_lbl=latest_blok_lbl)
 
 
 # ------------------------------------------------------------------ Product

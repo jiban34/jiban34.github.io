@@ -40,7 +40,7 @@
 
 {% if cards %}
 <div class="card" style="margin-bottom:18px">
-  <h2>SEEC &amp; KWH — {{ tab_label }} — {{ latest_lbl }}</h2>
+  <h2>SEEC &amp; KWH — {{ tab_label }} — {{ cards_lbl }}</h2>
   {% for g in cards %}
   <div class="mon-grid">
     {% for r in g.rows %}
@@ -74,6 +74,28 @@
     {% endfor %}
   </div>
   {% endfor %}
+</div>
+{% endif %}
+
+{% if daily_recap %}
+<div class="card" style="margin-bottom:18px">
+  <h2>Rekap SEEC Harian — {{ tab_label }}</h2>
+  <div class="hint">SEEC harian per tanggal (kWh/ton). — = unit stop / tidak ada SEEC hari itu. Rentang 30 hari = rekap bulanan.</div>
+  <table class="pe-table">
+    <thead>
+      <tr><th>Tanggal</th>{% for u in recap_units %}<th>{{ u }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in daily_recap %}
+      <tr>
+        <td><b>{{ row.tanggal_lbl }}</b></td>
+        {% for u in recap_units %}
+        <td>{% if row.per_unit.get(u) is not none %}{{ fmt_id(row.per_unit.get(u)) }}{% else %}—{% endif %}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endif %}
 
