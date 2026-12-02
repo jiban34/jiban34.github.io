@@ -45,11 +45,9 @@
   .badge.urut { background: #dbeafe; color: #1e40af; }
   .badge.cad { background: #fef3c7; color: #92400e; }
   .badge.kar { background: #dcfce7; color: #166534; }
-  .badge.bukankar { background: #f1f5f9; color: #64748b; }
   .karbox { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; padding-top: 2px; }
   .karbtn { font-size: 11px; font-weight: 700; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #cfd8d2; background: #fff; color: #5b6b62; cursor: pointer; white-space: nowrap; }
   .karbtn.ya { background: #dcfce7; border-color: #16a34a; color: #166534; }
-  .karbtn.tidak { background: #f1f5f9; border-color: #94a3b8; color: #475569; }
   .pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 10px; }
   .pager button { padding: 8px 14px; border-radius: 8px; border: 1.5px solid #cfd8d2; background: #fff; cursor: pointer; font-size: 14px; }
   .pager button:disabled { opacity: .45; cursor: default; }
@@ -138,7 +136,6 @@
         <select id="fKar">
           <option value="all">Karyawan: Semua</option>
           <option value="ya">Karyawan</option>
-          <option value="tidak">Bukan karyawan</option>
           <option value="belum">Belum diisi</option>
         </select>
       </div>
@@ -165,7 +162,7 @@
       </div>
       <div>
         <label>Karyawan</label>
-        <select id="aKar"><option value="">Belum diisi</option><option value="true">Karyawan</option><option value="false">Bukan karyawan</option></select>
+        <select id="aKar"><option value="">Belum diisi</option><option value="true">Karyawan</option></select>
       </div>
       <div style="display:flex;align-items:flex-end;gap:8px">
         <button class="btn" id="btnAddSave" type="button">Simpan</button>
@@ -291,7 +288,6 @@ function filtered(){
     if (S.tas === "sudah" && !t) return false;
     if (S.tas === "belum" && t) return false;
     if (S.kar === "ya" && p.kar !== true) return false;
-    if (S.kar === "tidak" && p.kar !== false) return false;
     if (S.kar === "belum" && p.kar != null) return false;
     if (q){
       var hay = [p.nama, p.porsi, p.alamat, p.kel, p.kec].join(" ").toLowerCase();
@@ -330,9 +326,9 @@ function render(){
   slice.forEach(function(p){
     var h = !!(p.att && p.att[S.session-1]);
     var badge = p.status === "Urut" ? '<span class="badge urut">URUT</span>' : '<span class="badge cad">CADANGAN</span>';
-    var karBadge = p.kar === true ? '<span class="badge kar">KARYAWAN</span>' : (p.kar === false ? '<span class="badge bukankar">BUKAN KARYAWAN</span>' : '');
-    var karState = p.kar === true ? 'ya' : (p.kar === false ? 'tidak' : 'belum');
-    var karLabel = p.kar === true ? '✓ Karyawan' : (p.kar === false ? 'Bukan' : 'Karyawan?');
+    var karBadge = p.kar === true ? '<span class="badge kar">KARYAWAN</span>' : '';
+    var karState = p.kar === true ? 'ya' : 'belum';
+    var karLabel = p.kar === true ? '✓ Karyawan' : 'Karyawan?';
     var karBtn = '<div class="karbox"><button type="button" class="karbtn ' + karState + '" data-no="' + p.no + '" aria-label="Status karyawan">' + karLabel + '</button></div>';
     if (authed) {
       html += '<div class="person' + (h ? ' present' : '') + '">' +
@@ -410,8 +406,8 @@ function toggleKaryawan(no, btn){
   for (var i = 0; i < S.people.length; i++){ if (S.people[i].no === no){ p = S.people[i]; break; } }
   if (!p) return;
   var prev = p.kar;
-  var next = prev == null ? true : (prev === true ? false : null);
-  var val = next == null ? "clear" : (next ? "true" : "false");
+  var next = prev === true ? null : true;
+  var val = next ? "true" : "clear";
   p.kar = next;
   render();
   apiGet({ action: "setkaryawan", no: no, value: val }).then(function(d){
@@ -431,7 +427,7 @@ function exportCsv(){
   var head = ["NO","NAMA","BIN","NO PORSI","ALAMAT","KELURAHAN","KECAMATAN","STATUS","KARYAWAN","PERTEMUAN 1","PERTEMUAN 2","PERTEMUAN 3","PERTEMUAN 4","PERTEMUAN 5","TAS"];
   var lines = [head.join(",")];
   S.people.forEach(function(p){
-    var row = [p.no, p.nama, p.bin, p.porsi, p.alamat, p.kel, p.kec, p.status, p.kar === true ? "Karyawan" : (p.kar === false ? "Bukan" : "")];
+    var row = [p.no, p.nama, p.bin, p.porsi, p.alamat, p.kel, p.kec, p.status, p.kar === true ? "Karyawan" : ""];
     for (var s = 0; s < 5; s++) row.push(p.att && p.att[s] ? "Hadir" : "");
     row.push(p.tas ? "Sudah" : "");
     lines.push(row.map(csvCell).join(","));
