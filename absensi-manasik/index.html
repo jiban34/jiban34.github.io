@@ -142,8 +142,8 @@
       <div><label>Nama bin / ayah</label><input id="aBin" type="text" placeholder="Nama ayah"></div>
       <div><label>Nomor porsi</label><input id="aPorsi" type="text" placeholder="Nomor porsi"></div>
       <div class="full"><label>Alamat</label><input id="aAlamat" type="text" placeholder="Alamat"></div>
-      <div><label>Kelurahan</label><input id="aKel" type="text" placeholder="Kelurahan"></div>
-      <div><label>Kecamatan</label><input id="aKec" type="text" placeholder="Kecamatan"></div>
+      <div><label>Kelurahan</label><input id="aKel" type="text" placeholder="Kelurahan" list="dlKel"><datalist id="dlKel"></datalist></div>
+      <div><label>Kecamatan</label><input id="aKec" type="text" placeholder="Kecamatan" list="dlKec"><datalist id="dlKec"></datalist></div>
       <div>
         <label>Status</label>
         <select id="aStatus"><option>Urut</option><option>Cadangan</option></select>
@@ -212,6 +212,7 @@ function loadRoster(showLoading){
     el("loading").classList.add("hidden");
     hideErr();
     buildKecFilter();
+    buildAddDatalists();
     render();
   }).catch(function(err){
     el("loading").classList.add("hidden");
@@ -227,6 +228,13 @@ function buildKecFilter(){
   var list = Object.keys(set).sort();
   sel.innerHTML = '<option value="all">Kecamatan: Semua</option>' + list.map(function(k){ return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join("");
   sel.value = list.indexOf(cur) >= 0 ? cur : "all";
+}
+
+function buildAddDatalists(){
+  var kelSet = {}, kecSet = {};
+  S.people.forEach(function(p){ if(p.kel) kelSet[p.kel] = true; if(p.kec) kecSet[p.kec] = true; });
+  el("dlKel").innerHTML = Object.keys(kelSet).sort().map(function(v){ return '<option value="' + esc(v) + '">'; }).join("");
+  el("dlKec").innerHTML = Object.keys(kecSet).sort().map(function(v){ return '<option value="' + esc(v) + '">'; }).join("");
 }
 
 function summary(){
