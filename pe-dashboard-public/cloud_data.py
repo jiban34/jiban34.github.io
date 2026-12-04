@@ -418,13 +418,19 @@ def _data_source():
 
 
 # ------------------------------------------------------------------ SEEC harian
-def build_seec_cards(by_unit):
+def build_seec_cards(by_unit, running_by_unit=None):
     """Kartu SEEC per unit dari dict {unit: {seec, kwh, product}}.
 
     Dipakai load_seec (harian, hari terbaru) dan halaman /seec saat
     interval < 24 jam (blok jam terbaru dari seec_hourly, user 1 Des
     2026: kartu ikut interval). Bentuk hasil sama persis supaya
     Overview (ranking harian) tidak berubah.
+
+    `running_by_unit` (opsional) = {unit: bool} status jalan dari
+    jam terakhir seec_hourly (diisi load_seec). Bila diberikan,
+    `running` pakai itu; bila tidak, fallback ke product > 0
+    (dipakai kartu blok jam di /seec, yang product-nya sudah blok
+    jam terbaru).
     """
     cards = []
     for gname, gunits in GROUPS:
@@ -445,15 +451,56 @@ def build_seec_cards(by_unit):
             if seec is not None and rkap:
                 realisasi = seec / rkap * 100.0
                 selisih = seec - rkap
+            # Status jalan: bila running_by_unit diberikan (kartu
+            # harian dari load_seec), pakai product JAM TERAKHIR.
+            # FM 9 off tapi product harian 2 ton tetap tampil Run
+            # karena running dulu = product harian > 0. Unit yang
+            # tidak ada di running_by_unit -> fallback product > 0.
+            if running_by_unit is not None and u in running_by_unit:
+                running = bool(running_by_unit[u])
+            else:
+                running = bool(prod and prod > 0)
             grows.append({
                 "unit": u, "seec": seec, "kwh": r.get("kwh"),
                 "product": prod,
-                "running": bool(prod and prod > 0),
+                "running": running,
                 "ada": True, "rkap": rkap,
                 "realisasi": realisasi, "selisih": selisih,
             })
         cards.append({"group": gname, "rows": grows})
     return cards
+
+
+def _latest_hour_running(tanggal_ds):
+    """Status jalan per unit dari jam terakhir di seec_hourly.
+
+    FM 9 off tapi product harian > 0 tetap tampil Run karena
+    running dulu = product harian > 0. Sekarang running = product
+    jam terakhir > 0. Unit yang ada di seec_hourly tapi tidak ada
+    di jam terakhir = product jam terakhir 0 = tidak jalan.
+    Return None bila tidak ada data jam untuk tanggal itu (caller
+    fallback ke product harian) atau bila query gagal.
+    """
+    try:
+        rows = _sb_select(
+            "seec_hourly", "jam,unit,product_ton",
+            [("tanggal", "eq.%s" % tanggal_ds)],
+            order="jam.desc,unit.asc")
+    except RuntimeError:
+        return None
+    if not rows:
+        return None
+    jam_max = max(r["jam"] for r in rows)
+    running = {}
+    seen = set()
+    for r in rows:
+        seen.add(r["unit"])
+        if r["jam"] == jam_max:
+            running[r["unit"]] = bool(
+                r.get("product_ton") and r["product_ton"] > 0)
+    for u in seen:
+        running.setdefault(u, False)
+    return running
 
 
 def load_seec(dari_s="", sampai_s="", now=None, need_first=True):
@@ -514,7 +561,9 @@ def load_seec(dari_s="", sampai_s="", now=None, need_first=True):
 
     cards = []
     if latest is not None:
-        cards = build_seec_cards(by_day[latest.strftime("%Y-%m-%d")])
+        latest_ds = latest.strftime("%Y-%m-%d")
+        cards = build_seec_cards(
+            by_day[latest_ds], _latest_hour_running(latest_ds))
 
     def _series(units, field, decimals):
         out = []
@@ -929,6 +978,27 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
         sec_norm = (section or "").strip().upper()
         sections = [s for s in sections if s.upper() == sec_norm]
 
+    # Status jalan per section dari JAM TERAKHIR prod_hourly
+    # (bukan total periode). FM 9 off tapi product hari ini 2 ton
+    # tetap tampil Run karena running dulu = total periode > 0.
+    # hrow = jam-jam tanggal terakhir (ds1). Section yang ada di
+    # hrow tapi tidak ada di jam terakhir = product jam terakhir
+    # 0 = tidak jalan. Section yang tidak ada di hrow sama sekali
+    # -> tidak masuk dict, fallback ke total periode di loop.
+    _hour_running = {}
+    if hrow:
+        _prod_rows = [r for r in hrow if r.get("kind") == "PRODUCT"]
+        if _prod_rows:
+            _jam_max = max(r["jam"] for r in _prod_rows)
+            _seen = set()
+            for r in _prod_rows:
+                _seen.add(r["section"])
+                if r["jam"] == _jam_max:
+                    _hour_running[r["section"]] = bool(
+                        r.get("total") and r["total"] > 0)
+            for _s in _seen:
+                _hour_running.setdefault(_s, False)
+
     gauges = []
     prod_max = None
     for s in sections:
@@ -957,9 +1027,16 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
             if r["kind"] == "PRODUCT" and r["total"] is not None:
                 prod_max = r["total"] if prod_max is None \
                     else max(prod_max, r["total"])
-        # Status run: PRODUCT periode ini > 0 = jalan.
-        running = any(r["kind"] == "PRODUCT" and r["total"] is not None
-                      and r["total"] > 0 for r in rows)
+        # Status run: PRODUCT JAM TERAKHIR > 0 = jalan (bukan total
+        # periode). Section yang tidak ada di data jam -> fallback
+        # ke total periode (data jam tidak tersedia untuk section
+        # itu).
+        if s in _hour_running:
+            running = _hour_running[s]
+        else:
+            running = any(r["kind"] == "PRODUCT"
+                          and r["total"] is not None
+                          and r["total"] > 0 for r in rows)
         # Stop + PRODUCT periode ini 0 = sembunyikan angka product
         # (kartu cuma tampil "Section Stop").
         prod_total = next((r["total"] for r in rows
