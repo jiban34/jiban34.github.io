@@ -3,9 +3,9 @@
 Diambil dari tren_scanner_routes.py (wa-dashboard, update175): svg_chart()
 + helpers-nya, tanpa dependensi CDN (harus jalan offline lewat tunnel SSH).
 Ditambah: donut_chart() dan gauge_chart() untuk halaman Overview
-(gaya referensi "Alga Energy Digital Plant": donut komposisi + gauge
-efisiensi, semua SVG server-side, tanpa JavaScript dan tanpa library
-eksternal).
+(gaya Palantir tactical: garis seri terang di canvas gelap, grid
+hairline, teks sumbu silver; semua SVG server-side, tanpa JavaScript
+dan tanpa library eksternal).
 """
 
 import datetime
@@ -14,13 +14,17 @@ import math
 MAX_POINTS = 240
 GAP_MIN_S = 300  # jeda > ini (atau > 3x lebar bucket) = garis putus
 
-PALETTE = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa",
-           "#00acc1", "#f4511e", "#3949ab", "#7cb342", "#d81b60"]
+# Palet seri grafik -- urutan hue SAMA seperti palet lama (pemetaan
+# seri->warna tidak berubah), tapi nadanya diterangkan supaya terbaca
+# di canvas gelap. Seri = data, jadi warnanya fungsional, bukan dekorasi.
+PALETTE = ["#ef5350", "#64b5f6", "#81c784", "#ffb74d", "#ba68c8",
+           "#4dd0e1", "#ff8a65", "#7986cb", "#aed581", "#f06292"]
 
-# Palet aksen Alga-style (ungu/biru) untuk kartu & donut/gauge.
-ACCENT = "#4f46e5"
-ACCENT2 = "#7c3aed"
-ACCENT3 = "#06b6d4"
+# Aksen Palantir: Forest Green HANYA dot penanda; jarum gauge putih,
+# garis target silver. GREEN/AMBER/RED semantik data, TIDAK diubah.
+ACCENT = "#2b5945"
+ACCENT2 = "#aaaaaa"
+ACCENT3 = "#767676"
 GREEN = "#16a34a"
 AMBER = "#d97706"
 RED = "#dc2626"
@@ -123,7 +127,7 @@ def svg_chart(chart, span, width=920, height=300):
         return ('<svg viewBox="0 0 %d %d" width="100%%" '
                 'xmlns="http://www.w3.org/2000/svg" role="img" '
                 'aria-label="%s (tidak ada data)">'
-                '<text x="16" y="30" font-size="15" fill="#666">'
+                '<text x="16" y="30" font-size="15" fill="#aaaaaa">'
                 'Tidak ada data untuk grafik ini.</text></svg>'
                 % (width, height, title))
     g = _chart_geom(all_pts, width, height)
@@ -142,15 +146,15 @@ def svg_chart(chart, span, width=920, height=300):
         yv = y0 + (y1 - y0) * i / 4
         y = sy(yv)
         parts.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" '
-                     'stroke="#e0e0e0" stroke-width="1"/>' % (
+                     'stroke="rgba(170,170,170,0.20)" stroke-width="1"/>' % (
                          pad_l, y, pad_l + plot_w, y))
-        parts.append('<text x="%d" y="%.1f" font-size="12" fill="#666" '
+        parts.append('<text x="%d" y="%.1f" font-size="12" fill="#aaaaaa" '
                      'text-anchor="end">%s</text>' % (
                          pad_l - 6, y + 4, _fmt(yv, dec)))
     for frac in (0.0, 0.5, 1.0):
         ts = x0 + (x1 - x0) * frac
         x = sx(ts)
-        parts.append('<text x="%.1f" y="%d" font-size="12" fill="#666" '
+        parts.append('<text x="%.1f" y="%d" font-size="12" fill="#aaaaaa" '
                      'text-anchor="middle">%s</text>' % (
                          x, height - 8, _fmt_ts(ts, span)))
     for s in chart["series"]:
@@ -168,7 +172,7 @@ def svg_chart(chart, span, width=920, height=300):
     for s in chart["series"]:
         parts.append('<rect x="%d" y="%d" width="12" height="12" '
                      'fill="%s"/>' % (lx, ly - 10, s["color"]))
-        parts.append('<text x="%d" y="%d" font-size="13" fill="#333">'
+        parts.append('<text x="%d" y="%d" font-size="13" fill="#e8e8e8">'
                      '%s</text>' % (lx + 18, ly, s["label"]))
         lx += 18 + 8 * len(s["label"]) + 44
     parts.append("</svg>")
@@ -189,7 +193,7 @@ def donut_chart(segments, width=280, height=280, center_label="",
     if not segs:
         return ('<svg viewBox="0 0 %d %d" width="100%%" '
                 'xmlns="http://www.w3.org/2000/svg" role="img">'
-                '<text x="16" y="30" font-size="15" fill="#666">'
+                '<text x="16" y="30" font-size="15" fill="#aaaaaa">'
                 'Tidak ada data.</text></svg>' % (width, height))
     total = sum(v for _, v, _ in segs)
     parts = ['<svg viewBox="0 0 %d %d" width="100%%" '
@@ -213,10 +217,10 @@ def donut_chart(segments, width=280, height=280, center_label="",
                 color, label, frac * 100))
         a0 = a1
     if center_label or center_value:
-        parts.append('<text x="%.1f" y="%.1f" font-size="13" fill="#666" '
+        parts.append('<text x="%.1f" y="%.1f" font-size="13" fill="#aaaaaa" '
                      'text-anchor="middle">%s</text>' % (
                          cx, cy - 4, center_label))
-        parts.append('<text x="%.1f" y="%.1f" font-size="20" fill="#1f2937" '
+        parts.append('<text x="%.1f" y="%.1f" font-size="20" fill="#f2f3f3" '
                      'text-anchor="middle" font-weight="bold">%s</text>' % (
                          cx, cy + 20, center_value))
     parts.append("</svg>")
@@ -259,7 +263,7 @@ def gauge_chart(value, vmin, vmax, zones, width=300, height=180,
         tx0, ty0 = cx + (r - 12) * math.cos(ta), cy - (r - 12) * math.sin(ta)
         tx1, ty1 = cx + (r + 12) * math.cos(ta), cy - (r + 12) * math.sin(ta)
         parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
-                     'stroke="#111827" stroke-width="2.5"/>' % (
+                     'stroke="#aaaaaa" stroke-width="2.5"/>' % (
                          tx0, ty0, tx1, ty1))
     # Jarum.
     if value is not None and vmax > vmin:
@@ -268,20 +272,20 @@ def gauge_chart(value, vmin, vmax, zones, width=300, height=180,
         va = a_start - vf * math.pi
         nx, ny = cx + (r - 22) * math.cos(va), cy - (r - 22) * math.sin(va)
         parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
-                     'stroke="#4f46e5" stroke-width="3.5" '
+                     'stroke="#f2f3f3" stroke-width="3.5" '
                      'stroke-linecap="round"/>' % (cx, cy, nx, ny))
-        parts.append('<circle cx="%.1f" cy="%.1f" r="7" fill="#4f46e5"/>' % (
+        parts.append('<circle cx="%.1f" cy="%.1f" r="7" fill="#f2f3f3"/>' % (
             cx, cy))
     # Label min/max/nilai (gaya Indonesia: koma desimal).
-    parts.append('<text x="14" y="%d" font-size="12" fill="#666">%s</text>' % (
+    parts.append('<text x="14" y="%d" font-size="12" fill="#aaaaaa">%s</text>' % (
         height - 4, _fmt(vmin, 0).replace(".", ",")))
-    parts.append('<text x="%d" y="%d" font-size="12" fill="#666" '
+    parts.append('<text x="%d" y="%d" font-size="12" fill="#aaaaaa" '
                  'text-anchor="end">%s</text>' % (
                      width - 14, height - 4, _fmt(vmax, 0).replace(".", ",")))
     if value is not None:
         center = value_text if value_text is not None else (
             _fmt(value, 1).replace(".", ",") + unit)
-        parts.append('<text x="%.1f" y="%.1f" font-size="22" fill="#1f2937" '
+        parts.append('<text x="%.1f" y="%.1f" font-size="22" fill="#f2f3f3" '
                      'text-anchor="middle" font-weight="bold">%s</text>' % (
                          cx, cy - 14, center))
     parts.append("</svg>")

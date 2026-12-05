@@ -27,7 +27,7 @@ Env yang dibutuhkan (di Vercel: Project Settings -> Environment Variables):
   GATEWAY_URL        (mis. https://pe-gw.example.com -- Cloudflare Tunnel)
   GATEWAY_KEY        (kunci API gateway, header X-API-Key)
 Bila GATEWAY_URL + GATEWAY_KEY diset, data dibaca dari Gateway
-(on-premise, mirip elinx-rm) dan Supabase tidak dipakai; bila tidak,
+(on-premise) dan Supabase tidak dipakai; bila tidak,
 tetap dari Supabase. Bentuk baris yang dikembalikan Gateway SAMA
 dengan tabel Supabase, jadi rute + template tidak berubah.
 """
@@ -184,7 +184,7 @@ _cache = {}  # key -> (timestamp, rows)
 
 
 # ------------------------------------------------------------------ Gateway
-# Gateway on-premise (mirip Express Gateway elinx-rm port 3005).
+# Gateway on-premise (Express Gateway, port 3005).
 # Bila GATEWAY_URL + GATEWAY_KEY diset, _sb_select() membaca dari
 # Gateway (Flask pe_gateway.py, port 8083, via Cloudflare Tunnel)
 # dan Supabase tidak dipakai. Gateway mengembalikan bentuk baris

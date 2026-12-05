@@ -44,7 +44,7 @@
     var plotW = W - g.pad_l - g.pad_r, plotH = H - g.pad_t - g.pad_b;
     function mkLine() {
       var ln = document.createElementNS(svg.namespaceURI, "line");
-      ln.setAttribute("stroke", "#1e1b4b");
+      ln.setAttribute("stroke", "#aaaaaa");
       ln.setAttribute("stroke-width", "1.5");
       ln.setAttribute("stroke-dasharray", "5,4");
       ln.style.pointerEvents = "none";

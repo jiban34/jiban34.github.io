@@ -1,43 +1,58 @@
-/* Tuban Energy Digital Plant -- gaya referensi "Alga Energy Digital Plant":
-   sidebar gelap (indigo/ungu), header putih, kartu putih bersih,
-   aksen ungu/biru. Tanpa CDN, tanpa font eksternal (system font). */
+/* Plant Information System -- gaya Palantir tactical (Gotham):
+   canvas near-black, elevasi dari kontras background + hairline 1px
+   (tanpa drop shadow), radius 2-4px, satu aksen Forest Green yang
+   diirit pemakaiannya (hanya dot penanda), indeks desimal /0.1.
+   Tanpa CDN, tanpa font eksternal (system font) -- tetap jalan
+   offline lewat tunnel SSH.
+   Warna semantik data TIDAK diubah: Run hijau, Off merah,
+   hemat hijau / boros merah, alert merah. */
 
 :root {
   --sidebar-w: 224px;
-  --sidebar-bg: #1e1b4b;
-  --sidebar-bg2: #312e81;
-  --sidebar-text: #c7d2fe;
-  --sidebar-active: #4f46e5;
-  --bg: #f4f6fb;
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --accent: #4f46e5;
-  --accent2: #7c3aed;
+  --sidebar-bg: #1e2124;
+  --sidebar-text: #c9ccce;
+  --sidebar-active: rgba(255,255,255,.08);
+  --bg: #1e2124;
+  --panel: #26292d;
+  --panel2: #2b2e33;
+  --card: #26292d;
+  --border: rgba(170,170,170,.20);
+  --border-strong: rgba(170,170,170,.45);
+  --text: #f2f3f3;
+  --text-2: #c9ccce;
+  --muted: #aaaaaa;
+  --graphite: #767676;
+  --accent: #2b5945;
   --green: #16a34a;
   --amber: #d97706;
   --red: #dc2626;
-  --radius: 14px;
-  --radius-sm: 9px;
+  --radius: 2px;
+  --radius-sm: 4px;
   --font: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); }
-a { color: var(--accent); }
+a { color: var(--text); }
 
 /* ---------- layout ---------- */
 .pe-layout { display: flex; min-height: 100vh; }
 .pe-sidebar {
   width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
-  background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg2) 100%);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
   color: var(--sidebar-text); display: flex; flex-direction: column;
   position: sticky; top: 0; height: 100vh;
 }
-.pe-brand { padding: 20px 18px 14px 18px; border-bottom: 1px solid rgba(255,255,255,.12); }
-.pe-brand .pe-logo { font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: .3px; }
-.pe-brand .pe-sub { font-size: .78rem; color: var(--sidebar-text); margin-top: 2px; }
+.pe-brand { padding: 20px 18px 14px 18px; border-bottom: 1px solid var(--border); }
+.pe-brand .pe-logo { font-size: 1rem; font-weight: 600; color: #fff; letter-spacing: -.3px; }
+.pe-brand .pe-logo .pe-mark {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); margin-right: 8px; vertical-align: 1px;
+}
+.pe-brand .pe-sub { font-size: .68rem; color: var(--muted); margin-top: 4px;
+  text-transform: uppercase; letter-spacing: .8px; }
 .pe-nav { padding: 14px 12px; flex: 1; }
 .pe-nav a {
   display: flex; align-items: center; gap: 10px;
@@ -45,33 +60,46 @@ a { color: var(--accent); }
   color: var(--sidebar-text); text-decoration: none; font-size: .95rem;
 }
 .pe-nav a .pe-ic { font-size: 1.05rem; width: 22px; text-align: center; }
-.pe-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.pe-nav a:hover { background: rgba(255,255,255,.05); color: #fff; }
 .pe-nav a.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+/* Dot penanda item aktif (ala roles-sidebar Palantir) -- satu-satunya
+   pemakaian aksen Forest Green di nav, di ujung kanan. */
+.pe-nav a.active::after {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); margin-left: 8px; flex: 0 0 8px;
+}
 .pe-nav a.disabled { opacity: .45; cursor: default; }
 .pe-nav a.disabled:hover { background: none; color: var(--sidebar-text); }
-.pe-nav .pe-tag { margin-left: auto; font-size: .68rem; background: rgba(255,255,255,.18);
-  color: #fff; padding: 2px 7px; border-radius: 10px; }
+.pe-nav .pe-tag { margin-left: auto; font-size: .68rem; background: transparent;
+  color: var(--muted); padding: 2px 7px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); }
+/* Indeks desimal ala Palantir (/0.1) -- rata kanan, mono, silver. */
+.pe-nav .pe-idx { margin-left: auto; font-family: var(--mono); font-size: .72rem;
+  color: var(--muted); letter-spacing: .5px; }
+.pe-nav a:has(.pe-tag) .pe-tag { margin-left: 8px; }
 
 /* ---------- tab Tuban 1 / Tuban 2 (Overview) ---------- */
 .pe-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
 .pe-tab {
-  padding: 8px 20px; border-radius: 999px; background: var(--card);
-  border: 1px solid var(--border); color: var(--text);
+  padding: 8px 20px; border-radius: var(--radius-sm); background: transparent;
+  border: 1px solid var(--border); color: var(--text-2);
   text-decoration: none; font-weight: 600; font-size: .95rem;
 }
-.pe-tab:hover { border-color: var(--accent); }
-.pe-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pe-tab:hover { border-color: var(--border-strong); color: #fff; }
+.pe-tab.active { background: var(--panel); color: #fff; border-color: var(--border-strong); }
 
 .pe-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pe-topbar {
-  background: #fff; border-bottom: 1px solid var(--border);
+  background: var(--bg); border-bottom: 1px solid var(--border);
   padding: 14px 26px; display: flex; align-items: baseline; gap: 14px;
   position: sticky; top: 0; z-index: 10;
 }
-.pe-topbar h1 { font-size: 1.25rem; margin: 0; font-weight: 700; }
+.pe-topbar h1 { font-size: 1.25rem; margin: 0; font-weight: 400; letter-spacing: -.5px; color: #fff; }
+/* Indeks desimal halaman di topbar -- mono, silver, ala Palantir. */
+.pe-topbar .pe-secidx { font-family: var(--mono); font-size: .82rem; color: var(--muted); letter-spacing: .5px; }
 .pe-topbar .pe-crumb { color: var(--muted); font-size: .9rem; }
 .pe-topbar .pe-right { margin-left: auto; font-size: .88rem; color: var(--muted); }
-.pe-content { padding: 22px 26px 30px 26px; max-width: 1280px; width: 100%; margin: 0 auto; }
+.pe-content { padding: 22px 26px 30px 26px; max-width: 1480px; width: 100%; margin: 0 auto; }
 
 /* ---------- kartu ---------- */
 .pe-grid { display: grid; gap: 18px; }
@@ -82,60 +110,63 @@ a { color: var(--accent); }
 .card {
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 18px 20px;
-  box-shadow: 0 1px 3px rgba(16,24,40,.06);
 }
-.card h2 { margin: 0 0 4px 0; font-size: 1.02rem; font-weight: 700; }
-.card h3 { margin: 0 0 8px 0; font-size: .98rem; font-weight: 700; }
+.card h2 { margin: 0 0 4px 0; font-size: 1.02rem; font-weight: 600; letter-spacing: -.26px; color: #fff; }
+.card h3 { margin: 0 0 8px 0; font-size: .98rem; font-weight: 600; color: #fff; }
 .card .hint { color: var(--muted); font-size: .86rem; line-height: 1.5; }
-.kpi-num { font-size: 1.9rem; font-weight: 800; line-height: 1.15; }
+.kpi-num { font-size: 1.9rem; font-weight: 400; line-height: 1.15; letter-spacing: -.5px; }
 .kpi-num .unit { font-size: .95rem; font-weight: 600; color: var(--muted); }
 .kpi-label { color: var(--muted); font-size: .86rem; margin-bottom: 2px; }
 .kpi-sub { color: var(--muted); font-size: .84rem; margin-top: 4px; }
 .kpi-good { color: var(--green); font-weight: 700; }
 .kpi-bad { color: var(--red); font-weight: 700; }
-/* Kartu KPI equipment Run (Overview, gaya Fleet dashboard):
-   aksen hijau + glow tipis, biar langsung kelihatan yang jalan. */
+/* Kartu KPI equipment Run (Overview): garis hijau di atas + ring tipis.
+   Off: garis merah di atas + ring tipis. Tanpa drop shadow. */
 .kpi-run { border-top: 3px solid var(--green);
-  box-shadow: 0 0 0 1px rgba(22,163,74,.14), 0 4px 14px rgba(22,163,74,.10); }
-/* Kartu KPI equipment Off (user 29 Nov 2026): garis merah di atas,
-   label Off merah -- equipment mati tetap tampil, bukan disembunyikan. */
+  box-shadow: 0 0 0 1px rgba(22,163,74,.25); }
 .kpi-off { border-top: 3px solid var(--red);
-  box-shadow: 0 0 0 1px rgba(217,45,32,.14), 0 4px 14px rgba(217,45,32,.08); }
+  box-shadow: 0 0 0 1px rgba(220,38,38,.25); }
 
 /* ---------- tabel ---------- */
 .pe-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .pe-table th, .pe-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: right; }
 .pe-table th:first-child, .pe-table td:first-child,
 .pe-table th:nth-child(2), .pe-table td:nth-child(2) { text-align: left; }
-.pe-table th { background: #eef2f7; }
-.pe-table tr:hover td { background: #f6f8fb; }
+.pe-table th { background: #23262a; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; font-size: .78rem; letter-spacing: .5px; }
+.pe-table tr:hover td { background: rgba(255,255,255,.04); }
 
 /* ---------- kontrol ---------- */
 .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 .controls label { font-weight: 600; font-size: .92rem; }
 .controls input[type="date"] {
-  padding: 7px 10px; border: 1px solid var(--border); background: #fff; color: #111;
+  padding: 7px 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text);
   border-radius: var(--radius-sm); font-family: var(--font); font-size: .92rem;
 }
+.controls input[type="date"]:focus { border-color: var(--text); outline: none; }
+/* Tombol utama Palantir di canvas gelap: putih polos + teks ink
+   (polaritas terbalik dari button-primary di canvas terang). */
 .btn {
   padding: 8px 16px; border: none; border-radius: var(--radius-sm);
-  background: var(--accent); color: #fff; font-size: .92rem; cursor: pointer;
+  background: #ffffff; color: #1e2124; font-size: .92rem; font-weight: 600; cursor: pointer;
   text-decoration: none; display: inline-block;
 }
-.btn:hover { background: #4338ca; }
+.btn:hover { background: #dcdcdc; }
 .pill-bar { margin-bottom: 12px; }
 .pill-bar a {
   display: inline-block; padding: 6px 14px; margin: 0 6px 6px 0;
-  border: 1px solid #c7cbe8; border-radius: 16px; text-decoration: none;
-  color: var(--accent); background: #fff; font-size: .9rem;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); text-decoration: none;
+  color: var(--text-2); background: transparent; font-size: .9rem;
 }
-.pill-bar a.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pill-bar a:hover { border-color: var(--border-strong); color: #fff; }
+.pill-bar a.active { background: var(--panel); color: #fff; border-color: var(--border-strong); }
 
 /* ---------- grafik ---------- */
 .tren-chart { margin-bottom: 20px; position: relative; }
 .tren-chart svg { touch-action: none; }
 .tren-tip { position: absolute; z-index: 5; pointer-events: none;
-  background: #1e1b4b; color: #fff; padding: 7px 11px; border-radius: 8px;
+  background: var(--panel2); color: #fff; padding: 7px 11px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
   font-size: 13px; line-height: 1.5; white-space: nowrap; display: none; }
 .tren-sum { margin: 8px 0 12px 0; }
 .tren-sum td { padding: 3px 14px 3px 0; }
@@ -146,15 +177,17 @@ a { color: var(--accent); }
 .pe-auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .pe-auth .card { width: 100%; max-width: 380px; }
 .pe-auth input[type="text"], .pe-auth input[type="password"] {
-  width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); background: var(--panel);
   border-radius: var(--radius-sm); font-family: var(--font); font-size: .95rem; margin: 4px 0 12px 0;
+  color: var(--text);
 }
+.pe-auth input[type="text"]:focus, .pe-auth input[type="password"]:focus { border-color: var(--text); outline: none; }
 .pe-auth label { font-weight: 600; font-size: .9rem; }
 .pe-err { color: var(--red); font-weight: 600; margin-bottom: 10px; }
 
 /* ---------- misc ---------- */
 .hint { color: var(--muted); font-size: .86rem; line-height: 1.5; }
-.seec-big { font-size: 1.9rem; font-weight: 800; line-height: 1.15; }
+.seec-big { font-size: 1.9rem; font-weight: 400; line-height: 1.15; letter-spacing: -.5px; }
 .seec-big .unit { font-size: .95rem; font-weight: 600; color: var(--muted); }
 .seec-stop { font-size: 1.35rem; font-weight: 700; color: var(--red); }
 .seec-sub { color: var(--muted); font-size: .88rem; }
@@ -167,28 +200,28 @@ a { color: var(--accent); }
 .seec-rkap .good { color: var(--green); }
 .seec-rkap .bad { color: var(--red); }
 /* Warna kartu /seec (user 29 Nov 2026): kartu ikut SEEC vs target --
-   hemat = hijau, boros = merah (garis atas + tint lembut). */
-.seec-card.good { border-top: 3px solid var(--green); background: #f0fdf4; }
-.seec-card.bad { border-top: 3px solid var(--red); background: #fef2f2; }
+   hemat = hijau, boros = merah (garis atas + tint lembut, dark). */
+.seec-card.good { border-top: 3px solid var(--green); background: rgba(22,163,74,.10); }
+.seec-card.bad { border-top: 3px solid var(--red); background: rgba(220,38,38,.10); }
 /* Stat Product / KWH per equipment (SEEC, user 29 Nov 2026): dua kolom
    sama lebar, ukuran angka sama -- Product & KWH tampil proporsional,
    bukan satu baris kecil yang timpang. */
 .stat-row { display: flex; gap: 10px; margin-top: 12px; }
 .stat-row .stat {
-  flex: 1; min-width: 0; background: #f4f6fb;
+  flex: 1; min-width: 0; background: var(--bg);
   border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 8px 10px;
 }
 .stat-row .stat-label { color: var(--muted); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
-.stat-row .stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+.stat-row .stat-num { font-size: 1.15rem; font-weight: 400; line-height: 1.25; margin-top: 2px; letter-spacing: -.26px; }
 .stat-row .stat-num .unit { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .stat-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .stat-stack .stat {
-  background: #f4f6fb; border: 1px solid var(--border);
+  background: var(--bg); border: 1px solid var(--border);
   border-radius: var(--radius-sm); padding: 8px 10px;
 }
 .stat-stack .stat-label { color: var(--muted); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
-.stat-stack .stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1.25; margin-top: 2px; }
+.stat-stack .stat-num { font-size: 1.15rem; font-weight: 400; line-height: 1.25; margin-top: 2px; letter-spacing: -.26px; }
 .stat-stack .stat-num .unit { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .mon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .gauge-row { display: flex; gap: 18px; align-items: flex-start; }
@@ -200,38 +233,32 @@ a { color: var(--accent); }
   max-width: 620px; margin: 48px auto 0 auto; text-align: center;
   background: var(--card); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 44px 32px 36px 32px;
-  box-shadow: 0 1px 3px rgba(16,24,40,.06);
 }
 .cs-icon {
-  width: 88px; height: 88px; margin: 0 auto 18px auto; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  width: 88px; height: 88px; margin: 0 auto 18px auto; border-radius: var(--radius-sm);
+  background: var(--bg); border: 1px solid var(--border);
   display: flex; align-items: center; justify-content: center;
-  font-size: 2.4rem; box-shadow: 0 8px 22px rgba(79,70,229,.35);
-  animation: cs-float 3s ease-in-out infinite;
-}
-@keyframes cs-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  font-size: 2.4rem; color: var(--muted);
 }
 .cs-badge {
-  display: inline-block; background: #fef3c7; color: #92400e;
-  border: 1px solid #fcd34d; font-weight: 800; font-size: .78rem;
-  letter-spacing: 1.5px; padding: 5px 14px; border-radius: 999px;
-  animation: cs-pulse 2s ease-in-out infinite;
+  display: inline-block; background: transparent; color: var(--muted);
+  border: 1px solid var(--border); font-weight: 600; font-size: .78rem;
+  letter-spacing: 1.5px; padding: 5px 14px; border-radius: var(--radius-sm);
 }
-@keyframes cs-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .65; }
+.cs-badge .cs-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent); margin-right: 8px; vertical-align: 0;
 }
-.cs-title { font-size: 1.7rem; font-weight: 800; margin: 14px 0 6px 0; }
+.cs-title { font-size: 1.625rem; font-weight: 400; letter-spacing: -.26px; color: #fff; margin: 14px 0 6px 0; }
 .cs-desc { color: var(--muted); font-size: 1rem; margin: 0 0 22px 0; }
 .cs-bar {
-  height: 8px; border-radius: 999px; background: #eef2f7;
+  height: 8px; border-radius: 999px; background: var(--bg);
+  border: 1px solid var(--border);
   overflow: hidden; margin: 0 auto 14px auto; max-width: 340px;
 }
 .cs-bar span {
   display: block; height: 100%; width: 40%; border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  background: var(--accent);
   animation: cs-slide 1.6s ease-in-out infinite;
 }
 @keyframes cs-slide {
@@ -244,7 +271,8 @@ a { color: var(--accent); }
   .pe-grid.kpi { grid-template-columns: repeat(2, 1fr); }
   .pe-grid.two, .pe-grid.three, .pe-grid.prod { grid-template-columns: 1fr; }
   .pe-sidebar { width: 64px; flex-basis: 64px; }
-  .pe-sidebar .pe-label, .pe-brand .pe-sub { display: none; }
+  .pe-sidebar .pe-label, .pe-brand .pe-sub, .pe-nav .pe-idx, .pe-nav .pe-tag { display: none; }
   .pe-nav a { justify-content: center; padding: 10px 0; }
+  .pe-nav a.active::after { display: none; }
   .pe-content { padding: 16px; }
 }
