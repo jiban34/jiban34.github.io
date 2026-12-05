@@ -1,7 +1,7 @@
 /* Plant Information System -- gaya Palantir tactical (Gotham):
    canvas near-black, elevasi dari kontras background + hairline 1px
    (tanpa drop shadow), radius 2-4px, satu aksen Forest Green yang
-   diirit pemakaiannya (hanya dot penanda), indeks desimal /0.1.
+   diirit pemakaiannya (hanya dot penanda).
    Tanpa CDN, tanpa font eksternal (system font) -- tetap jalan
    offline lewat tunnel SSH.
    Warna semantik data TIDAK diubah: Run hijau, Off merah,
@@ -73,9 +73,6 @@ a { color: var(--text); }
 .pe-nav .pe-tag { margin-left: auto; font-size: .68rem; background: transparent;
   color: var(--muted); padding: 2px 7px; border-radius: var(--radius-sm);
   border: 1px solid var(--border); }
-/* Indeks desimal ala Palantir (/0.1) -- rata kanan, mono, silver. */
-.pe-nav .pe-idx { margin-left: auto; font-family: var(--mono); font-size: .72rem;
-  color: var(--muted); letter-spacing: .5px; }
 .pe-nav a:has(.pe-tag) .pe-tag { margin-left: 8px; }
 
 /* ---------- tab Tuban 1 / Tuban 2 (Overview) ---------- */
@@ -95,8 +92,6 @@ a { color: var(--text); }
   position: sticky; top: 0; z-index: 10;
 }
 .pe-topbar h1 { font-size: 1.25rem; margin: 0; font-weight: 400; letter-spacing: -.5px; color: #fff; }
-/* Indeks desimal halaman di topbar -- mono, silver, ala Palantir. */
-.pe-topbar .pe-secidx { font-family: var(--mono); font-size: .82rem; color: var(--muted); letter-spacing: .5px; }
 .pe-topbar .pe-crumb { color: var(--muted); font-size: .9rem; }
 .pe-topbar .pe-right { margin-left: auto; font-size: .88rem; color: var(--muted); }
 .pe-content { padding: 22px 26px 30px 26px; max-width: 1480px; width: 100%; margin: 0 auto; }
@@ -271,7 +266,7 @@ a { color: var(--text); }
   .pe-grid.kpi { grid-template-columns: repeat(2, 1fr); }
   .pe-grid.two, .pe-grid.three, .pe-grid.prod { grid-template-columns: 1fr; }
   .pe-sidebar { width: 64px; flex-basis: 64px; }
-  .pe-sidebar .pe-label, .pe-brand .pe-sub, .pe-nav .pe-idx, .pe-nav .pe-tag { display: none; }
+  .pe-sidebar .pe-label, .pe-brand .pe-sub, .pe-nav .pe-tag { display: none; }
   .pe-nav a { justify-content: center; padding: 10px 0; }
   .pe-nav a.active::after { display: none; }
   .pe-content { padding: 16px; }

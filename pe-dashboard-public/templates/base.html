@@ -14,18 +14,17 @@
       <div class="pe-sub">Dashboard Tuban 1&amp;2</div>
     </div>
     <nav class="pe-nav">
-      <a href="/" class="{% if active == 'overview' %}active{% endif %}"><span class="pe-ic">▦</span><span class="pe-label">Overview</span><span class="pe-idx">/0.1</span></a>
-      <a href="/seec" class="{% if active == 'seec' %}active{% endif %}"><span class="pe-ic">⚡</span><span class="pe-label">SEEC</span><span class="pe-idx">/0.2</span></a>
-      <a href="/stec" class="{% if active == 'stec' %}active{% endif %}"><span class="pe-ic">🔥</span><span class="pe-label">STEC</span><span class="pe-idx">/0.3</span></a>
-      <a href="/stock" class="{% if active == 'stock' %}active{% endif %}"><span class="pe-ic">📦</span><span class="pe-label">Stock</span><span class="pe-idx">/0.4</span><span class="pe-tag">Segera</span></a>
-      <a href="/tsr" class="{% if active == 'tsr' %}active{% endif %}"><span class="pe-ic">📊</span><span class="pe-label">TSR</span><span class="pe-idx">/0.5</span><span class="pe-tag">Segera</span></a>
-      <a href="/cleaning-inlet" class="{% if active == 'cleaning' %}active{% endif %}"><span class="pe-ic">🧹</span><span class="pe-label">Cleaning Inlet</span><span class="pe-idx">/0.6</span><span class="pe-tag">Segera</span></a>
+      <a href="/" class="{% if active == 'overview' %}active{% endif %}"><span class="pe-ic">▦</span><span class="pe-label">Overview</span></a>
+      <a href="/seec" class="{% if active == 'seec' %}active{% endif %}"><span class="pe-ic">⚡</span><span class="pe-label">SEEC</span></a>
+      <a href="/stec" class="{% if active == 'stec' %}active{% endif %}"><span class="pe-ic">🔥</span><span class="pe-label">STEC</span></a>
+      <a href="/stock" class="{% if active == 'stock' %}active{% endif %}"><span class="pe-ic">📦</span><span class="pe-label">Stock</span><span class="pe-tag">Segera</span></a>
+      <a href="/tsr" class="{% if active == 'tsr' %}active{% endif %}"><span class="pe-ic">📊</span><span class="pe-label">TSR</span><span class="pe-tag">Segera</span></a>
+      <a href="/cleaning-inlet" class="{% if active == 'cleaning' %}active{% endif %}"><span class="pe-ic">🧹</span><span class="pe-label">Cleaning Inlet</span><span class="pe-tag">Segera</span></a>
     </nav>
   </aside>
   <div class="pe-main">
     <div class="pe-topbar">
       <h1>{% block heading %}Overview{% endblock %}</h1>
-      <span class="pe-secidx">{% block secidx %}/0.1{% endblock %}</span>
       <span class="pe-crumb">{% block crumb %}{% endblock %}</span>
       <span class="pe-right">{% block topbar_right %}{% endblock %}</span>
     </div>
