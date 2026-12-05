@@ -336,12 +336,19 @@ def _gw_fetch(table, select="*", filters=None, order=None, limit=1000):
     return rows
 
 
-def _sb_select(table, select="*", filters=None, order=None, limit=1000):
+def _sb_select(table, select="*", filters=None, order=None, limit=1000,
+               max_rows=None):
     """GET semua baris dari Supabase REST API (paginasi otomatis).
 
     filters: list [(kolom, "op.nilai")] -- list supaya kolom yang sama
     bisa difilter dua kali, mis. [("tanggal", "gte.2026-11-01"),
     ("tanggal", "lte.2026-11-30")].
+    `limit` = ukuran halaman per request. `max_rows` = batas total
+    baris yang dikembalikan (None = semua). WAJIB pakai `max_rows`
+    bila hanya butuh sedikit baris (mis. 1 baris pertama): `limit`
+    saja TIDAK membatasi total -- tanpa `max_rows`, fungsi ini
+    mem-paginasi SELURUH tabel (limit=1 = ambil tabel 1 baris demi
+    1 baris, ribuan request, sampai timeout).
     Kembali list[dict]. Raise RuntimeError bila config/API gagal.
     Bila GATEWAY_URL + GATEWAY_KEY diset, baca dari Gateway
     (on-premise) dan Supabase tidak dipakai. Bila Gateway GAGAL
@@ -360,7 +367,7 @@ def _sb_select(table, select="*", filters=None, order=None, limit=1000):
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         raise RuntimeError("SUPABASE_URL / SUPABASE_ANON_KEY belum diset")
     fkey = tuple(filters) if filters else ()
-    key = (table, select, fkey, order, limit)
+    key = (table, select, fkey, order, limit, max_rows)
     now_ts = time.time()
     hit = _cache.get(key)
     if hit is not None:
@@ -395,6 +402,9 @@ def _sb_select(table, select="*", filters=None, order=None, limit=1000):
         if not isinstance(chunk, list):
             raise RuntimeError("Supabase %s: respons bukan list" % table)
         rows.extend(chunk)
+        if max_rows is not None and len(rows) >= max_rows:
+            rows = rows[:max_rows]
+            break
         if len(chunk) < limit:
             break
         offset += len(chunk)
@@ -533,7 +543,8 @@ def load_seec(dari_s="", sampai_s="", now=None, need_first=True):
             [("tanggal", "gte.%s" % ds0), ("tanggal", "lte.%s" % ds1)],
             order="tanggal.asc,unit.asc")
         first = _sb_select("seec_daily", "tanggal",
-                           {}, order="tanggal.asc", limit=1) \
+                           {}, order="tanggal.asc", limit=1,
+                           max_rows=1) \
             if need_first else []
     except RuntimeError as e:
         return {"ok": False, "dari": dari, "sampai": sampai,
@@ -950,7 +961,8 @@ def load_product(dari_s="", sampai_s="", now=None, tuban=None,
             [("tanggal", "eq.%s" % ds1)],
             order="jam.asc,section.asc")
         first = _sb_select("prod_daily", "tanggal",
-                           {}, order="tanggal.asc", limit=1) \
+                           {}, order="tanggal.asc", limit=1,
+                           max_rows=1) \
             if need_first else []
     except RuntimeError as e:
         return dict(base, ok=False, error=str(e))
