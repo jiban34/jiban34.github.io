@@ -279,8 +279,9 @@ def overview_page():
 def seec_page():
     # Tab per plant (user 29 Nov 2026): satu plant per tab.
     # Default Tuban 2 (kiln jalan; Tuban 1 stop sepanjang 2026).
+    # Tuban 3 & 4 ditambah update218 (6 Des 2026).
     tab = (request.args.get("tab", "") or "").strip().lower()
-    if tab not in ("tuban1", "tuban2"):
+    if tab not in ("tuban1", "tuban2", "tuban3", "tuban4"):
         tab = "tuban2"
     tab_label = TAB_LABEL[tab]
     tab_units = dict(cloud_data.GROUPS)[tab_label]

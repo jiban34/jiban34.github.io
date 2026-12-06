@@ -36,6 +36,8 @@
 <div class="pe-tabs">
   <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban1" class="pe-tab{% if tab == 'tuban1' %} active{% endif %}">Tuban 1</a>
   <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban2" class="pe-tab{% if tab == 'tuban2' %} active{% endif %}">Tuban 2</a>
+  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban3" class="pe-tab{% if tab == 'tuban3' %} active{% endif %}">Tuban 3</a>
+  <a href="/seec?dari={{ dari_s }}&amp;sampai={{ sampai_s }}&amp;interval={{ jam_interval }}&amp;tab=tuban4" class="pe-tab{% if tab == 'tuban4' %} active{% endif %}">Tuban 4</a>
 </div>
 
 {% if cards %}
@@ -182,7 +184,7 @@
 {% endif %}
 {% endif %}
 
-<div class="hint" style="margin-top:14px">Sumber: tabel hourly di seec_history.db (history SEEC bot WA, ditulis tiap jam menit :45 dari PostgreSQL product + Kepserver SQL KWH). Grafik dirender server (SVG, tanpa library eksternal) sehingga tetap tampil lewat tunnel SSH tanpa internet. Tip: arahkan kursor ke grafik (atau sentuh dan geser di HP) untuk melihat nilai pada titik itu.</div>
+<div class="hint" style="margin-top:14px">Sumber: tabel hourly di seec_history.db (Tuban 1-2) dan seec_t34_history.db (Tuban 3-4; CR 3 = Limestone 3 + Clay 3 digabung) — history SEEC bot WA, ditulis tiap jam dari PostgreSQL product + Kepserver SQL KWH. Grafik dirender server (SVG, tanpa library eksternal) sehingga tetap tampil lewat tunnel SSH tanpa internet. Tip: arahkan kursor ke grafik (atau sentuh dan geser di HP) untuk melihat nilai pada titik itu.</div>
 {% endif %}
 {% endblock %}
 {% block scripts %}

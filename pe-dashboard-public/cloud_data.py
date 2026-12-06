@@ -64,15 +64,27 @@ STATIC_OFF = {"tuban1": ["RM 1", "KILN 1"], "tuban2": []}
 
 DEC_TON = 2           # desimal ton produksi
 
-# Urutan tampil (sama dengan bot /seec): Tuban 1 lalu Tuban 2.
+# Urutan tampil (sama dengan bot /seec + /seec34): Tuban 1, 2, 3, 4.
+# CR 3 = gabungan Limestone 3 + Clay 3 (update213); di Supabase
+# sudah tersimpan sebagai satu unit 'CR 3' (digabung saat sync),
+# jadi Limestone 3 / Clay 3 TIDAK ada di sini.
 ORDER = [
     "Limestone 1", "Clay 1", "RM 1", "Kiln 1", "CM 1", "NCM",
     "FM 1", "FM 2", "FM 9",
     "Limestone 2", "Clay 2", "RM 2", "Kiln 2", "CM 2", "FM 3", "FM 4",
+    "CR 3", "RM 3", "Kiln 3", "CM 3", "FM 5", "FM 6",
+    "CR 4", "RM 4", "Kiln 4", "CM 4", "FM 7", "FM 8",
 ]
-# Unit tanpa SEEC di Power BI (hanya KWH).
+# Unit tanpa SEEC di Power BI (hanya KWH). CM 3 & CM 4 PUNYA SEEC
+# (beda dgn CM 1/2/NCM) -- jadi tidak masuk sini.
 NO_SEEC = {"CM 1", "CM 2", "NCM"}
-GROUPS = [("Tuban 1", ORDER[:9]), ("Tuban 2", ORDER[9:])]
+# Aturan CORR RM 3 (SEEC_SEU_RM3_CORR di PBI, sama dgn bot /seec34):
+# 0 < SEEC < 1 -> 0,00. Diterapkan di load_seec_hourly (SEEC per
+# blok dihitung di sini); SEEC harian sudah dikoreksi saat sync.
+CORR_UNITS = {"RM 3"}
+GROUPS = [("Tuban 1", ORDER[:9]), ("Tuban 2", ORDER[9:16]),
+          ("Tuban 3", ORDER[16:22]), ("Tuban 4", ORDER[22:])]
+# Jumlah unit: T1 = 9, T2 = 7, T3 = 6, T4 = 6 (total 28).
 INTERVALS = [1, 6, 12, 24]  # jam; jarak antar titik tren (user 30 Nov 2026)
 PLANTS = ["Tuban 1", "Tuban 2", "Tuban 3", "Tuban 4"]
 
@@ -754,7 +766,11 @@ def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None):
     for b in by_block.values():
         for u in b:
             prod = b[u]["product"]
-            b[u]["seec"] = (b[u]["kwh"] / prod) if prod and prod > 0 else None
+            seec = (b[u]["kwh"] / prod) if prod and prod > 0 else None
+            if (seec is not None and u in CORR_UNITS
+                    and 0.0 < seec < 1.0):
+                seec = 0.0  # CORR RM 3: 0 < SEEC < 1 -> 0,00
+            b[u]["seec"] = seec
     blocks = sorted(by_block.keys())
 
     def _series(units, field, decimals):
