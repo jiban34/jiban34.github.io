@@ -72,6 +72,11 @@
   .statusmark { width: 26px; flex-shrink: 0; text-align: center; font-size: 20px; font-weight: 700; color: #0d7a4f; margin-top: 2px; }
   .statusmark.no { color: #c9d2cc; font-weight: 400; }
   .tasview { flex-shrink: 0; font-size: 18px; padding-top: 4px; min-width: 24px; text-align: center; }
+  .sess.locked { opacity: .55; }
+  .sess .open { display: block; font-size: 11px; font-weight: 700; color: #0d7a4f; margin-top: 2px; }
+  .sess.locked .open { color: #b91c1c; }
+  .adminbtn { flex: 1 1 18%; min-width: 100px; padding: 10px 6px; border-radius: 10px; border: 2px solid #dfe7e2; background: #fff; cursor: pointer; font-size: 13px; font-weight: 700; }
+  .adminbtn.on { border-color: #0d7a4f; background: #e6f4ec; color: #0d7a4f; }
 </style>
 </head>
 <body>
@@ -102,7 +107,14 @@
       <button class="btn ghost" id="btnRefresh" type="button">Refresh</button>
     </div>
     <div class="sessions" id="sessions"></div>
+    <div class="meta" id="openInfo" style="margin-top:8px"></div>
     <div class="meta" id="lastUpd" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card hidden" id="adminCard">
+    <div style="margin-bottom:8px"><strong>Admin: Buka / Tutup Absensi</strong> <span class="meta">(hanya pertemuan yang dibuka yang bisa dicentang — buka lagi pertemuan lama kalau ada koreksi)</span></div>
+    <div class="row" id="adminBtns"></div>
+    <div class="meta" id="adminInfo" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
@@ -205,7 +217,7 @@ var DATES = { 1: "Rabu, 13 Jan 2027", 2: "Rabu, 20 Jan 2027", 3: "Rabu, 27 Jan 2
 var PIN = "2027";
 var authed = false;
 try { authed = localStorage.getItem("absensi_auth") === "1"; } catch (e) {}
-var S = { people: [], session: 1, q: "", status: "all", kec: "all", hadir: "all", tas: "all", kar: "all", page: 1, per: 50, loading: false, last: null };
+var S = { people: [], session: 1, open: 0, q: "", status: "all", kec: "all", hadir: "all", tas: "all", kar: "all", page: 1, per: 50, loading: false, last: null };
 var POLL_MS = 30000, pollTimer = null;
 
 function el(id){ return document.getElementById(id); }
@@ -224,6 +236,9 @@ function loadRoster(showLoading){
   return apiGet({ action: "roster" }).then(function(d){
     if(!d || !d.ok) throw new Error("Data tidak valid");
     S.people = d.people || [];
+    var firstLoad = !S.last;
+    S.open = Number(d.openSession || 0);
+    if (firstLoad && S.open >= 1 && S.open <= 5) S.session = S.open;
     S.last = new Date();
     el("loading").classList.add("hidden");
     hideErr();
@@ -268,12 +283,16 @@ function summary(){
 function renderSessions(){
   var sum = summary();
   el("sessions").innerHTML = sum.map(function(x){
-    return '<button type="button" class="sess' + (S.session === x.s ? ' active' : '') + '" data-s="' + x.s + '">' +
-      'Pertemuan ' + x.s + '<span class="dt">' + DATES[x.s] + '</span><b>' + x.total + '</b><small>hadir &nbsp;·&nbsp; Urut ' + x.urut + ' &nbsp;·&nbsp; Cad ' + x.cad + '</small></button>';
+    return '<button type="button" class="sess' + (S.session === x.s ? ' active' : '') + (x.s === S.open ? '' : ' locked') + '" data-s="' + x.s + '">' +
+      'Pertemuan ' + x.s + '<span class="dt">' + DATES[x.s] + '</span><b>' + x.total + '</b><small>hadir &nbsp;·&nbsp; Urut ' + x.urut + ' &nbsp;·&nbsp; Cad ' + x.cad + '</small><span class="open">' + (x.s === S.open ? '✓ Dibuka untuk absensi' : '🔒 Tutup') + '</span></button>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".sess"), function(b){
     b.onclick = function(){ S.session = Number(b.getAttribute("data-s")); S.page = 1; renderSessions(); render(); };
   });
+  el("openInfo").textContent = S.open >= 1 && S.open <= 5
+    ? "Absensi dibuka: Pertemuan " + S.open + " (" + DATES[S.open] + "). Pertemuan lain terkunci."
+    : "Absensi ditutup — belum ada pertemuan yang dibuka admin.";
+  renderAdmin();
 }
 
 function filtered(){
@@ -330,7 +349,7 @@ function render(){
     var karState = p.kar === true ? 'ya' : 'belum';
     var karLabel = p.kar === true ? '✓ Karyawan' : 'Karyawan?';
     var karBtn = '<div class="karbox"><button type="button" class="karbtn ' + karState + '" data-no="' + p.no + '" aria-label="Status karyawan">' + karLabel + '</button></div>';
-    if (authed) {
+    if (authed && S.session === S.open) {
       html += '<div class="person' + (h ? ' present' : '') + '">' +
       '<input type="checkbox" data-no="' + p.no + '"' + (h ? ' checked' : '') + ' aria-label="Hadir">' +
       '<div class="info"><div class="nama">' + esc(p.nama) + badge + karBadge + '</div>' +
@@ -375,7 +394,7 @@ function toggleOne(no, value, cb){
   p.att[S.session-1] = value;
   renderSessions(); render();
   apiGet({ action: "set", no: no, session: S.session, value: value ? "true" : "false" }).then(function(d){
-    if (!d || !d.ok) throw new Error("Gagal menyimpan");
+    if (!d || !d.ok) throw new Error(d && d.error === "locked" ? "Pertemuan ini belum dibuka admin" : "Gagal menyimpan");
   }).catch(function(err){
     p.att[S.session-1] = prev;
     if (cb) cb.checked = prev;
@@ -437,6 +456,34 @@ function exportCsv(){
   a.href = URL.createObjectURL(blob);
   a.download = "absensi-manasik-cjh-tuban-2027.csv";
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+function renderAdmin(){
+  var card = el("adminCard");
+  card.style.display = authed ? "" : "none";
+  if (!authed) return;
+  el("adminBtns").innerHTML = [1,2,3,4,5].map(function(s){
+    return '<button type="button" class="adminbtn' + (S.open === s ? ' on' : '') + '" data-open="' + s + '">Buka P' + s + '</button>';
+  }).join("") + '<button type="button" class="adminbtn" data-open="0">Tutup Semua</button>';
+  el("adminInfo").textContent = S.open >= 1 && S.open <= 5
+    ? "Saat ini dibuka: Pertemuan " + S.open + " (" + DATES[S.open] + ")."
+    : "Saat ini: semua pertemuan ditutup.";
+  Array.prototype.forEach.call(document.querySelectorAll("#adminBtns .adminbtn"), function(b){
+    b.onclick = function(){ setOpenSession(Number(b.getAttribute("data-open"))); };
+  });
+}
+function setOpenSession(n){
+  apiGet({ action: "admin", pin: PIN, open: n }).then(function(d){
+    if (!d || !d.ok) {
+      if (d && d.error === "pin_not_set") throw new Error("PIN admin belum diset di Apps Script (Script Properties ADMIN_PIN).");
+      if (d && d.error === "bad pin") throw new Error("PIN admin tidak cocok.");
+      throw new Error("Gagal mengubah");
+    }
+    S.open = Number(d.openSession || 0);
+    if (S.open >= 1 && S.open <= 5) S.session = S.open;
+    renderAdmin(); renderSessions(); render();
+    showOk(S.open ? "Pertemuan " + S.open + " dibuka untuk absensi." : "Semua pertemuan ditutup.");
+  }).catch(function(err){ showErr("Gagal mengubah status absensi: " + err.message); });
 }
 
 function updateAuthUI(){
