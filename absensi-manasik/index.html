@@ -217,7 +217,7 @@ var DATES = { 1: "Rabu, 13 Jan 2027", 2: "Rabu, 20 Jan 2027", 3: "Rabu, 27 Jan 2
 var PIN = "2027";
 var authed = false;
 try { authed = localStorage.getItem("absensi_auth") === "1"; } catch (e) {}
-var S = { people: [], session: 1, open: 0, q: "", status: "all", kec: "all", hadir: "all", tas: "all", kar: "all", page: 1, per: 50, loading: false, last: null };
+var S = { people: [], session: 1, open: 0, legacy: true, q: "", status: "all", kec: "all", hadir: "all", tas: "all", kar: "all", page: 1, per: 50, loading: false, last: null };
 var POLL_MS = 30000, pollTimer = null;
 
 function el(id){ return document.getElementById(id); }
@@ -237,7 +237,8 @@ function loadRoster(showLoading){
     if(!d || !d.ok) throw new Error("Data tidak valid");
     S.people = d.people || [];
     var firstLoad = !S.last;
-    S.open = Number(d.openSession || 0);
+    S.legacy = (d.openSession == null);
+    S.open = S.legacy ? S.session : Number(d.openSession || 0);
     if (firstLoad && S.open >= 1 && S.open <= 5) S.session = S.open;
     S.last = new Date();
     el("loading").classList.add("hidden");
@@ -280,18 +281,22 @@ function summary(){
   return out;
 }
 
+function isOpen(s){ return S.legacy || s === S.open; }
+
 function renderSessions(){
   var sum = summary();
   el("sessions").innerHTML = sum.map(function(x){
-    return '<button type="button" class="sess' + (S.session === x.s ? ' active' : '') + (x.s === S.open ? '' : ' locked') + '" data-s="' + x.s + '">' +
-      'Pertemuan ' + x.s + '<span class="dt">' + DATES[x.s] + '</span><b>' + x.total + '</b><small>hadir &nbsp;·&nbsp; Urut ' + x.urut + ' &nbsp;·&nbsp; Cad ' + x.cad + '</small><span class="open">' + (x.s === S.open ? '✓ Dibuka untuk absensi' : '🔒 Tutup') + '</span></button>';
+    return '<button type="button" class="sess' + (S.session === x.s ? ' active' : '') + (isOpen(x.s) ? '' : ' locked') + '" data-s="' + x.s + '">' +
+      'Pertemuan ' + x.s + '<span class="dt">' + DATES[x.s] + '</span><b>' + x.total + '</b><small>hadir &nbsp;·&nbsp; Urut ' + x.urut + ' &nbsp;·&nbsp; Cad ' + x.cad + '</small><span class="open">' + (isOpen(x.s) ? '✓ Dibuka untuk absensi' : '🔒 Tutup') + '</span></button>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".sess"), function(b){
     b.onclick = function(){ S.session = Number(b.getAttribute("data-s")); S.page = 1; renderSessions(); render(); };
   });
-  el("openInfo").textContent = S.open >= 1 && S.open <= 5
-    ? "Absensi dibuka: Pertemuan " + S.open + " (" + DATES[S.open] + "). Pertemuan lain terkunci."
-    : "Absensi ditutup — belum ada pertemuan yang dibuka admin.";
+  el("openInfo").textContent = S.legacy
+    ? "Absensi terbuka seperti biasa."
+    : (S.open >= 1 && S.open <= 5
+      ? "Absensi dibuka: Pertemuan " + S.open + " (" + DATES[S.open] + "). Pertemuan lain terkunci."
+      : "Absensi ditutup — belum ada pertemuan yang dibuka admin.");
   renderAdmin();
 }
 
@@ -349,7 +354,7 @@ function render(){
     var karState = p.kar === true ? 'ya' : 'belum';
     var karLabel = p.kar === true ? '✓ Karyawan' : 'Karyawan?';
     var karBtn = '<div class="karbox"><button type="button" class="karbtn ' + karState + '" data-no="' + p.no + '" aria-label="Status karyawan">' + karLabel + '</button></div>';
-    if (authed && S.session === S.open) {
+    if (authed && (S.legacy || S.session === S.open)) {
       html += '<div class="person' + (h ? ' present' : '') + '">' +
       '<input type="checkbox" data-no="' + p.no + '"' + (h ? ' checked' : '') + ' aria-label="Hadir">' +
       '<div class="info"><div class="nama">' + esc(p.nama) + badge + karBadge + '</div>' +
@@ -462,6 +467,11 @@ function renderAdmin(){
   var card = el("adminCard");
   card.style.display = authed ? "" : "none";
   if (!authed) return;
+  if (S.legacy) {
+    el("adminBtns").innerHTML = "";
+    el("adminInfo").textContent = "Backend belum diperbarui — buka/tutup belum bisa dipakai.";
+    return;
+  }
   el("adminBtns").innerHTML = [1,2,3,4,5].map(function(s){
     return '<button type="button" class="adminbtn' + (S.open === s ? ' on' : '') + '" data-open="' + s + '">Buka P' + s + '</button>';
   }).join("") + '<button type="button" class="adminbtn" data-open="0">Tutup Semua</button>';
