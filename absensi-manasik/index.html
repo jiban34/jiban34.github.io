@@ -288,17 +288,18 @@ function isOpen(s){ return S.legacy || s === S.open; }
 function renderSessions(){
   var sum = summary();
   el("sessions").innerHTML = sum.map(function(x){
-    return '<button type="button" class="sess' + (S.session === x.s ? ' active' : '') + (isOpen(x.s) ? '' : ' locked') + '" data-s="' + x.s + '">' +
-      'Pertemuan ' + x.s + '<span class="dt">' + DATES[x.s] + '</span><b>' + x.total + '</b><small>hadir &nbsp;·&nbsp; Urut ' + x.urut + ' &nbsp;·&nbsp; Cad ' + x.cad + '</small><span class="open">' + (isOpen(x.s) ? '✓ Dibuka untuk absensi' : '🔒 Tutup') + '</span></button>';
+    var st = authed ? (isOpen(x.s) ? '✓ Dibuka untuk absensi' : '🔒 Tutup') : '';
+    return '<button type="button" class="sess' + (S.session === x.s ? ' active' : '') + (authed && !isOpen(x.s) ? ' locked' : '') + '" data-s="' + x.s + '">' +
+      'Pertemuan ' + x.s + '<span class="dt">' + DATES[x.s] + '</span><b>' + x.total + '</b><small>hadir &nbsp;·&nbsp; Urut ' + x.urut + ' &nbsp;·&nbsp; Cad ' + x.cad + '</small>' + (st ? '<span class="open">' + st + '</span>' : '') + '</button>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll(".sess"), function(b){
     b.onclick = function(){ S.session = Number(b.getAttribute("data-s")); S.page = 1; renderSessions(); render(); };
   });
-  el("openInfo").textContent = S.legacy
+  el("openInfo").textContent = !authed ? "" : (S.legacy
     ? "Absensi terbuka seperti biasa."
     : (S.open >= 1 && S.open <= 5
       ? "Absensi dibuka: Pertemuan " + S.open + " (" + DATES[S.open] + "). Pertemuan lain terkunci."
-      : "Absensi ditutup — belum ada pertemuan yang dibuka admin.");
+      : "Absensi ditutup — belum ada pertemuan yang dibuka admin."));
   renderAdmin();
 }
 
