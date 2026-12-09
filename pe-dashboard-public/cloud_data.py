@@ -866,18 +866,58 @@ def load_seec_hourly(dari_s="", sampai_s="", interval=1, page=1, now=None):
     if not blocks:
         note = ("Tidak ada data SEEC per %s dalam rentang %s s/d %s."
                 % (ilbl.lower(), _fmt_day(dari), _fmt_day(sampai)))
-    # Blok terbaru (untuk kartu /seec saat interval < 24 jam).
-    # Selalu blok terakhir, tidak ikut halaman detail (hal).
+    # Kartu = N jam terakhir per grup (user 9 Des 2026: "1 jam = 1 jam
+    # terakhir, 6 jam = 6 jam terakhir"). Jendela trailing berakhir
+    # di jam terakhir yang ada datanya untuk grup itu -- BUKAN blok
+    # kalender terakhir. Sebelumnya kartu memakai blok terakhir global
+    # (blocks[-1]); bila blok itu belum ada datanya untuk grup yang
+    # dibuka (mis. jam 18:00 baru ada baris Tuban 3/4, Tuban 2 belum),
+    # semua kartu grup itu tampil Stop + "?" padahal datanya ada di
+    # blok sebelumnya. Tren/tabel di bawah tetap memakai blok kalender.
+    # Unit yang tidak punya satu pun baris di jendela tidak masuk
+    # latest_block (kartunya tetap "?" seperti sebelumnya); unit yang
+    # ada barisnya tapi product 0 tetap masuk dengan angka 0.
+    hourly = {}
+    for r in rows:
+        try:
+            dt = (datetime.datetime.strptime(r["tanggal"], "%Y-%m-%d")
+                  + datetime.timedelta(hours=int(r["jam"])))
+        except (KeyError, TypeError, ValueError):
+            continue
+        e = hourly.setdefault(dt, {}).setdefault(
+            r["unit"], [0.0, 0.0])
+        e[0] += r.get("kwh") or 0.0
+        e[1] += r.get("product_ton") or 0.0
     latest_block = {}
-    latest_blok_lbl = None
-    if blocks:
-        lb = blocks[-1]
-        latest_blok_lbl = _block_lbl(lb)
-        for u in ORDER:
-            r = by_block.get(lb, {}).get(u)
-            if r is not None:
-                latest_block[u] = {"seec": r["seec"], "kwh": r["kwh"],
-                                   "product": r["product"]}
+    latest_blok_lbl = {}
+    for gname, gunits in GROUPS:
+        gset = set(gunits)
+        cand = [dt for dt, m in hourly.items()
+                if any(u in m for u in gset)]
+        if not cand:
+            continue
+        h = max(cand)
+        win = [h - datetime.timedelta(hours=i)
+               for i in range(interval - 1, -1, -1)]
+        t0 = win[0]
+        t1 = h + datetime.timedelta(hours=1)
+        latest_blok_lbl[gname] = ("%s %s-%s"
+                                  % (t0.strftime("%d-%m"),
+                                     t0.strftime("%H:%M"),
+                                     t1.strftime("%H:%M")))
+        for u in gunits:
+            if not any(u in hourly.get(d, {}) for d in win):
+                continue
+            kwh = sum(hourly.get(d, {}).get(u, (0.0, 0.0))[0]
+                      for d in win)
+            prod = sum(hourly.get(d, {}).get(u, (0.0, 0.0))[1]
+                       for d in win)
+            seec = (kwh / prod) if prod and prod > 0 else None
+            if (seec is not None and u in CORR_UNITS
+                    and 0.0 < seec < 1.0):
+                seec = 0.0  # CORR RM 3: 0 < SEEC < 1 -> 0,00
+            latest_block[u] = {"seec": seec, "kwh": kwh,
+                               "product": prod}
     return dict(base, ok=True, seec_charts=seec_charts,
                 kwh_charts=kwh_charts, table=table, page=page,
                 pages=pages, blok_lbl=blok_lbl, note=note,

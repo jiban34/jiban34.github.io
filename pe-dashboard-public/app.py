@@ -305,7 +305,8 @@ def seec_page():
         cards = [g for g in cloud_data.build_seec_cards(
                      jam_data["latest_block"])
                  if g["group"] == tab_label]
-        cards_lbl = jam_data.get("latest_blok_lbl") or cards_lbl
+        cards_lbl = ((jam_data.get("latest_blok_lbl") or {})
+                     .get(tab_label) or cards_lbl)
 
     # Rekap SEEC harian (user 1 Des 2026): SEEC per tanggal, per unit
     # (rekap bulanan saat rentang 30 hari). Hanya unit ber-SEEC.
