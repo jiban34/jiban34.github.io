@@ -1573,10 +1573,18 @@ function drawAtlas(){
   var d=sizeDims();
   drawPanel(actx,36,66,272,392,"DEPAN",fmt(d[0])+" × "+fmt(d[1])+" cm",0,"body");
   drawPanel(actx,332,66,272,392,"BELAKANG",fmt(d[0])+" × "+fmt(d[1])+" cm",140,"body");
-  drawPanel(actx,60,516,238,118,"LENGAN KANAN","42,5 × 25,5 cm",60,"sleeve");
-  drawPanel(actx,342,516,238,118,"LENGAN KIRI","42,5 × 25,5 cm",200,"sleeve");
-  /* cuffs */
-  actx.fillStyle=state.ribCuff;actx.fillRect(76,606,190,10);actx.fillRect(358,606,190,10);
+  /* LENGAN mengikuti state.sleeve (dulu no-op: state.sleeve tidak pernah dibaca):
+     Pendek = panel 118px (25,5 cm); Panjang = panel 180px (38,9 cm) + manset ikut
+     turun; Tanpa lengan = panel lengan + manset tidak digambar. 3D tidak ikut
+     berubah: panjang lengan baked ke geometri GLB tiap model. */
+  if(state.sleeve!=="Tanpa lengan"){
+    var sh=state.sleeve==="Panjang"?170:118;
+    var sdim=state.sleeve==="Panjang"?"42,5 × 36,7 cm":"42,5 × 25,5 cm";
+    drawPanel(actx,60,516,238,sh,"LENGAN KANAN",sdim,60,"sleeve");
+    drawPanel(actx,342,516,238,sh,"LENGAN KIRI",sdim,200,"sleeve");
+    /* cuffs */
+    actx.fillStyle=state.ribCuff;actx.fillRect(76,516+sh-28,190,10);actx.fillRect(358,516+sh-28,190,10);
+  }
   /* scale bar */
   actx.fillStyle="#22332c";actx.fillRect(36,706,100,6);actx.fillStyle="#fff";actx.fillRect(86,706,50,6);
   actx.fillStyle="#22332c";actx.font="700 11px 'Plus Jakarta Sans',sans-serif";actx.textAlign="left";actx.fillText("10 cm",36,700);
@@ -1675,7 +1683,7 @@ function syncModelLabel(){var i=state.model||0;["modelSel","modelSel2"].forEach(
 function switchModel3D(i){i=+i||0;if(i<0||i>=JPL3D_MODELS.length)i=0;state.model=i;syncModelLabel();if(window.JPL3D&&window.JPL3D.setModel)window.JPL3D.setModel(i)}
 pillGrid($("sizeGrid"),["S","M","L","XL","XXL"],"M",function(s){state.size=s;syncModelLabel();drawAtlas();pillGrid($("sizeGrid"),["S","M","L","XL","XXL"],s,arguments.callee)});
 pillGrid($("collarGrid"),["V-neck","O-neck","Polo","Berdiri"],"Berdiri",function(c){state.collar=c;state.collarPaint=(c!=="Berdiri");drawJersey();pillGrid($("collarGrid"),["V-neck","O-neck","Polo","Berdiri"],c,arguments.callee)});
-pillGrid($("sleeveGrid"),["Pendek","Panjang","Tanpa lengan"],"Pendek",function(s){state.sleeve=s;drawJersey();pillGrid($("sleeveGrid"),["Pendek","Panjang","Tanpa lengan"],s,arguments.callee)});
+pillGrid($("sleeveGrid"),["Pendek","Panjang","Tanpa lengan"],"Pendek",function(s){state.sleeve=s;drawAtlas();drawJersey();pillGrid($("sleeveGrid"),["Pendek","Panjang","Tanpa lengan"],s,arguments.callee)});
 pillGrid($("zipGrid"),["Tanpa ritsleting","Depan","Belakang"],"Tanpa ritsleting",function(){drawJersey()});
 pillGrid($("fabricGrid"),["Sublim","Interlock","Diamond","Mesh"],"Sublim",function(){});
 ["Logo dada kiri","Badan belang","Kantong","Sponsor lengan","Garansi"].forEach(function(n){var row=document.createElement("div");row.className="switchrow";row.innerHTML="<span>"+n+"</span>";var l=document.createElement("label");l.className="switch";var i=document.createElement("input");i.type="checkbox";i.onchange=function(){if(n==="Sponsor lengan"){layers[5].on=i.checked;drawJersey()}if(n==="Logo dada kiri"){layers[1].on=i.checked;drawJersey()}toast(n+(i.checked?" aktif":" nonaktif"))};l.appendChild(i);l.appendChild(document.createElement("i"));row.appendChild(l);$("detailToggles").appendChild(row)});
