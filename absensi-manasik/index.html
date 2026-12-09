@@ -113,7 +113,6 @@
 
   <div class="card hidden" id="adminCard">
     <div style="margin-bottom:8px"><strong>Admin: Buka / Tutup Absensi</strong> <span class="meta">(hanya pertemuan yang dibuka yang bisa dicentang — buka lagi pertemuan lama kalau ada koreksi)</span></div>
-    <div class="row" style="margin-bottom:8px"><input type="password" id="adminPin" placeholder="PIN admin" inputmode="numeric" autocomplete="off" style="flex:1;padding:10px;border:2px solid #dfe7e2;border-radius:10px;font-size:15px"></div>
     <div class="row" id="adminBtns"></div>
     <div class="row" id="changePinRow" style="margin-top:8px"><input type="password" id="newPanitiaPin" placeholder="PIN panitia baru" inputmode="numeric" autocomplete="off" style="flex:1;padding:10px;border:2px solid #dfe7e2;border-radius:10px;font-size:15px"><button class="btn" id="btnChangePin" type="button">Ubah PIN Panitia</button></div>
     <div class="meta" id="adminInfo" style="margin-top:8px"></div>
@@ -217,9 +216,11 @@
 var API = "https://script.google.com/macros/s/AKfycby_ivaoPN_lQYJldxdP8Jz1XwsAuCCaggaWv3IEJORvAQj20ce5BRU3T00qV-ugJKjp/exec";
 var DATES = { 1: "Rabu, 13 Jan 2027", 2: "Rabu, 20 Jan 2027", 3: "Rabu, 27 Jan 2027", 4: "Rabu, 3 Feb 2027", 5: "Ahad, 14 Mar 2027" };
 var PIN = "2027";
+var adminAuthed = false;
+var adminPin = "";
 var authed = false;
 try { authed = localStorage.getItem("absensi_auth") === "1"; } catch (e) {}
-var S = { people: [], session: 1, open: 0, legacy: true, q: "", status: "all", kec: "all", hadir: "all", tas: "all", kar: "all", page: 1, per: 50, loading: false, last: null };
+var S = { people: [], session: 1, openSessions: [], legacy: true, q: "", status: "all", kec: "all", hadir: "all", tas: "all", kar: "all", page: 1, per: 50, loading: false, last: null };
 var POLL_MS = 30000, pollTimer = null;
 
 function el(id){ return document.getElementById(id); }
@@ -239,9 +240,11 @@ function loadRoster(showLoading){
     if(!d || !d.ok) throw new Error("Data tidak valid");
     S.people = d.people || [];
     var firstLoad = !S.last;
-    S.legacy = (d.openSession == null);
-    S.open = S.legacy ? S.session : Number(d.openSession || 0);
-    if (firstLoad && S.open >= 1 && S.open <= 5) S.session = S.open;
+    S.legacy = (d.openSession == null && d.openSessions == null);
+    if (S.legacy) { S.openSessions = []; }
+    else if (d.openSessions) { S.openSessions = d.openSessions.map(function(x){ return Number(x); }).filter(function(x){ return x >= 1 && x <= 5; }); }
+    else { var n = Number(d.openSession || 0); S.openSessions = (n >= 1 && n <= 5) ? [n] : []; }
+    if (firstLoad && S.openSessions.length) S.session = S.openSessions[0];
     S.last = new Date();
     el("loading").classList.add("hidden");
     hideErr();
@@ -283,7 +286,7 @@ function summary(){
   return out;
 }
 
-function isOpen(s){ return S.legacy || s === S.open; }
+function isOpen(s){ return S.legacy || S.openSessions.indexOf(s) !== -1; }
 
 function renderSessions(){
   var sum = summary();
@@ -297,8 +300,8 @@ function renderSessions(){
   });
   el("openInfo").textContent = !authed ? "" : (S.legacy
     ? "Absensi terbuka seperti biasa."
-    : (S.open >= 1 && S.open <= 5
-      ? "Absensi dibuka: Pertemuan " + S.open + " (" + DATES[S.open] + "). Pertemuan lain terkunci."
+    : (S.openSessions.length
+      ? "Absensi dibuka: " + S.openSessions.map(function(x){ return "Pertemuan " + x + " (" + DATES[x] + ")"; }).join(", ") + ". Pertemuan lain terkunci."
       : "Absensi ditutup — belum ada pertemuan yang dibuka admin."));
   renderAdmin();
 }
@@ -357,7 +360,7 @@ function render(){
     var karState = p.kar === true ? 'ya' : 'belum';
     var karLabel = p.kar === true ? '✓ Karyawan' : 'Karyawan?';
     var karBtn = '<div class="karbox"><button type="button" class="karbtn ' + karState + '" data-no="' + p.no + '" aria-label="Status karyawan">' + karLabel + '</button></div>';
-    if (authed && (S.legacy || S.session === S.open)) {
+    if (authed && isOpen(S.session)) {
       html += '<div class="person' + (h ? ' present' : '') + '">' +
       '<input type="checkbox" data-no="' + p.no + '"' + (h ? ' checked' : '') + ' aria-label="Hadir">' +
       '<div class="info"><div class="nama">' + esc(p.nama) + badge + karBadge + '</div>' +
@@ -468,8 +471,8 @@ function exportCsv(){
 
 function renderAdmin(){
   var card = el("adminCard");
-  if (authed) card.classList.remove("hidden"); else card.classList.add("hidden");
-  if (!authed) return;
+  if (adminAuthed) card.classList.remove("hidden"); else card.classList.add("hidden");
+  if (!adminAuthed) return;
   if (S.legacy) {
     el("adminBtns").innerHTML = "";
     el("changePinRow").style.display = "none";
@@ -478,38 +481,58 @@ function renderAdmin(){
   }
   el("changePinRow").style.display = "";
   el("adminBtns").innerHTML = [1,2,3,4,5].map(function(s){
-    return '<button type="button" class="adminbtn' + (S.open === s ? ' on' : '') + '" data-open="' + s + '">Buka P' + s + '</button>';
+    var open = isOpen(s);
+    return '<button type="button" class="adminbtn' + (open ? ' on' : '') + '" data-' + (open ? 'close' : 'open') + '="' + s + '">' + (open ? 'Tutup P' : 'Buka P') + s + '</button>';
   }).join("") + '<button type="button" class="adminbtn" data-open="0">Tutup Semua</button>';
-  el("adminInfo").textContent = S.open >= 1 && S.open <= 5
-    ? "Saat ini dibuka: Pertemuan " + S.open + " (" + DATES[S.open] + ")."
+  el("adminInfo").textContent = S.openSessions.length
+    ? "Saat ini dibuka: " + S.openSessions.map(function(x){ return "Pertemuan " + x + " (" + DATES[x] + ")"; }).join(", ") + "."
     : "Saat ini: semua pertemuan ditutup.";
   Array.prototype.forEach.call(document.querySelectorAll("#adminBtns .adminbtn"), function(b){
-    b.onclick = function(){ setOpenSession(Number(b.getAttribute("data-open"))); };
+    b.onclick = function(){
+      if (b.getAttribute("data-close")) setCloseSession(Number(b.getAttribute("data-close")));
+      else setOpenSession(Number(b.getAttribute("data-open")));
+    };
   });
 }
+function syncOpenSessions(d){
+  if (d.openSessions) S.openSessions = d.openSessions.map(function(x){ return Number(x); });
+  else if (d.openSession != null) { var n = Number(d.openSession || 0); S.openSessions = (n >= 1 && n <= 5) ? [n] : []; }
+}
 function setOpenSession(n){
-  var pin = (el("adminPin").value || "").trim();
-  if (!pin) { showErr("Masukkan PIN admin dulu."); return; }
-  apiGet({ action: "admin", pin: pin, open: n }).then(function(d){
+  if (!adminPin) { showErr("Login admin dulu."); return; }
+  apiGet({ action: "admin", pin: adminPin, open: n }).then(function(d){
     if (!d || !d.ok) {
       if (d && d.error === "pin_not_set") throw new Error("PIN admin belum diset di Apps Script (Script Properties ADMIN_PIN).");
       if (d && d.error === "bad pin") throw new Error("PIN admin tidak cocok.");
       throw new Error("Gagal mengubah");
     }
-    S.open = Number(d.openSession || 0);
-    if (S.open >= 1 && S.open <= 5) S.session = S.open;
+    syncOpenSessions(d);
+    if (n !== 0) S.session = n;
     renderAdmin(); renderSessions(); render();
-    showOk(S.open ? "Pertemuan " + S.open + " dibuka untuk absensi." : "Semua pertemuan ditutup.");
+    showOk(n === 0 ? "Semua pertemuan ditutup." : "Pertemuan " + n + " dibuka untuk absensi.");
+  }).catch(function(err){ showErr("Gagal mengubah status absensi: " + err.message); });
+}
+function setCloseSession(n){
+  if (!adminPin) { showErr("Login admin dulu."); return; }
+  apiGet({ action: "admin", pin: adminPin, close: n }).then(function(d){
+    if (!d || !d.ok) {
+      if (d && d.error === "pin_not_set") throw new Error("PIN admin belum diset di Apps Script (Script Properties ADMIN_PIN).");
+      if (d && d.error === "bad pin") throw new Error("PIN admin tidak cocok.");
+      throw new Error("Gagal mengubah");
+    }
+    syncOpenSessions(d);
+    if (S.session === n) S.session = S.openSessions.length ? S.openSessions[0] : S.session;
+    renderAdmin(); renderSessions(); render();
+    showOk("Pertemuan " + n + " ditutup.");
   }).catch(function(err){ showErr("Gagal mengubah status absensi: " + err.message); });
 }
 
 function changePanitiaPin(){
-  var pin = (el("adminPin").value || "").trim();
-  if (!pin) { showErr("Masukkan PIN admin dulu."); return; }
+  if (!adminPin) { showErr("Login admin dulu."); return; }
   var np = (el("newPanitiaPin").value || "").trim();
   if (!np) { showErr("Masukkan PIN panitia yang baru."); return; }
   if (np.length < 4) { showErr("PIN panitia minimal 4 digit."); return; }
-  apiGet({ action: "setpin", pin: pin, newpin: np }).then(function(d){
+  apiGet({ action: "setpin", pin: adminPin, newpin: np }).then(function(d){
     if (!d || !d.ok) {
       if (d && d.error === "pin_not_set") throw new Error("PIN admin belum diset di Apps Script (Script Properties ADMIN_PIN).");
       if (d && d.error === "bad pin") throw new Error("PIN admin tidak cocok.");
@@ -541,19 +564,32 @@ function doLogin(){
   document.querySelectorAll(".pinrow input").forEach(function(i){ v += i.value; });
   if (!v) { el("pinErr").textContent = "Masukkan PIN dulu."; return; }
   apiGet({ action: "checkpin", pin: v }).then(function(d){
-    if (d && d.ok) { loginOk(); return; }
-    if (d && d.error === "bad pin") { loginFail(); return; }
-    if (v === PIN) loginOk(); else loginFail();
+    if (d && d.ok) { loginOk(false, ""); return; }
+    if (d && d.error === "bad pin") {
+      // Bukan PIN panitia — coba PIN admin di kolom yang sama.
+      return apiGet({ action: "checkadmin", pin: v }).then(function(d2){
+        if (d2 && d2.ok) { loginOk(true, v); return; }
+        if (d2 && d2.error === "pin_not_set") { el("pinErr").textContent = "PIN admin belum diset di Apps Script."; return; }
+        loginFail();
+      });
+    }
+    // Backend lama (tidak kenal checkpin): fallback ke PIN bawaan.
+    if (v === PIN) loginOk(false, "");
+    else loginFail();
   }).catch(function(){
-    if (v === PIN) loginOk(); else loginFail();
+    // Jaringan gagal: fallback ke PIN bawaan.
+    if (v === PIN) loginOk(false, "");
+    else loginFail();
   });
 }
-function loginOk(){
+function loginOk(isAdmin, pin){
   authed = true;
+  adminAuthed = !!isAdmin;
+  adminPin = isAdmin ? pin : "";
   try { localStorage.setItem("absensi_auth", "1"); } catch (e) {}
   closePin();
   updateAuthUI();
-  showOk("Login berhasil. Mode panitia aktif.");
+  showOk(isAdmin ? "Login admin berhasil." : "Login berhasil. Mode panitia aktif.");
 }
 function loginFail(){
   el("pinErr").textContent = "PIN salah, coba lagi.";
@@ -562,6 +598,7 @@ function loginFail(){
 }
 function doLogout(){
   authed = false;
+  adminAuthed = false; adminPin = "";
   try { localStorage.removeItem("absensi_auth"); } catch (e) {}
   el("addCard").classList.add("hidden");
   updateAuthUI();
