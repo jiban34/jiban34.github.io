@@ -113,7 +113,9 @@
 
   <div class="card hidden" id="adminCard">
     <div style="margin-bottom:8px"><strong>Admin: Buka / Tutup Absensi</strong> <span class="meta">(hanya pertemuan yang dibuka yang bisa dicentang — buka lagi pertemuan lama kalau ada koreksi)</span></div>
+    <div class="row" style="margin-bottom:8px"><input type="password" id="adminPin" placeholder="PIN admin" inputmode="numeric" autocomplete="off" style="flex:1;padding:10px;border:2px solid #dfe7e2;border-radius:10px;font-size:15px"></div>
     <div class="row" id="adminBtns"></div>
+    <div class="row" id="changePinRow" style="margin-top:8px"><input type="password" id="newPanitiaPin" placeholder="PIN panitia baru" inputmode="numeric" autocomplete="off" style="flex:1;padding:10px;border:2px solid #dfe7e2;border-radius:10px;font-size:15px"><button class="btn" id="btnChangePin" type="button">Ubah PIN Panitia</button></div>
     <div class="meta" id="adminInfo" style="margin-top:8px"></div>
   </div>
 
@@ -469,9 +471,11 @@ function renderAdmin(){
   if (!authed) return;
   if (S.legacy) {
     el("adminBtns").innerHTML = "";
+    el("changePinRow").style.display = "none";
     el("adminInfo").textContent = "Backend belum diperbarui — buka/tutup belum bisa dipakai.";
     return;
   }
+  el("changePinRow").style.display = "";
   el("adminBtns").innerHTML = [1,2,3,4,5].map(function(s){
     return '<button type="button" class="adminbtn' + (S.open === s ? ' on' : '') + '" data-open="' + s + '">Buka P' + s + '</button>';
   }).join("") + '<button type="button" class="adminbtn" data-open="0">Tutup Semua</button>';
@@ -483,7 +487,9 @@ function renderAdmin(){
   });
 }
 function setOpenSession(n){
-  apiGet({ action: "admin", pin: PIN, open: n }).then(function(d){
+  var pin = (el("adminPin").value || "").trim();
+  if (!pin) { showErr("Masukkan PIN admin dulu."); return; }
+  apiGet({ action: "admin", pin: pin, open: n }).then(function(d){
     if (!d || !d.ok) {
       if (d && d.error === "pin_not_set") throw new Error("PIN admin belum diset di Apps Script (Script Properties ADMIN_PIN).");
       if (d && d.error === "bad pin") throw new Error("PIN admin tidak cocok.");
@@ -494,6 +500,24 @@ function setOpenSession(n){
     renderAdmin(); renderSessions(); render();
     showOk(S.open ? "Pertemuan " + S.open + " dibuka untuk absensi." : "Semua pertemuan ditutup.");
   }).catch(function(err){ showErr("Gagal mengubah status absensi: " + err.message); });
+}
+
+function changePanitiaPin(){
+  var pin = (el("adminPin").value || "").trim();
+  if (!pin) { showErr("Masukkan PIN admin dulu."); return; }
+  var np = (el("newPanitiaPin").value || "").trim();
+  if (!np) { showErr("Masukkan PIN panitia yang baru."); return; }
+  if (np.length < 4) { showErr("PIN panitia minimal 4 digit."); return; }
+  apiGet({ action: "setpin", pin: pin, newpin: np }).then(function(d){
+    if (!d || !d.ok) {
+      if (d && d.error === "pin_not_set") throw new Error("PIN admin belum diset di Apps Script (Script Properties ADMIN_PIN).");
+      if (d && d.error === "bad pin") throw new Error("PIN admin tidak cocok.");
+      if (d && d.error === "bad params") throw new Error("PIN baru tidak valid.");
+      throw new Error("Gagal mengubah PIN");
+    }
+    el("newPanitiaPin").value = "";
+    showOk("PIN panitia berhasil diubah.");
+  }).catch(function(err){ showErr("Gagal mengubah PIN panitia: " + err.message); });
 }
 
 function updateAuthUI(){
@@ -514,17 +538,26 @@ function closePin(){ el("pinModal").classList.add("hidden"); }
 function doLogin(){
   var v = "";
   document.querySelectorAll(".pinrow input").forEach(function(i){ v += i.value; });
-  if (v === PIN) {
-    authed = true;
-    try { localStorage.setItem("absensi_auth", "1"); } catch (e) {}
-    closePin();
-    updateAuthUI();
-    showOk("Login berhasil. Mode panitia aktif.");
-  } else {
-    el("pinErr").textContent = "PIN salah, coba lagi.";
-    document.querySelectorAll(".pinrow input").forEach(function(i){ i.value = ""; });
-    document.querySelectorAll(".pinrow input")[0].focus();
-  }
+  if (!v) { el("pinErr").textContent = "Masukkan PIN dulu."; return; }
+  apiGet({ action: "checkpin", pin: v }).then(function(d){
+    if (d && d.ok) { loginOk(); return; }
+    if (d && d.error === "bad pin") { loginFail(); return; }
+    if (v === PIN) loginOk(); else loginFail();
+  }).catch(function(){
+    if (v === PIN) loginOk(); else loginFail();
+  });
+}
+function loginOk(){
+  authed = true;
+  try { localStorage.setItem("absensi_auth", "1"); } catch (e) {}
+  closePin();
+  updateAuthUI();
+  showOk("Login berhasil. Mode panitia aktif.");
+}
+function loginFail(){
+  el("pinErr").textContent = "PIN salah, coba lagi.";
+  document.querySelectorAll(".pinrow input").forEach(function(i){ i.value = ""; });
+  document.querySelectorAll(".pinrow input")[0].focus();
 }
 function doLogout(){
   authed = false;
@@ -554,6 +587,7 @@ document.addEventListener("DOMContentLoaded", function(){
   el("btnRefresh").addEventListener("click", function(){ loadRoster(true); });
   el("btnAuth").addEventListener("click", function(){ if (authed) doLogout(); else openPin(); });
   el("pinMasuk").addEventListener("click", doLogin);
+  el("btnChangePin").addEventListener("click", changePanitiaPin);
   el("pinBatal").addEventListener("click", closePin);
   el("pinModal").addEventListener("click", function(e){ if (e.target === el("pinModal")) closePin(); });
   (function(){
