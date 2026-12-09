@@ -468,7 +468,7 @@ function exportCsv(){
 
 function renderAdmin(){
   var card = el("adminCard");
-  card.style.display = authed ? "" : "none";
+  if (authed) card.classList.remove("hidden"); else card.classList.add("hidden");
   if (!authed) return;
   if (S.legacy) {
     el("adminBtns").innerHTML = "";
