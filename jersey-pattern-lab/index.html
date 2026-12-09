@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,"/>
 <title>Jersey Pattern Lab Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Montserrat:wght@700;800&family=Poppins:wght@700&family=Barlow+Condensed:wght@600;700&family=Teko:wght@600&family=Rubik:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Anton&family=Bebas+Neue&family=Kanit:ital,wght@0,800;1,800&family=Big+Shoulders+Display:wght@900&family=Saira+Condensed:wght@800&family=Teko:wght@700&family=Oswald:wght@700&family=Russo+One&family=Squada+One&family=Staatliches&family=Fjalla+One&family=Passion+One:wght@900&family=Racing+Sans+One&family=Black+Ops+One&family=Chakra+Petch:wght@700&family=Orbitron:wght@800&family=Bungee&family=Graduate&family=Alfa+Slab+One&family=Bowlby+One&family=Changa+One&family=Archivo+Black&family=Rubik+Mono+One&family=Permanent+Marker&family=Bricolage+Grotesque:wght@800&family=Montserrat:wght@700;800&family=Poppins:wght@700&family=Rubik:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#eaf6f1; --bg2:#ddeee7; --panel:#ffffff; --panel2:#f4f8f6;
@@ -87,6 +87,8 @@ body.dark .canvas-wrap{background:repeating-conic-gradient(#1a2722 0% 25%, #1621
 .zoombar span{font-size:12px;font-weight:700;min-width:44px;text-align:center}
 .panel-foot{padding:9px 14px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:600}
 .preview-wrap{position:relative;height:600px}
+.preview-wrap.bg-studio{background:radial-gradient(120% 90% at 50% 25%,#f4f7f6 0%,#c9d6d2 100%)}
+.preview-wrap.bg-transparent{background:transparent}
 #c3d{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #c3d.grab{cursor:grabbing}
 #ov3d{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(244,247,246,.88);color:#22332c;font:600 14px 'Plus Jakarta Sans',sans-serif;z-index:2}
@@ -136,6 +138,19 @@ details.fx summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;a
 .sliderrow label{font-size:12.5px;font-weight:600}
 .sliderrow output{font-size:12px;font-weight:800;color:var(--teal)}
 .sliderrow input{grid-column:1/-1}
+.panel-fills{display:grid;gap:8px}
+.pf{border:1px solid var(--border);border-radius:10px;padding:10px}
+.pf-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-h span{font-weight:700;font-size:13px}
+.pf-h select,.pf-more select{padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;max-width:62%}
+.pf-more{display:grid;gap:8px;margin-top:10px}
+.pf-more .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pf-more .pf-colorrow{display:flex;align-items:center;gap:8px}
+.pf-more .pf-colorrow label{flex:1;font-weight:600;font-size:13px}
+.pf-cols{display:flex;gap:6px}
+.pf-cols input[type=color],.pf-more .pf-colorrow input[type=color]{width:34px;height:30px;padding:2px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+.pf-more input[type=file]{font-size:12.5px;max-width:100%}
+.pf.sel{outline:2px solid var(--teal)}
 .switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border)}
 .switchrow:last-child{border-bottom:0}
 .switchrow span{font-weight:600;font-size:13px}
@@ -146,15 +161,12 @@ details.fx summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;a
 .switch input:checked + i{background:var(--teal)}
 .switch input:checked + i:after{left:21px}
 .layerlist{display:flex;flex-direction:column;gap:6px}
-.layer{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:6px 8px;background:var(--panel2)}
+.layer{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:6px 8px;background:var(--panel2);width:100%;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
 .layer.sel{border-color:var(--teal2);background:var(--teal-soft)}
-.layer b{flex:1;font-size:13px;text-align:left}
-.layer button{border:0;background:transparent;min-width:32px;height:32px;border-radius:8px;font-size:13px;color:var(--pill-ink)}
-.sticky-cta{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--border);padding:12px 16px;margin:16px -16px -18px}
-.sticky-cta p{margin:0 0 8px;font-weight:700;font-size:13px}
-.sticky-cta a{display:block;text-align:center;text-decoration:none}
-.logostrip{display:flex;gap:8px}
-.logostrip button{width:52px;height:52px;border-radius:10px;border:1px solid var(--border);background:#fff;font-family:Anton,sans-serif;font-size:10px;color:#111;padding:2px;line-height:1.1}
+.layer img{width:34px;height:34px;object-fit:contain;border-radius:6px;background:#fff;flex:none}
+.layer span{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer small{color:var(--muted);font-size:11px;flex:none}
+#lFont,#lPanel{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
 .tilepreview{border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .tilepreview canvas{display:block;width:100%;height:auto}
 
@@ -321,15 +333,15 @@ main.view-pattern{grid-template-columns:minmax(300px,1fr) 362px}
         <div id="shapeSliders"></div>
         <details class="fx"><summary>Referensi warna</summary><div class="paletterow" id="refPalettes" style="margin-top:10px"></div></details>
         <div class="btnrow"><button class="btn-ghost" id="colorPickBtn">Ambil warna dari gambar</button><input type="file" id="colorInput" accept="image/*" style="display:none"></div>
-        <details class="fx"><summary>Efek tambahan</summary><div id="fxSliders"></div></details>
-        <details class="fx"><summary>Efek glass</summary>
+        <details class="fx" open><summary>Efek tambahan</summary><div id="fxSliders"></div></details>
+        <details class="fx" open><summary>Efek glass</summary>
           <div class="small-label">Mode</div>
           <div class="modegrid" id="glassGrid"></div>
           <div id="glassSliders"></div>
           <div class="switchrow"><span>Kuas efek</span><label class="switch"><input type="checkbox" id="glassBrush"><i></i></label></div>
           <div class="btnrow"><button class="btn-ghost" onclick="toast('Brush glass dihapus')">Hapus brush</button></div>
         </details>
-        <details class="fx"><summary>Foto sebagai sumber</summary>
+        <details class="fx" open><summary>Foto sebagai sumber</summary>
           <div class="btnrow"><button class="btn-ghost" id="photoPickBtn">Pilih foto</button><input type="file" id="photoInput" accept="image/*" style="display:none"></div>
           <div class="switchrow"><span>Pakai foto</span><label class="switch"><input type="checkbox" id="usePhoto"><i></i></label></div>
           <div id="photoPrev" style="display:none;margin-top:8px"><img id="photoThumb" alt="Foto sumber" style="max-width:100%;max-height:120px;border-radius:8px;display:block"><div id="photoName" style="font-size:12px;opacity:.75;margin-top:4px"></div></div>
@@ -363,11 +375,6 @@ main.view-pattern{grid-template-columns:minmax(300px,1fr) 362px}
       <div class="small-label">Export SVG</div>
       <p style="color:var(--muted);line-height:1.55;margin:0 0 10px">Ubah pattern yang sedang kamu buat jadi vektor SVG berwarna datar. Bisa diperbesar tanpa pecah dan dipakai untuk produksi sublimasi.</p>
       <button class="btn-teal wfull" id="svgBtn">Buat SVG dari pattern</button>
-
-      <div class="sticky-cta">
-        <p>Sudah puas dengan desainnya?</p>
-        <a class="btn-black" href="#" onclick="return toast('Cetak jersey fisik: pesan via WhatsApp — estimasi 14 hari kerja untuk di bawah 100 pcs.')">🧵 CETAK JERSEY FISIK</a>
-      </div>
     </div>
 
     <!-- EDIT TAB -->
@@ -383,43 +390,77 @@ main.view-pattern{grid-template-columns:minmax(300px,1fr) 362px}
       <div class="modegrid" id="sleeveGrid"></div>
       <div class="small-label">Ritsleting</div>
       <div class="modegrid" id="zipGrid"></div>
-      <div class="small-label">Detail</div>
-      <div id="detailToggles"></div>
       <div class="small-label">Bahan</div>
       <div class="modegrid" id="fabricGrid"></div>
       <div class="small-label">Rib</div>
-      <div class="colorrow"><label>Warna kerah</label><div class="well"><input type="color" id="ribCollar" value="#e8c547"><code>#e8c547</code></div></div>
-      <div class="colorrow"><label>Warna manset</label><div class="well"><input type="color" id="ribCuff" value="#e8c547"><code>#e8c547</code></div></div>
+      <div class="colorrow"><label>Warna kerah</label><div class="well"><input type="color" id="ribCollar" value="#f2b705"><code>#f2b705</code></div></div>
+      <div class="colorrow"><label>Warna manset</label><div class="well"><input type="color" id="ribCuff" value="#f2b705"><code>#f2b705</code></div></div>
       <p style="color:var(--muted);line-height:1.55">Kerah tegak mengikuti pola secara bawaan. Ganti Warna kerah untuk mewarnai kerah secara solid; Warna manset berlaku untuk strip manset di pola jahit.</p>
+      <div class="small-label">Edit pattern</div>
+      <div class="sliderrow"><label>Skala</label><output id="vEScale">×1,00</output><input type="range" id="eScale" min="0.3" max="3" step="0.05" value="1"></div>
+      <div class="sliderrow"><label>Rotasi</label><output id="vERot">0°</output><input type="range" id="eRot" min="-180" max="180" step="1" value="0"></div>
+      <div class="sliderrow"><label>Geser horizontal</label><output id="vEX">0,0 cm</output><input type="range" id="eX" min="-400" max="400" step="2" value="0"></div>
+      <div class="sliderrow"><label>Geser vertikal</label><output id="vEY">0,0 cm</output><input type="range" id="eY" min="-400" max="400" step="2" value="0"></div>
+      <div class="sliderrow"><label>Ulangan keliling badan</label><output id="vERep">×2</output><input type="range" id="eRep" min="1" max="6" step="1" value="2"></div>
+      <div class="switchrow"><span>Cermin horizontal</span><label class="switch"><input type="checkbox" id="eFlip"><i></i></label></div>
+      <div class="switchrow"><span>Sambung motif depan–belakang</span><label class="switch"><input type="checkbox" id="eSeam" checked><i></i></label></div>
+      <p style="color:var(--muted);line-height:1.55">Saat disambung, motif badan depan berlanjut ke belakang di jahitan sisi, seperti kain fullprint sungguhan.</p>
+      <div class="btnrow"><button class="btn-ghost" id="eReset">Reset edit</button></div>
+      <div class="small-label">Isi per panel</div>
+      <p style="color:var(--muted);line-height:1.55">Setiap panel bisa punya isi sendiri: pattern utama, warna polos, pattern sendiri (generate per panel), atau gambar yang kamu upload.</p>
+      <div class="panel-fills" id="panelFills"></div>
     </div>
 
     <!-- ELEMEN TAB -->
     <div class="tabpage" id="tab-elemen">
-      <div class="small-label">Layer</div>
+      <div class="small-label">Tambah</div>
+      <div class="btnrow"><button class="btn-ghost" id="addNameBtn">+ Nama</button><button class="btn-ghost" id="addNumberBtn">+ Nomor</button><button class="btn-ghost" id="addTextBtn">+ Teks</button></div>
+      <div class="btnrow"><button class="btn-ghost" id="upTeamBtn">+ Logo tim</button><button class="btn-ghost" id="upSponsorBtn">+ Sponsor</button><button class="btn-ghost" id="upApparelBtn">+ Logo apparel</button></div>
+      <input type="file" id="upTeam" accept="image/*" style="display:none">
+      <input type="file" id="upSponsor" accept="image/*" style="display:none">
+      <input type="file" id="upApparel" accept="image/*" style="display:none">
+      <p style="color:var(--muted);line-height:1.55">Upload PNG transparan, maksimal 8 MB. Geser Posisi X / Y di pengaturan lapisan untuk memindahkan.</p>
+      <div class="small-label">Lapisan</div>
       <div class="layerlist" id="layerList"></div>
-      <div class="btnrow"><button class="btn-black" id="addLayerBtn">＋ Tambah</button><button class="btn-ghost" id="clearLayersBtn">Keluarkan semua</button></div>
-
-      <div class="small-label">Editor layer · <span id="layerName">Teks depan</span></div>
-      <div class="small-label" style="margin-top:6px">Teks</div>
-      <input class="txtin" id="chestText" value="JAPAN"/>
-      <div class="small-label">Jenis font</div>
-      <select id="fontSel"></select>
-      <div class="colorrow" style="margin-top:12px"><label>Warna</label><div class="well"><input type="color" id="textColor" value="#0c0c0c"><code>#0c0c0c</code></div></div>
-      <div id="textSliders"></div>
-
-      <div class="small-label">Gambar / Logo</div>
-      <div class="btnrow" style="margin-top:0"><button class="btn-ghost" onclick="toast('Pilih logo: unggah PNG transparan')">Pilih logo <span style="color:var(--muted)">(PNG transparan)</span></button></div>
-      <div class="small-label">Logo siap pakai</div>
-      <div class="logostrip" id="logoStrip"></div>
-      <div class="small-label">Logo yang diunggah</div>
-      <p style="color:var(--muted);margin:0">Belum ada logo</p>
-      <div class="btnrow"><button class="btn-ghost" id="removeLogoBtn">Hapus logo</button></div>
+      <div id="layerForm">
+        <div class="small-label" style="margin-top:6px">Pengaturan lapisan</div>
+        <div data-for="text">
+          <div class="small-label">Isi teks</div>
+          <input class="txtin" id="lText" maxlength="60">
+          <div class="small-label">Font</div>
+          <select id="lFont"></select>
+          <div class="sliderrow"><label>Tinggi huruf</label><output id="vLSize"></output><input type="range" id="lSize" min="10" max="420" step="1"></div>
+        </div>
+        <div data-for="image">
+          <div class="sliderrow"><label>Lebar gambar</label><output id="vLW"></output><input type="range" id="lW" min="10" max="500" step="1"></div>
+        </div>
+        <div data-for="text">
+          <div class="colorrow"><label>Warna teks</label><div class="well"><input type="color" id="lColor"><code></code></div></div>
+          <div class="colorrow"><label>Warna outline</label><div class="well"><input type="color" id="lStroke"><code></code></div></div>
+          <div class="sliderrow"><label>Ketebalan outline</label><output id="vLSW"></output><input type="range" id="lStrokeW" min="0" max="14" step="0.5"></div>
+          <div class="switchrow"><span>Miring</span><label class="switch"><input type="checkbox" id="lItalic"><i></i></label></div>
+        </div>
+        <div class="sliderrow"><label>Posisi X</label><output id="vLX"></output><input type="range" id="lX" min="0" max="100" step="1"></div>
+        <div class="sliderrow"><label>Posisi Y</label><output id="vLY"></output><input type="range" id="lY" min="0" max="100" step="1"></div>
+        <div class="sliderrow"><label>Rotasi</label><output id="vLRot"></output><input type="range" id="lRot" min="-180" max="180" step="1"></div>
+        <div class="sliderrow"><label>Opasitas</label><output id="vLOp"></output><input type="range" id="lOp" min="0.1" max="1" step="0.05"></div>
+        <div class="small-label">Panel</div>
+        <select id="lPanel"></select>
+        <div class="btnrow"><button class="btn-ghost" id="lCenter">Tengah</button><button class="btn-ghost" id="lDup">Duplikat</button><button class="btn-ghost" id="lUp">Naikkan</button><button class="btn-ghost" id="lDown">Turunkan</button><button class="btn-ghost" id="lDel">Hapus</button></div>
+      </div>
     </div>
 
     <!-- TAMPILAN TAB -->
     <div class="tabpage" id="tab-tampilan">
-      <div class="small-label">Latar</div>
-      <div class="colorrow"><label>Warna latar</label><div class="well"><input type="color" id="bgColor" value="#cddad6"><code>#cddad6</code></div></div>
+      <div class="small-label">Latar 3D</div>
+      <div class="modegrid" id="bgModeGrid"></div>
+      <div class="colorrow" id="bgColorWrap"><label>Warna latar</label><div class="well"><input type="color" id="bgColor" value="#cddad6"><code>#cddad6</code></div></div>
+      <div class="switchrow"><span>Bayangan lantai</span><label class="switch"><input type="checkbox" id="shadowToggle" checked><i></i></label></div>
+      <p style="color:var(--muted);line-height:1.55">Latar ikut tersimpan di snapshot 3D. Transparan menghasilkan PNG tanpa latar.</p>
+      <div class="small-label">Kain</div>
+      <div class="sliderrow"><label>Ukuran rajut</label><output id="vKnit">2,7 mm</output><input type="range" id="knit" min="2" max="9" step="0.1" value="2.7"></div>
+      <div class="sliderrow"><label>Kedalaman tekstur</label><output id="vNormal">0,25</output><input type="range" id="normal" min="0" max="1.6" step="0.05" value="0.25"></div>
+      <div class="sliderrow"><label>Kilap serat</label><output id="vSheen">0,25</output><input type="range" id="sheen" min="0" max="1" step="0.05" value="0.25"></div>
       <div class="small-label">Tema</div>
       <div class="modegrid" id="themeGrid"></div>
       <div class="small-label">Suasana</div>
@@ -433,7 +474,6 @@ main.view-pattern{grid-template-columns:minmax(300px,1fr) 362px}
       <div class="switchrow"><span>Tampilkan model</span><label class="switch"><input type="checkbox" id="showModel" checked><i></i></label></div>
       <div class="switchrow"><span>Auto putar</span><label class="switch"><input type="checkbox" id="autoRotate"><i></i></label></div>
       <div class="sliderrow"><label>Kecepatan putar</label><output>1,0</output><input type="range" min="0.2" max="3" step="0.1" value="1" id="rotSpeed"></div>
-      <div class="switchrow"><span>Bayangan</span><label class="switch"><input type="checkbox" id="shadowToggle" checked><i></i></label></div>
       <div class="sliderrow"><label>Kekuatan bayangan</label><output>1,0</output><input type="range" min="0" max="2" step="0.1" value="1" id="shadowStr"></div>
 
       <div class="small-label">UI</div>
@@ -616,10 +656,7 @@ var CUSTOM_PATTERNS=[
 CUSTOM_PATTERNS.forEach(function(p){p.img=new Image();p.img.onload=function(){if(state.custom===p)render()};p.img.src=p.src});
 
 /* ================= STATE ================= */
-var state={mode:"Basic",motif:MODES.Basic[7],colors:MODES.Basic[7].colors.slice(),seed:42,scale:1,camera:"depan",model:0,size:"M",collar:"Berdiri",collarPaint:false,sleeve:"Pendek",ribCollar:"#e8c547",ribCuff:"#e8c547",tile:1,miniTile:1,zoom:1,rotation:0,viewZoom:1,panX:0,panY:0,tilt:1,dragMode:"putar",backText:"",showDims:true,backdrop:"#cddad6",shadow:true,shadowStr:1,lightAngle:90,lightInt:1,showModel:true,history:[],custom:null};
-var textState={text:"JAPAN",font:"Anton",color:"#0c0c0c",size:24,x:50,y:21,rot:0,weight:900,spacing:0,opacity:100};
-var layers=[{name:"Teks depan",on:true},{name:"Logo depan",on:true},{name:"Nama belakang",on:false},{name:"Nomor belakang",on:false},{name:"Logo belakang",on:false},{name:"Sponsor",on:false}];
-var selLayer=0, logoOn=true;
+var state={mode:"Basic",motif:MODES.Basic[7],colors:MODES.Basic[7].colors.slice(),seed:42,scale:1,camera:"depan",model:0,size:"M",collar:"Berdiri",collarPaint:false,sleeve:"Pendek",ribCollar:"#f2b705",ribCuff:"#f2b705",edit:{scale:1,rot:0,offX:0,offY:0,flip:false,seam:true,repeats:2},panelFill:{},layers:[{id:"l1",type:"text",panel:"front1",_role:"front",text:"JAPAN",font:0,size:62,color:"#ffffff",stroke:"#0b1d3a",strokeW:0,rot:0,opacity:1,italic:false,fx:0.5,fy:0.3}],tile:1,miniTile:1,zoom:1,rotation:0,viewZoom:1,panX:0,panY:0,tilt:1,dragMode:"putar",showDims:true,backdrop:"#cddad6",bgMode:"studio",fabric:{knit:2.7,normal:0.25,sheen:0.25},shadow:true,shadowStr:1,lightAngle:90,lightInt:1,showModel:true,history:[],custom:null};
 
 /* ================= PATTERN ENGINE ================= */
 /* ================= PATTERN ENGINE — PORT ASLI =================
@@ -1329,7 +1366,17 @@ function drawCurrent(ctx,w,h,repeat){
 }
 function patternFill(ctx,x,y,w,h,offx,offy){
   refreshTile();var p=ctx.createPattern(tileC,"repeat");
-  if(state.custom&&p&&p.setTransform){try{p.setTransform(new DOMMatrix().scale(state.scale))}catch(e){}}
+  if(p&&p.setTransform){try{
+    var ed=state.edit||{scale:1,rot:0,offX:0,offY:0,flip:false};
+    var sc=(state.custom?state.scale:1)*(ed.scale||1);
+    var cx=(offx||0)+w/2, cy=(offy||0)+h/2;
+    var m=new DOMMatrix();
+    m.translateSelf(cx+(ed.offX||0)/2, cy+(ed.offY||0)/2);
+    m.rotateSelf(ed.rot||0);
+    m.scaleSelf(sc*(ed.flip?-1:1), sc);
+    m.translateSelf(-cx, -cy);
+    p.setTransform(m);
+  }catch(e){}}
   ctx.save();ctx.translate(x-(offx||0),y-(offy||0));ctx.fillStyle=p;ctx.fillRect(offx||0,offy||0,w,h);ctx.restore();
 }
 
@@ -1341,14 +1388,19 @@ function patternFill(ctx,x,y,w,h,offx,offy){
    - Advanced -> tile JPL_ADV.tile(nama,560) sebagai CanvasPattern
    - foto custom (state.custom.img) -> pola berulang dari gambar itu
    - rib -> solid warna ribCollar; layers teks -> Pt (posisi aproksimasi)
-   Edit transform asli (seam/repeats/offX/rot/scale/flip) tidak ada di
-   replika -> edit tetap {seam:true, repeats:2, scale:1, rot:0, offX:0,
-   offY:0, flip:false}; skala motif ikut state.scale via basic.scale.
+   Edit transform asli (seam/repeats/offX/rot/scale/flip) SUDAH ada di
+   replika (Fase 1, 9 Des 2026): state.edit -> JPL3D_buildState ->
+   JPL3D_vt/JPL3D_Et (3D) dan patternFill (pola jahit 2D); skala motif
+   ikut state.scale via basic.scale. Isi per panel (state.panelFill)
+   via JPL3D_Bt: solid/own (Ba per panel)/image (cover/tile).
    Dipakai oleh blok module di akhir body (window.JPL3D). */
 var JPL3D_MODELS=[{"name":"JERSEY BASIC V NECK V2","slug":"jersey-basic-v-neck-v2","size_label":"M","glb_url":"/models/jersey-basic-v-neck-v2-lite.glb","is_default":true,"panels":[{"id":"back1","pts":[[625.83,927.46],[895.14,927.46],[894.57,944.85],[894.03,962.29],[893.52,979.76],[893.05,997.28],[892.61,1014.84],[892.21,1032.43],[891.85,1050.06],[891.53,1067.72],[891.25,1085.41],[891.01,1103.12],[890.81,1120.86],[890.66,1138.62],[890.55,1156.4],[890.49,1174.2],[890.48,1192.02],[890.51,1209.84],[890.59,1227.68],[890.72,1245.52],[890.91,1263.37],[891.15,1281.22],[891.44,1299.07],[891.78,1316.92],[892.18,1334.77],[892.64,1352.61],[893.16,1370.44],[893.74,1388.26],[894.37,1406.07],[895.07,1423.86],[895.83,1441.64],[888.59,1447.08],[881.92,1452.71],[875.8,1458.53],[870.23,1464.54],[865.18,1470.72],[860.65,1477.08],[856.61,1483.61],[853.06,1490.3],[849.98,1497.14],[847.35,1504.14],[845.15,1511.29],[843.39,1518.58],[842.03,1526.01],[841.06,1533.57],[840.47,1541.25],[840.25,1549.06],[840.37,1556.99],[840.83,1565.03],[841.61,1573.18],[842.7,1581.43],[844.07,1589.78],[845.72,1598.22],[847.63,1606.74],[849.79,1615.35],[852.17,1624.03],[854.77,1632.79],[857.57,1641.61],[860.56,1650.5],[863.72,1659.44],[856.66,1661.27],[849.63,1663.07],[842.62,1664.84],[835.65,1666.59],[828.69,1668.32],[821.76,1670.03],[814.85,1671.73],[807.94,1673.42],[801.05,1675.1],[794.16,1676.78],[787.28,1678.45],[780.39,1680.12],[773.51,1681.8],[766.61,1683.48],[759.71,1685.17],[752.79,1686.87],[745.86,1688.58],[738.91,1690.31],[731.93,1692.06],[724.93,1693.84],[717.9,1695.63],[710.83,1697.46],[710.7,1697.01],[710.3,1696.56],[709.64,1696.12],[708.74,1695.68],[707.59,1695.26],[706.2,1694.84],[704.59,1694.44],[702.76,1694.04],[700.71,1693.66],[698.45,1693.29],[696,1692.93],[693.35,1692.59],[690.52,1692.26],[687.51,1691.94],[684.32,1691.64],[680.98,1691.36],[677.48,1691.09],[673.82,1690.84],[670.03,1690.61],[666.1,1690.4],[662.04,1690.2],[657.86,1690.03],[653.57,1689.88],[649.17,1689.75],[644.67,1689.64],[640.08,1689.55],[635.41,1689.49],[630.66,1689.45],[625.83,1689.44],[621.01,1689.45],[616.26,1689.49],[611.58,1689.55],[606.99,1689.64],[602.49,1689.75],[598.09,1689.88],[593.8,1690.03],[589.62,1690.2],[585.57,1690.4],[581.64,1690.61],[577.84,1690.84],[574.19,1691.09],[570.69,1691.36],[567.34,1691.64],[564.16,1691.94],[561.15,1692.26],[558.31,1692.59],[555.67,1692.93],[553.21,1693.29],[550.96,1693.66],[548.91,1694.04],[547.07,1694.44],[545.46,1694.84],[544.08,1695.26],[542.93,1695.68],[542.02,1696.12],[541.37,1696.56],[540.97,1697.01],[540.83,1697.46],[532.2,1695.23],[523.62,1693.05],[515.08,1690.89],[506.58,1688.77],[498.1,1686.68],[489.65,1684.6],[481.22,1682.54],[472.8,1680.49],[464.39,1678.45],[455.97,1676.41],[447.55,1674.36],[439.12,1672.3],[430.67,1670.22],[422.2,1668.13],[413.69,1666.01],[405.15,1663.86],[396.57,1661.67],[387.94,1659.44],[391.1,1650.5],[394.09,1641.61],[396.89,1632.79],[399.49,1624.03],[401.88,1615.35],[404.03,1606.74],[405.94,1598.22],[407.59,1589.78],[408.97,1581.43],[410.05,1573.18],[410.83,1565.03],[411.29,1556.99],[411.42,1549.06],[411.19,1541.25],[410.61,1533.57],[409.64,1526.01],[408.28,1518.58],[406.51,1511.29],[404.32,1504.14],[401.69,1497.14],[398.6,1490.3],[395.05,1483.61],[391.02,1477.08],[386.48,1470.72],[381.44,1464.54],[375.86,1458.53],[369.75,1452.71],[363.08,1447.08],[355.83,1441.64],[356.59,1423.86],[357.29,1406.07],[357.93,1388.26],[358.5,1370.44],[359.02,1352.61],[359.48,1334.77],[359.88,1316.92],[360.23,1299.07],[360.52,1281.22],[360.76,1263.37],[360.94,1245.52],[361.07,1227.68],[361.16,1209.84],[361.19,1192.02],[361.17,1174.2],[361.11,1156.4],[361,1138.62],[360.85,1120.86],[360.65,1103.12],[360.41,1085.41],[360.13,1067.72],[359.81,1050.06],[359.45,1032.43],[359.05,1014.84],[358.62,997.28],[358.15,979.76],[357.64,962.29],[357.1,944.85],[356.53,927.46]],"role":"back","label":"Belakang"},{"id":"front1","pts":[[43.49,927.5],[312.8,927.5],[312.22,944.88],[311.68,962.32],[311.18,979.8],[310.7,997.32],[310.27,1014.88],[309.87,1032.47],[309.51,1050.1],[309.19,1067.76],[308.91,1085.44],[308.67,1103.16],[308.47,1120.9],[308.32,1138.66],[308.21,1156.44],[308.15,1174.24],[308.13,1192.05],[308.17,1209.87],[308.25,1227.71],[308.38,1245.55],[308.57,1263.4],[308.8,1281.25],[309.1,1299.11],[309.44,1316.96],[309.84,1334.8],[310.3,1352.64],[310.82,1370.48],[311.39,1388.3],[312.03,1406.11],[312.73,1423.9],[313.49,1441.67],[306.25,1447.11],[299.57,1452.75],[293.46,1458.57],[287.89,1464.57],[282.84,1470.76],[278.31,1477.12],[274.27,1483.64],[270.72,1490.33],[267.64,1497.18],[265,1504.18],[262.81,1511.32],[261.04,1518.61],[259.68,1526.04],[258.72,1533.6],[258.13,1541.29],[257.91,1549.1],[258.03,1557.03],[258.49,1565.07],[259.27,1573.21],[260.36,1581.46],[261.73,1589.81],[263.38,1598.25],[265.29,1606.78],[267.44,1615.38],[269.83,1624.07],[272.43,1632.83],[275.23,1641.65],[278.22,1650.53],[281.38,1659.48],[273.62,1661.48],[265.9,1663.45],[258.21,1665.39],[250.54,1667.31],[242.9,1669.2],[235.28,1671.08],[227.67,1672.94],[220.08,1674.79],[212.5,1676.63],[204.92,1678.47],[197.33,1680.31],[189.75,1682.15],[182.16,1684],[174.56,1685.86],[166.94,1687.74],[159.3,1689.63],[151.64,1691.55],[143.96,1693.49],[136.24,1695.46],[128.49,1697.46],[126.91,1692.08],[125.42,1686.93],[123.99,1681.98],[122.61,1677.22],[121.25,1672.63],[119.89,1668.2],[118.52,1663.89],[117.12,1659.7],[115.65,1655.61],[114.11,1651.59],[112.48,1647.64],[110.72,1643.73],[108.83,1639.84],[106.78,1635.96],[104.56,1632.07],[102.14,1628.14],[99.5,1624.17],[96.62,1620.13],[93.48,1616.01],[90.07,1611.78],[86.35,1607.44],[82.32,1602.95],[77.95,1598.31],[73.22,1593.49],[68.12,1588.48],[62.61,1583.25],[56.68,1577.8],[50.32,1572.1],[43.49,1566.13],[36.66,1572.1],[30.3,1577.8],[24.37,1583.25],[18.86,1588.48],[13.76,1593.49],[9.03,1598.31],[4.66,1602.95],[0.63,1607.44],[-3.09,1611.78],[-6.5,1616.01],[-9.64,1620.13],[-12.51,1624.17],[-15.16,1628.14],[-17.58,1632.07],[-19.8,1635.96],[-21.85,1639.84],[-23.74,1643.73],[-25.49,1647.64],[-27.13,1651.59],[-28.67,1655.61],[-30.14,1659.7],[-31.54,1663.89],[-32.91,1668.2],[-34.27,1672.63],[-35.63,1677.22],[-37.01,1681.98],[-38.44,1686.93],[-39.93,1692.08],[-41.51,1697.46],[-51.19,1694.96],[-60.82,1692.51],[-70.41,1690.11],[-79.96,1687.74],[-89.48,1685.4],[-98.98,1683.08],[-108.46,1680.77],[-117.93,1678.47],[-127.41,1676.17],[-136.9,1673.87],[-146.4,1671.55],[-155.92,1669.2],[-165.48,1666.83],[-175.07,1664.43],[-184.71,1661.98],[-194.4,1659.48],[-191.24,1650.53],[-188.25,1641.65],[-185.45,1632.83],[-182.85,1624.07],[-180.46,1615.38],[-178.31,1606.78],[-176.4,1598.25],[-174.75,1589.81],[-173.38,1581.46],[-172.29,1573.21],[-171.51,1565.07],[-171.05,1557.03],[-170.93,1549.1],[-171.15,1541.29],[-171.74,1533.6],[-172.7,1526.04],[-174.06,1518.61],[-175.83,1511.32],[-178.02,1504.18],[-180.66,1497.18],[-183.74,1490.33],[-187.29,1483.64],[-191.33,1477.12],[-195.86,1470.76],[-200.9,1464.57],[-206.48,1458.57],[-212.59,1452.75],[-219.27,1447.11],[-226.51,1441.67],[-225.75,1423.9],[-225.05,1406.11],[-224.41,1388.3],[-223.84,1370.48],[-223.32,1352.64],[-222.86,1334.8],[-222.46,1316.96],[-222.11,1299.11],[-221.82,1281.25],[-221.59,1263.4],[-221.4,1245.55],[-221.27,1227.71],[-221.19,1209.87],[-221.15,1192.05],[-221.17,1174.24],[-221.23,1156.44],[-221.34,1138.66],[-221.49,1120.9],[-221.69,1103.16],[-221.93,1085.44],[-222.21,1067.76],[-222.53,1050.1],[-222.89,1032.47],[-223.29,1014.88],[-223.72,997.32],[-224.2,979.8],[-224.7,962.32],[-225.24,944.88],[-225.82,927.5]],"role":"front","label":"Depan"},{"id":"sleeve1","pts":[[787.84,642.99],[815.4,762.14],[806.86,764.34],[798.75,767.05],[791.03,770.24],[783.67,773.85],[776.63,777.86],[769.87,782.21],[763.35,786.87],[757.03,791.78],[750.87,796.91],[744.84,802.21],[738.9,807.63],[733,813.15],[727.12,818.7],[721.2,824.26],[715.22,829.77],[709.13,835.19],[702.9,840.48],[696.49,845.6],[689.85,850.5],[682.96,855.14],[675.77,859.47],[668.24,863.46],[660.34,867.05],[652.02,870.21],[643.26,872.9],[634,875.06],[624.21,876.66],[613.86,877.65],[602.9,877.99],[591.94,877.65],[581.59,876.66],[571.8,875.06],[562.54,872.9],[553.77,870.21],[545.46,867.05],[537.56,863.46],[530.03,859.47],[522.84,855.14],[515.94,850.5],[509.31,845.6],[502.89,840.48],[496.66,835.19],[490.58,829.77],[484.59,824.26],[478.68,818.7],[472.79,813.15],[466.9,807.63],[460.95,802.21],[454.92,796.91],[448.77,791.78],[442.45,786.87],[435.93,782.21],[429.16,777.86],[422.12,773.85],[414.76,770.24],[407.05,767.05],[398.94,764.34],[390.4,762.14],[417.96,642.99],[413.33,622.99],[417.96,622.99],[787.84,622.99],[792.46,622.99]],"role":"sleeve","label":"Lengan kiri"},{"id":"sleeve2","pts":[[-64.84,639.59],[-92.4,758.74],[-83.86,760.93],[-75.75,763.65],[-68.04,766.83],[-60.68,770.45],[-53.64,774.46],[-46.87,778.81],[-40.35,783.46],[-34.03,788.38],[-27.88,793.5],[-21.85,798.8],[-15.9,804.23],[-10.01,809.74],[-4.12,815.3],[1.79,820.85],[7.78,826.36],[13.86,831.79],[20.09,837.08],[26.51,842.19],[33.14,847.09],[40.04,851.73],[47.23,856.07],[54.76,860.05],[62.66,863.65],[70.97,866.81],[79.74,869.49],[89,871.66],[98.79,873.26],[109.14,874.25],[120.1,874.59],[131.06,874.25],[141.41,873.26],[151.2,871.66],[160.46,869.49],[169.22,866.81],[177.54,863.65],[185.44,860.05],[192.97,856.07],[200.16,851.73],[207.06,847.09],[213.69,842.19],[220.1,837.08],[226.33,831.79],[232.42,826.36],[238.4,820.85],[244.32,815.3],[250.2,809.74],[256.1,804.23],[262.04,798.8],[268.07,793.5],[274.23,788.38],[280.55,783.46],[287.07,778.81],[293.83,774.46],[300.87,770.45],[308.23,766.83],[315.95,763.65],[324.06,760.93],[332.6,758.74],[305.04,639.59],[309.66,619.59],[305.04,619.59],[-64.84,619.59],[-69.47,619.59]],"role":"sleeve","label":"Lengan kanan"},{"id":"panel1","pts":[[576.78,1748.74],[596.78,1726.74],[350.78,1726.74],[104.78,1726.74],[124.78,1748.74],[104.78,1770.74],[350.78,1770.74],[596.78,1770.74]],"role":"rib","label":"Rib leher"}]},{"name":"JERSEY BASIC ONECK LONG","slug":"jersey-basic-oneck-long","size_label":"M","glb_url":"/models/jersey-basic-oneck-long.glb","is_default":false,"panels":[{"id":"rib1","pts":[[1429.3,1595.83],[1429.3,1611.83],[1429.3,1627.83],[1615.6,1627.83],[1615.6,1611.83],[1615.6,1595.83]],"role":"rib","label":"Rib belakang"},{"id":"rib2","pts":[[354.27,1640.03],[354.27,1656.03],[354.27,1672.03],[625.59,1672.03],[625.59,1656.03],[625.59,1640.03]],"role":"rib","label":"Rib depan"},{"id":"front1","pts":[[449.96,1498.63],[441.98,1499.51],[434.1,1500.85],[426.27,1502.6],[418.6,1504.89],[411.15,1507.84],[404,1511.43],[397.2,1515.68],[390.88,1520.58],[385.15,1526.17],[380.01,1532.32],[375.53,1538.94],[371.62,1545.94],[368.25,1553.2],[365.36,1560.68],[362.9,1568.3],[360.77,1576.02],[358.82,1583.8],[357.11,1591.62],[355.65,1599.5],[354.43,1607.42],[230.54,1562.84],[234.8,1551.74],[238.87,1540.58],[242.79,1529.36],[246.42,1518.05],[249.63,1506.61],[252.45,1495.07],[254.88,1483.44],[256.77,1471.71],[257.94,1459.88],[257.98,1459.21],[258.34,1448.02],[257.96,1436.13],[256.53,1424.35],[253.89,1412.74],[249.81,1401.63],[244.09,1391.18],[236.72,1381.93],[227.6,1374.37],[217.19,1368.68],[206.12,1365.02],[194.15,1363.44],[197.22,1314.42],[199.55,1265.15],[201.49,1215.57],[203.17,1165.92],[199.05,904.2],[199.05,885.2],[449.97,885.21],[700.89,885.21],[700.89,904.21],[696.76,1165.94],[698.44,1215.58],[700.37,1265.17],[702.71,1314.44],[705.77,1363.45],[693.8,1365.04],[682.73,1368.69],[672.32,1374.39],[663.2,1381.94],[655.83,1391.19],[650.11,1401.64],[646.03,1412.75],[643.39,1424.36],[641.96,1436.14],[641.57,1448.03],[641.94,1459.22],[641.98,1459.9],[643.15,1471.72],[645.03,1483.45],[647.47,1495.08],[650.28,1506.63],[653.49,1518.06],[657.13,1529.37],[661.05,1540.59],[665.11,1551.76],[669.37,1562.85],[545.48,1607.42],[544.26,1599.5],[542.79,1591.63],[541.09,1583.8],[539.14,1576.03],[537.01,1568.3],[534.55,1560.68],[531.66,1553.21],[528.29,1545.95],[524.39,1538.95],[519.9,1532.32],[514.76,1526.17],[509.03,1520.58],[502.71,1515.68],[495.91,1511.43],[488.76,1507.84],[481.31,1504.89],[473.64,1502.6],[465.82,1500.85],[457.93,1499.51]],"role":"front","label":"Depan"},{"id":"back1","pts":[[1512.97,844.36],[1262.07,844.37],[1262.07,863.37],[1266.2,1125.07],[1264.53,1174.72],[1262.61,1224.31],[1260.28,1273.58],[1257.22,1322.6],[1268.64,1328.21],[1278.44,1335.59],[1286.78,1344.85],[1293.45,1355.47],[1298.28,1366.96],[1301.6,1379.06],[1303.67,1391.38],[1304.74,1403.88],[1305.14,1416.39],[1304.93,1428.91],[1304.72,1433.73],[1304.25,1441.41],[1304.08,1443.71],[1303.21,1453.89],[1301.96,1466.35],[1300.49,1478.78],[1298.87,1491.2],[1296.97,1503.57],[1294.64,1515.87],[1291.95,1528.1],[1288.88,1540.23],[1285.44,1552.27],[1411.75,1592.39],[1414.72,1587.37],[1417.97,1582.56],[1421.47,1577.9],[1425.31,1573.53],[1429.58,1569.58],[1434.18,1566.02],[1439.07,1562.85],[1444.2,1560.13],[1449.58,1557.91],[1455.13,1556.14],[1460.79,1554.82],[1466.53,1553.84],[1472.31,1553.12],[1478.11,1552.6],[1489.73,1551.94],[1513,1551.14],[1536.27,1551.93],[1547.89,1552.6],[1553.69,1553.12],[1559.47,1553.84],[1565.21,1554.81],[1570.87,1556.14],[1576.42,1557.9],[1581.79,1560.12],[1586.93,1562.85],[1591.82,1566.02],[1596.42,1569.58],[1600.69,1573.53],[1604.53,1577.89],[1608.03,1582.55],[1611.28,1587.36],[1614.25,1592.38],[1740.56,1552.26],[1737.12,1540.21],[1734.05,1528.08],[1731.35,1515.86],[1729.03,1503.55],[1727.13,1491.18],[1725.51,1478.77],[1724.03,1466.33],[1722.78,1453.87],[1721.91,1443.69],[1721.74,1441.39],[1721.27,1433.72],[1721.06,1428.9],[1720.85,1416.37],[1721.25,1403.87],[1722.31,1391.37],[1724.38,1379.04],[1727.7,1366.94],[1732.54,1355.45],[1739.2,1344.83],[1747.54,1335.57],[1757.35,1328.19],[1768.76,1322.58],[1765.7,1273.56],[1763.37,1224.29],[1761.44,1174.71],[1759.77,1125.06],[1763.88,863.35],[1763.88,844.35]],"role":"back","label":"Belakang"},{"id":"sleeve1","pts":[[1080.6,944.66],[1105.58,1106.47],[1115.61,1166.48],[1127.43,1226.19],[1140.35,1285.69],[1153.94,1345.04],[1168.35,1404.22],[1157.51,1409.98],[1146.92,1416.23],[1136.62,1422.96],[1126.6,1430.11],[1116.84,1437.6],[1107.35,1445.43],[1098.18,1453.63],[1089.24,1462.09],[1071.85,1479.51],[1066.88,1484.35],[1062.98,1488.05],[1059.57,1491.18],[1053.82,1496.25],[1044.22,1503.97],[1034.12,1510.98],[1023.41,1517.04],[1012.2,1522.08],[1000.54,1526.07],[988.55,1528.71],[976.39,1529.75],[964.01,1529.24],[952.49,1527.17],[941.36,1523.98],[930.57,1519.62],[920.23,1514.26],[910.43,1507.99],[901.12,1500.98],[892.34,1493.34],[883.94,1485.27],[877.11,1478.29],[867.79,1468.49],[859.68,1460.11],[851.37,1451.97],[842.62,1444.28],[833.52,1437.02],[824.06,1430.22],[814.28,1423.9],[804.21,1418.04],[793.84,1412.75],[783.16,1408.16],[772.18,1404.21],[786.59,1345.04],[800.18,1285.69],[813.1,1226.18],[824.92,1166.48],[834.95,1106.47],[859.93,944.66]],"role":"sleeve","label":"Lengan kiri"},{"id":"rib3","pts":[[859.93,927.94],[862.76,909.34],[1077.76,909.34],[1080.6,927.94]],"role":"rib","label":"Rib depan kiri"},{"id":"sleeve2","pts":[[-229.14,967.56],[-254.12,1129.37],[-264.14,1189.38],[-275.97,1249.08],[-288.88,1308.59],[-302.48,1367.93],[-316.89,1427.12],[-306.05,1432.88],[-295.46,1439.13],[-285.16,1445.86],[-275.14,1453.01],[-265.38,1460.5],[-255.89,1468.33],[-246.72,1476.53],[-237.78,1484.99],[-220.39,1502.41],[-215.42,1507.25],[-211.52,1510.95],[-208.11,1514.08],[-202.35,1519.15],[-192.75,1526.87],[-182.66,1533.88],[-171.95,1539.94],[-160.73,1544.98],[-149.08,1548.97],[-137.09,1551.61],[-124.93,1552.65],[-112.54,1552.14],[-101.03,1550.07],[-89.9,1546.88],[-79.11,1542.52],[-68.77,1537.15],[-58.97,1530.89],[-49.66,1523.88],[-40.88,1516.24],[-32.47,1508.17],[-25.65,1501.19],[-16.32,1491.38],[-8.22,1483.01],[0.09,1474.87],[8.84,1467.18],[17.95,1459.92],[27.4,1453.12],[37.18,1446.8],[47.25,1440.94],[57.62,1435.65],[68.3,1431.05],[79.28,1427.11],[64.87,1367.93],[51.28,1308.58],[38.36,1249.08],[26.54,1189.38],[16.51,1129.37],[-8.47,967.56]],"role":"sleeve","label":"Lengan kanan"},{"id":"rib4","pts":[[-8.47,950.84],[-11.3,932.24],[-226.3,932.24],[-229.14,950.84]],"role":"rib","label":"Rib depan kanan"}]},{"name":"JERSEY VINTAGE COLLAR","slug":"jersey-vintage-collar","size_label":"M","glb_url":"/models/jersey-vintage-collar.glb","is_default":false,"panels":[{"id":"front1","pts":[[160.02,1568.72],[143.06,1610.23],[137.54,1623.75],[131.31,1625.65],[124.17,1628.65],[117.48,1632.71],[111.24,1637.57],[105.53,1643.09],[100.28,1649.15],[95.43,1655.56],[91,1662.31],[87.25,1668.91],[83.84,1675.74],[80.62,1683.68],[78.75,1689.1],[66.51,1679.73],[54.5,1670.09],[42.61,1660.17],[31.04,1649.9],[19.93,1639.32],[9.37,1628.22],[-0.46,1616.24],[-9.77,1603.83],[-18.93,1591.27],[-27.62,1578.39],[-35.8,1565.08],[-42.91,1551.63],[-48.56,1537.23],[-53.75,1522.6],[-59.23,1508.08],[-65.36,1493.89],[-72.68,1480.17],[-81.43,1467.46],[-91.98,1456.02],[-104.25,1446.76],[-118.05,1440.6],[-133.55,1437.39],[-130.02,1381.13],[-127.34,1324.59],[-125.12,1267.69],[-123.19,1210.71],[-127.92,1078.27],[160.04,1078.29],[448.01,1078.29],[443.27,1210.73],[445.19,1267.71],[447.4,1324.61],[450.08,1381.15],[453.6,1437.41],[438.11,1440.62],[424.31,1446.78],[412.04,1456.04],[401.48,1467.48],[392.73,1480.19],[385.42,1493.9],[379.28,1508.1],[373.8,1522.62],[368.61,1537.25],[362.96,1551.65],[355.85,1565.09],[347.67,1578.4],[338.98,1591.28],[329.82,1603.84],[320.5,1616.25],[310.67,1628.23],[300.11,1639.33],[289,1649.91],[277.43,1660.17],[265.55,1670.09],[253.53,1679.74],[241.29,1689.1],[239.42,1683.68],[236.2,1675.74],[232.79,1668.92],[229.05,1662.32],[224.61,1655.56],[219.76,1649.15],[214.51,1643.09],[208.8,1637.57],[202.57,1632.71],[195.87,1628.65],[188.73,1625.65],[182.51,1623.75],[176.98,1610.23]],"role":"front","label":"Depan 1"},{"id":"back1","pts":[[160.03,308.56],[-127.92,308.57],[-123.18,439.91],[-125.09,496.89],[-127.3,553.8],[-129.97,610.34],[-133.48,666.6],[-117.84,675.02],[-103.43,685],[-90.2,696.65],[-78.21,709.62],[-67.52,723.64],[-57.89,738.46],[-49.18,753.8],[-41.04,769.49],[-25.32,801.11],[-21.86,808.04],[-17.35,816.87],[-16.62,818.25],[-8.88,832.35],[0.67,847.19],[20.89,876.18],[31.6,890.19],[43.44,903.27],[56.02,915.67],[67.03,925.41],[78.43,934.73],[95.46,947.65],[98.17,946.53],[102.32,945.09],[110.68,942.99],[120.47,941.44],[130.34,940.51],[140.24,939.93],[150.15,939.47],[160.06,939.06],[169.96,939.47],[179.87,939.93],[189.77,940.5],[199.64,941.44],[209.43,942.98],[217.79,945.08],[221.94,946.53],[224.65,947.64],[241.68,934.73],[253.08,925.41],[264.09,915.66],[276.66,903.26],[288.5,890.18],[299.22,876.17],[319.43,847.18],[328.98,832.34],[336.73,818.24],[337.45,816.86],[341.96,808.03],[345.42,801.1],[361.14,769.47],[369.28,753.79],[377.99,738.45],[387.62,723.62],[398.31,709.6],[410.3,696.64],[423.52,684.98],[437.94,675],[453.57,666.58],[450.06,610.32],[447.38,553.78],[445.17,496.88],[443.25,439.89],[447.98,308.55]],"role":"back","label":"Belakang"},{"id":"sleeve1","pts":[[551.75,840.47],[549.05,865.35],[548.52,870.2],[530.74,1034.22],[545.2,1039.92],[558.62,1047.26],[571.13,1056.34],[582.45,1066.88],[592.21,1078.79],[601.04,1091.52],[609.48,1104.47],[617.53,1117.68],[632.96,1144.47],[641.35,1157.64],[649.89,1170.33],[667.93,1195.45],[676.58,1208.28],[684.62,1221.46],[691.6,1235.24],[697.85,1249.38],[703.47,1263.78],[708.65,1278.35],[713.66,1292.97],[718.41,1307.69],[723.57,1307.59],[728.73,1307.65],[733.89,1307.85],[739.05,1308.17],[744.2,1308.56],[749.33,1309.11],[754.44,1309.84],[759.52,1310.79],[764.55,1311.94],[769.54,1313.27],[773.57,1314.53],[777.45,1316.12],[781.18,1318.06],[784.75,1320.28],[788.2,1322.69],[791.49,1325.31],[794.59,1328.14],[797.51,1331.17],[802.75,1316.21],[809.03,1299.72],[816.43,1283.8],[825.09,1268.49],[834.59,1253.65],[844.54,1239.13],[854.95,1224.93],[886.32,1185.12],[887.63,1183.43],[893.3,1176.01],[898.2,1169.36],[908.06,1154.79],[936.74,1110.43],[946.57,1095.81],[956.93,1081.59],[968.04,1067.89],[980.16,1055.18],[993.63,1044.01],[1008.36,1034.21],[990.58,870.18],[989.96,864.5],[987.35,840.44],[985.92,810.47],[985.22,810.5],[941.85,812.55],[927.52,813.14],[913.15,813.67],[898.75,814.15],[884.36,814.58],[869.97,814.96],[855.57,815.29],[841.18,815.56],[826.83,815.78],[812.38,815.96],[797.97,816.09],[783.59,816.18],[769.17,816.21],[754.84,816.18],[740.4,816.09],[726.02,815.96],[711.61,815.78],[697.2,815.55],[682.81,815.28],[668.42,814.95],[654.04,814.57],[639.63,814.14],[625.26,813.66],[610.86,813.13],[596.51,812.54],[574.86,811.56],[553.2,810.51]],"role":"sleeve","label":"Lengan kiri"},{"id":"sleeve2","pts":[[-249.95,840.47],[-247.25,865.35],[-246.73,870.2],[-228.94,1034.22],[-243.41,1039.92],[-256.83,1047.26],[-269.33,1056.34],[-280.65,1066.88],[-290.42,1078.79],[-299.25,1091.52],[-307.69,1104.47],[-315.73,1117.68],[-331.16,1144.47],[-339.55,1157.64],[-348.1,1170.33],[-366.14,1195.45],[-374.78,1208.28],[-382.82,1221.46],[-389.81,1235.24],[-396.05,1249.38],[-401.67,1263.78],[-406.86,1278.35],[-411.87,1292.97],[-416.61,1307.69],[-421.77,1307.59],[-426.94,1307.65],[-432.1,1307.85],[-437.25,1308.17],[-442.4,1308.56],[-447.54,1309.11],[-452.65,1309.84],[-457.72,1310.79],[-462.76,1311.94],[-467.75,1313.27],[-471.78,1314.53],[-475.65,1316.12],[-479.38,1318.06],[-482.96,1320.28],[-486.41,1322.69],[-489.69,1325.31],[-492.8,1328.14],[-495.72,1331.17],[-500.96,1316.21],[-507.23,1299.72],[-514.63,1283.8],[-523.29,1268.49],[-532.79,1253.65],[-542.74,1239.13],[-553.15,1224.93],[-584.53,1185.12],[-585.83,1183.43],[-591.51,1176.01],[-596.41,1169.36],[-606.27,1154.79],[-634.95,1110.43],[-644.78,1095.81],[-655.13,1081.59],[-666.24,1067.89],[-678.36,1055.18],[-691.83,1044.01],[-706.57,1034.21],[-688.78,870.18],[-688.16,864.5],[-685.55,840.44],[-684.13,810.47],[-683.43,810.5],[-640.05,812.55],[-625.72,813.14],[-611.35,813.67],[-596.96,814.15],[-582.57,814.58],[-568.17,814.96],[-553.77,815.29],[-539.39,815.56],[-525.03,815.78],[-510.58,815.96],[-496.17,816.1],[-481.8,816.18],[-467.37,816.21],[-453.04,816.18],[-438.6,816.09],[-424.22,815.96],[-409.81,815.78],[-395.4,815.55],[-381.01,815.28],[-366.62,814.95],[-352.24,814.57],[-337.83,814.14],[-323.46,813.66],[-309.06,813.13],[-294.71,812.54],[-273.06,811.56],[-251.4,810.51]],"role":"sleeve","label":"Lengan kanan"},{"id":"front2","pts":[[160.01,1856.33],[94.6,1856.19],[61.32,1856.12],[49.55,1856.1],[29.51,1856.05],[21.83,1856.04],[16.84,1856.04],[9.68,1856.07],[-1.2,1856.25],[-12.71,1856.75],[-24.2,1857.52],[-35.66,1858.57],[-47.1,1859.89],[-58.51,1861.48],[-69.87,1863.33],[-81.19,1865.44],[-92.46,1867.81],[-92.46,1942.41],[160.01,1942.41],[412.49,1942.41],[412.49,1867.81],[401.22,1865.44],[389.9,1863.33],[378.54,1861.48],[367.13,1859.89],[355.69,1858.57],[344.22,1857.52],[332.73,1856.75],[321.23,1856.25],[310.35,1856.07],[303.18,1856.04],[298.2,1856.04],[290.52,1856.05],[270.48,1856.1],[258.71,1856.12],[225.43,1856.19]],"role":"front","label":"Depan 2"},{"id":"panel1","pts":[[169.2,1675.86],[186.97,1675.86],[169.2,1632.45],[151.43,1675.86]],"role":"other","label":"Pattern_880106"}]},{"name":"jerseycycling","slug":"jerseycycling","size_label":"M","glb_url":"/models/jerseycycling.glb","is_default":false,"panels":[{"id":"front1","pts":[[0,1025.54],[0,1380.65],[0,1528.29],[7.4,1528.71],[14.69,1529.74],[21.92,1531.32],[28.92,1533.63],[35.54,1536.86],[41.75,1540.85],[47.52,1545.46],[52.81,1550.62],[57.6,1556.24],[61.89,1562.25],[65.7,1568.58],[68.98,1575.21],[71.59,1582.02],[73.73,1589.02],[74.74,1593.24],[75.47,1597.53],[75.81,1600.4],[75.95,1603.31],[75.94,1605.39],[75.72,1608.5],[74.95,1613.46],[73.7,1618.27],[71.57,1623.37],[69.78,1626.9],[159.43,1616.07],[198.48,1611.35],[195.25,1605.36],[186.89,1588.23],[182.06,1577.97],[179.01,1571.05],[177.99,1568.56],[176.52,1564.79],[172.1,1552.57],[168.93,1543.48],[165.99,1534.33],[163.52,1525.04],[161.32,1515.68],[159.21,1506.29],[157.42,1496.85],[156.07,1487.32],[155.18,1477.75],[154.84,1468.16],[155,1458.53],[155.39,1452.3],[156.11,1446.13],[157.16,1439.99],[158.57,1433.93],[160.33,1427.95],[162.51,1422.12],[165.16,1416.48],[168.33,1411.14],[172.11,1406.19],[176.4,1401.69],[181.19,1397.72],[186.36,1394.24],[191.05,1391.63],[179.18,1356.89],[173.19,1339.54],[167.33,1322.14],[161.88,1304.61],[156.72,1287],[151.81,1269.31],[147.23,1251.54],[143.18,1233.63],[139.71,1215.61],[138.18,1205.09],[136.98,1194.53],[136.12,1183.94],[135.57,1173.33],[135.35,1162.7],[135.38,1152.07],[135.99,1130.82],[137.34,1109.61],[139.28,1088.44],[141.74,1067.32],[144.8,1046.29],[148.49,1025.35],[152.69,1004.56],[143.16,1007.08],[125.58,1011.32],[107.87,1015.03],[90.06,1018.2],[72.16,1020.81],[54.19,1022.86],[36.16,1024.33],[18.09,1025.23]],"role":"front","label":"Depan 1"},{"id":"sleeve1","pts":[[417.91,1315.73],[416.31,1321.42],[414.28,1326.94],[411.75,1332.26],[408.89,1337.42],[402.55,1347.37],[395.8,1357.05],[388.67,1366.45],[381.85,1375.99],[375.47,1385.53],[369.74,1395.21],[385.62,1400.89],[401.45,1406.67],[409.24,1409.95],[410.9,1410.72],[416.79,1413.67],[423.99,1418.04],[430.78,1423.02],[437.06,1428.63],[442.87,1434.75],[448.16,1441.29],[453.09,1448.14],[462.23,1462.31],[471.23,1476.56],[480.72,1490.5],[485.71,1497.3],[490.94,1503.9],[496.47,1510.28],[502.34,1516.32],[508.61,1521.96],[515.33,1527.03],[522.55,1531.4],[530.21,1534.85],[538.24,1537.13],[546.67,1538.28],[555.21,1538.24],[563.53,1537.11],[571.68,1534.84],[579.53,1531.63],[586.99,1527.64],[594.11,1523.01],[600.91,1517.96],[607.42,1512.52],[613.69,1506.81],[619.72,1500.85],[625.53,1494.68],[631.13,1488.32],[641.85,1475.18],[652.24,1461.78],[657.66,1455.25],[663.24,1448.88],[669.04,1442.69],[675.02,1436.68],[681.2,1430.88],[687.58,1425.3],[694.21,1420.02],[697.72,1417.37],[701.01,1414.95],[714.85,1405.16],[728.58,1395.21],[722.86,1385.53],[716.47,1376],[709.66,1366.46],[702.53,1357.06],[695.79,1347.39],[689.45,1337.44],[686.59,1332.28],[684.06,1326.96],[682.03,1321.45],[680.44,1315.75],[673.84,1316.83],[663.94,1318.36],[639.59,1321.76],[624.57,1323.5],[609.53,1325],[594.46,1326.2],[579.38,1327.2],[559.23,1328.21],[553.19,1328.36],[549.17,1328.4],[537.07,1328.14],[518.96,1327.2],[488.8,1324.99],[473.76,1323.49],[458.74,1321.76],[434.4,1318.36],[424.5,1316.81]],"role":"sleeve","label":"Lengan kiri"},{"id":"sleeve2","pts":[[218.32,985.26],[215.28,995.22],[212.53,1005.3],[210.06,1015.46],[207.89,1025.7],[206.05,1036.01],[204.51,1046.38],[203.24,1056.97],[202.17,1067.57],[200.4,1088.54],[199.12,1109.9],[198.56,1131.14],[198.54,1152.39],[199.08,1173.72],[199.5,1195.49],[199.88,1213.5],[200.35,1231.51],[201.1,1249.5],[202.06,1267.49],[203.51,1285.45],[205.64,1303.33],[208.1,1321.18],[210.86,1338.98],[214.2,1356.68],[218.24,1374.23],[224.94,1371.94],[230.96,1370.35],[237.08,1369.12],[243.18,1368.16],[249.32,1367.56],[255.55,1367.35],[261.81,1367.53],[268.2,1368.6],[274.43,1370.18],[280.54,1372.26],[286.48,1374.8],[292.27,1377.67],[297.3,1380.65],[298.55,1371.59],[299.52,1362.49],[300.24,1353.38],[300.64,1344.25],[300.36,1325.96],[299.9,1307.67],[299.22,1289.4],[298.38,1271.13],[297.38,1252.86],[296.14,1234.61],[295.09,1216.35],[294.67,1198.07],[294.98,1175.65],[294.92,1133.67],[294.84,1085.57],[294.56,1063.22],[293.91,1040.94],[292.77,1018.77],[292.02,1008.06],[290.7,991.55],[288.31,964.31],[281.74,967.62],[275.09,970.75],[268.35,973.67],[261.51,976.38],[254.36,978.06],[247.18,979.67],[239.99,981.19],[232.78,982.63],[225.56,983.99]],"role":"sleeve","label":"Lengan kiri"},{"id":"sleeve3","pts":[[787.61,1338.66],[786.14,1346.1],[782.39,1364.19],[778.43,1382.23],[774.25,1400.23],[779.45,1404.98],[783.82,1409.74],[787.85,1414.78],[791.56,1420.07],[794.94,1425.41],[798.07,1430.91],[800.99,1436.38],[803.69,1441.96],[806.08,1447.58],[808.17,1453.31],[809.79,1459.13],[811.16,1465.03],[813.49,1476.65],[814.56,1486.22],[815.32,1495.8],[815.76,1505.4],[815.89,1515.02],[815.69,1524.63],[815.26,1534.24],[814.57,1546.65],[849.95,1563.87],[853.73,1552.4],[856.98,1540.79],[859.88,1528.58],[862.15,1516.24],[863.43,1504.62],[864.1,1492.94],[864.15,1486.49],[863.92,1480.03],[863.27,1471.45],[862.74,1466.78],[861.69,1459.81],[859.87,1450.81],[857.61,1441.93],[853.74,1430.09],[849.08,1418.53],[843.4,1407.32],[836.93,1396.52],[829.72,1386.1],[821.98,1376.06],[813.85,1366.3],[805.38,1356.83],[796.64,1347.61]],"role":"sleeve","label":"Lengan kiri"},{"id":"sleeve4","pts":[[419.16,1225.5],[419.16,1290.5],[679.17,1290.5],[679.17,1225.5]],"role":"sleeve","label":"Lengan kiri"},{"id":"front2","pts":[[-20.34,1025.54],[-20.34,1380.65],[-20.34,1528.29],[-27.74,1528.71],[-35.03,1529.74],[-42.26,1531.32],[-49.26,1533.63],[-55.87,1536.86],[-62.09,1540.85],[-67.86,1545.46],[-73.15,1550.62],[-77.94,1556.24],[-82.23,1562.25],[-86.04,1568.58],[-89.31,1575.21],[-91.92,1582.02],[-94.06,1589.02],[-95.08,1593.24],[-95.81,1597.53],[-96.15,1600.4],[-96.28,1603.31],[-96.27,1605.39],[-96.05,1608.5],[-95.29,1613.46],[-94.03,1618.27],[-91.91,1623.37],[-90.12,1626.9],[-179.76,1616.07],[-218.82,1611.35],[-215.59,1605.36],[-207.23,1588.23],[-202.4,1577.97],[-199.34,1571.05],[-198.32,1568.56],[-196.86,1564.79],[-192.43,1552.57],[-189.27,1543.48],[-186.33,1534.33],[-183.85,1525.04],[-181.65,1515.68],[-179.55,1506.29],[-177.75,1496.85],[-176.4,1487.32],[-175.52,1477.75],[-175.17,1468.16],[-175.34,1458.53],[-175.73,1452.3],[-176.45,1446.13],[-177.5,1439.99],[-178.9,1433.93],[-180.66,1427.95],[-182.85,1422.12],[-185.49,1416.48],[-188.67,1411.14],[-192.44,1406.19],[-196.74,1401.69],[-201.52,1397.72],[-206.69,1394.24],[-211.39,1391.63],[-199.51,1356.89],[-193.53,1339.54],[-187.67,1322.14],[-182.22,1304.61],[-177.06,1287],[-172.14,1269.31],[-167.56,1251.54],[-163.51,1233.63],[-160.05,1215.61],[-158.52,1205.09],[-157.31,1194.53],[-156.45,1183.94],[-155.91,1173.33],[-155.69,1162.7],[-155.72,1152.07],[-156.33,1130.82],[-157.68,1109.61],[-159.61,1088.44],[-162.07,1067.32],[-165.14,1046.29],[-168.82,1025.35],[-173.02,1004.56],[-163.5,1007.08],[-145.91,1011.32],[-128.21,1015.03],[-110.4,1018.2],[-92.5,1020.81],[-74.52,1022.86],[-56.49,1024.33],[-38.42,1025.23]],"role":"front","label":"Depan 2"},{"id":"sleeve5","pts":[[-438.24,1315.73],[-436.65,1321.42],[-434.61,1326.94],[-432.09,1332.26],[-429.22,1337.42],[-422.89,1347.37],[-416.14,1357.05],[-409.01,1366.45],[-402.19,1375.99],[-395.8,1385.53],[-390.08,1395.21],[-405.95,1400.89],[-421.79,1406.67],[-429.57,1409.95],[-431.24,1410.72],[-437.12,1413.67],[-444.32,1418.04],[-451.12,1423.02],[-457.4,1428.63],[-463.2,1434.75],[-468.5,1441.29],[-473.42,1448.14],[-482.56,1462.31],[-491.57,1476.56],[-501.06,1490.5],[-506.05,1497.3],[-511.28,1503.9],[-516.8,1510.28],[-522.68,1516.32],[-528.95,1521.96],[-535.67,1527.03],[-542.89,1531.4],[-550.55,1534.85],[-558.57,1537.13],[-567,1538.28],[-575.55,1538.24],[-583.87,1537.11],[-592.02,1534.84],[-599.87,1531.63],[-607.33,1527.64],[-614.45,1523.01],[-621.25,1517.96],[-627.76,1512.52],[-634.03,1506.81],[-640.06,1500.85],[-645.86,1494.68],[-651.47,1488.32],[-662.19,1475.18],[-672.58,1461.78],[-677.99,1455.25],[-683.58,1448.88],[-689.37,1442.69],[-695.36,1436.68],[-701.54,1430.88],[-707.92,1425.3],[-714.55,1420.02],[-718.05,1417.37],[-721.34,1414.95],[-735.19,1405.16],[-748.92,1395.21],[-743.2,1385.53],[-736.81,1376],[-730,1366.46],[-722.87,1357.06],[-716.12,1347.39],[-709.79,1337.44],[-706.92,1332.28],[-704.4,1326.96],[-702.37,1321.45],[-700.77,1315.75],[-694.18,1316.83],[-684.27,1318.36],[-659.93,1321.76],[-644.91,1323.5],[-629.87,1325],[-614.8,1326.2],[-599.71,1327.2],[-579.57,1328.21],[-573.53,1328.36],[-569.5,1328.4],[-557.41,1328.14],[-539.29,1327.2],[-509.14,1324.99],[-494.09,1323.49],[-479.08,1321.76],[-454.73,1318.36],[-444.83,1316.81]],"role":"sleeve","label":"Lengan kanan"},{"id":"sleeve6","pts":[[-238.65,985.26],[-235.62,995.22],[-232.87,1005.3],[-230.39,1015.46],[-228.22,1025.7],[-226.39,1036.01],[-224.84,1046.38],[-223.57,1056.97],[-222.51,1067.57],[-220.74,1088.54],[-219.45,1109.9],[-218.9,1131.14],[-218.88,1152.39],[-219.42,1173.72],[-219.84,1195.49],[-220.21,1213.5],[-220.68,1231.51],[-221.44,1249.5],[-222.39,1267.49],[-223.85,1285.45],[-225.98,1303.33],[-228.44,1321.18],[-231.19,1338.98],[-234.54,1356.68],[-238.57,1374.23],[-245.27,1371.94],[-251.3,1370.35],[-257.41,1369.12],[-263.51,1368.16],[-269.66,1367.56],[-275.89,1367.35],[-282.15,1367.53],[-288.53,1368.6],[-294.77,1370.18],[-300.88,1372.26],[-306.82,1374.8],[-312.6,1377.67],[-317.63,1380.65],[-318.88,1371.59],[-319.86,1362.49],[-320.57,1353.38],[-320.98,1344.25],[-320.7,1325.96],[-320.23,1307.67],[-319.55,1289.4],[-318.71,1271.13],[-317.71,1252.86],[-316.47,1234.61],[-315.43,1216.35],[-315.01,1198.07],[-315.31,1175.65],[-315.25,1133.67],[-315.18,1085.57],[-314.89,1063.22],[-314.24,1040.94],[-313.1,1018.77],[-312.35,1008.06],[-311.04,991.55],[-308.64,964.31],[-302.08,967.62],[-295.43,970.75],[-288.68,973.67],[-281.85,976.38],[-274.69,978.06],[-267.52,979.67],[-260.33,981.19],[-253.12,982.63],[-245.89,983.99]],"role":"sleeve","label":"Lengan kanan"},{"id":"sleeve7","pts":[[1237.37,1338.66],[1238.84,1346.1],[1242.58,1364.19],[1246.54,1382.23],[1250.72,1400.23],[1245.53,1404.98],[1241.15,1409.74],[1237.13,1414.78],[1233.41,1420.07],[1230.04,1425.41],[1226.9,1430.91],[1223.98,1436.38],[1221.29,1441.96],[1218.89,1447.58],[1216.81,1453.31],[1215.18,1459.13],[1213.82,1465.03],[1211.49,1476.65],[1210.41,1486.22],[1209.65,1495.8],[1209.22,1505.4],[1209.09,1515.02],[1209.29,1524.63],[1209.71,1534.24],[1210.4,1546.65],[1175.02,1563.87],[1171.24,1552.4],[1167.99,1540.79],[1165.09,1528.58],[1162.83,1516.24],[1161.55,1504.62],[1160.87,1492.94],[1160.82,1486.49],[1161.06,1480.03],[1161.71,1471.45],[1162.24,1466.78],[1163.29,1459.81],[1165.1,1450.81],[1167.36,1441.93],[1171.24,1430.09],[1175.89,1418.53],[1181.58,1407.32],[1188.05,1396.52],[1195.25,1386.1],[1202.99,1376.06],[1211.12,1366.3],[1219.6,1356.83],[1228.34,1347.61]],"role":"sleeve","label":"Lengan kanan"},{"id":"sleeve8","pts":[[-439.5,1225.5],[-439.5,1290.5],[-699.5,1290.5],[-699.5,1225.5]],"role":"sleeve","label":"Lengan kanan"},{"id":"back1","pts":[[1007.35,942.3],[989.06,942.56],[970.99,943.05],[961.95,943.44],[952.93,944.05],[943.9,945.03],[934.9,946.28],[925.87,947.78],[916.88,949.49],[899.02,953.47],[881.33,958.18],[863.85,963.59],[846.65,969.81],[822.53,979.13],[821.92,1022.3],[820.14,1147.28],[819.2,1212.26],[817.51,1230.66],[815.17,1248.98],[812.43,1267.25],[809.38,1285.47],[806.23,1303.67],[802.91,1321.84],[800.86,1332.53],[809.89,1341.48],[818.63,1350.7],[827.1,1360.17],[835.23,1369.94],[842.97,1379.98],[850.18,1390.39],[856.65,1401.19],[862.33,1412.41],[866.99,1423.96],[870.86,1435.8],[873.12,1444.68],[874.94,1453.68],[875.99,1460.65],[876.52,1465.32],[877.17,1473.9],[877.4,1480.36],[877.35,1486.81],[876.68,1498.5],[875.4,1510.11],[873.13,1522.45],[870.23,1534.66],[866.98,1546.27],[863.2,1557.74],[944.38,1597.25],[949.11,1594.93],[956.06,1592.46],[963.23,1590.63],[970.49,1589.25],[977.81,1588.34],[985.18,1587.92],[992.58,1587.78],[1007.35,1587.72],[1022.13,1587.78],[1029.52,1587.92],[1036.89,1588.35],[1044.22,1589.25],[1051.47,1590.63],[1058.65,1592.46],[1065.59,1594.93],[1070.32,1597.25],[1151.5,1557.74],[1147.72,1546.27],[1144.47,1534.67],[1141.57,1522.45],[1139.31,1510.11],[1138.03,1498.5],[1137.35,1486.81],[1137.3,1480.36],[1137.54,1473.9],[1138.19,1465.32],[1138.72,1460.65],[1139.77,1453.68],[1141.58,1444.69],[1143.84,1435.81],[1147.72,1423.96],[1152.37,1412.41],[1158.06,1401.19],[1164.53,1390.39],[1171.73,1379.98],[1179.47,1369.94],[1187.6,1360.17],[1196.08,1350.7],[1204.82,1341.48],[1213.85,1332.54],[1211.79,1321.84],[1208.48,1303.67],[1205.32,1285.47],[1202.28,1267.25],[1199.54,1248.98],[1197.19,1230.66],[1195.5,1212.26],[1194.56,1147.28],[1192.78,1022.3],[1192.18,979.13],[1168.06,969.81],[1150.85,963.59],[1133.37,958.18],[1115.69,953.47],[1097.83,949.49],[1088.84,947.78],[1079.81,946.28],[1070.81,945.03],[1061.78,944.05],[1052.75,943.44],[1043.71,943.05],[1025.65,942.56]],"role":"back","label":"Belakang 1"},{"id":"back2","pts":[[989.96,675.24],[804.58,675.24],[803.21,776.05],[802.95,800.22],[927.22,845.24],[989.96,845.24],[1052.69,845.24],[1176.97,800.22],[1176.7,776.05],[1175.33,675.24]],"role":"back","label":"Belakang 2"},{"id":"rib1","pts":[[1007.35,1626.9],[920.25,1626.9],[805.49,1626.9],[820.49,1666.9],[1007.35,1666.9],[1194.21,1666.9],[1209.21,1626.9],[1094.45,1626.9]],"role":"rib","label":"Rib belakang"}]}];
 var JPL3D_DEFAULT_MODEL=0; JPL3D_MODELS.forEach(function(m,i){if(m.is_default)JPL3D_DEFAULT_MODEL=i;});
 var JPL3D_FONTS = [["Anton","Anton",400],["Bebas Neue","Bebas Neue",400],["Barlow Condensed Italic","Barlow Condensed",800,1],["Barlow Condensed","Barlow Condensed",800],["Kanit Italic","Kanit",800,1],["Kanit","Kanit",800],["Big Shoulders","Big Shoulders Display",900],["Saira Condensed","Saira Condensed",800],["Teko","Teko",700],["Oswald","Oswald",700],["Russo One","Russo One",400],["Squada One","Squada One",400],["Staatliches","Staatliches",400],["Fjalla One","Fjalla One",400],["Passion One","Passion One",900],["Racing Sans One","Racing Sans One",400],["Black Ops One","Black Ops One",400],["Chakra Petch","Chakra Petch",700],["Orbitron","Orbitron",800],["Bungee","Bungee",400],["Graduate (kampus)","Graduate",400],["Alfa Slab One","Alfa Slab One",400],["Bowlby One","Bowlby One",400],["Changa One","Changa One",400],["Archivo Black","Archivo Black",400],["Rubik Mono One","Rubik Mono One",400],["Permanent Marker","Permanent Marker",400],["Bricolage Grotesque","Bricolage Grotesque",800]];
 var JPL3D__fontK = new Map();
+/* Panel rib kerah = panel rib yang labelnya mengandung "leher" (V NECK V2
+   punya "Rib leher"; model lain tidak punya panel kerah terpisah). */
+function isCollarRib(panel){ return !!(panel && panel.rib && /leher/i.test(panel.label||"")); }
 function JPL3D_At(panels, uv){
   var r = panels.map(function(M){
     var xs = M.pts.map(function(u){return u[0]}), ys = M.pts.map(function(u){return u[1]});
@@ -1472,6 +1524,63 @@ function JPL3D_Et(ctx, atlas, panel, st){
   ctx.restore();
   return t;
 }
+/* Isi per panel — padanan ya()/Bt() resmi (studio-BpjhDxI6.js):
+   ya(mode, current) -> objek fill; Bt() -> render own/image per panel.
+   own = Ba per panel (style/warna/seed/skala sendiri, TANPA transform edit
+   utama — seperti resmi); image = cover (zoom) atau tile (ukuran ulangan). */
+function JPL3D_makeFill(mode, current, defs){
+  current=current||{}; defs=defs||{};
+  if(mode==="solid") return {mode:"solid", color: current.color||defs.ribColor||"#f2b705"};
+  if(mode==="own") return {mode:"own",
+    style: current.style||defs.style||"Chevron",
+    colors: current.colors?current.colors.slice():(defs.colors?defs.colors.slice():["#0b3d91","#f2b705","#ffffff"]),
+    seed: (current.seed==null?Math.random()*99999|0:current.seed),
+    scale: current.scale||1};
+  if(mode==="image") return {mode:"image",
+    src: current.src||"", fit: current.fit||"cover", zoom: current.zoom||1,
+    tile: current.tile||120, rot: current.rot||0, color: current.color||"#ffffff"};
+  return {mode:"pattern"};
+}
+function JPL3D_panelImg(fill){
+  var im=fill.img;
+  if(im&&(im.naturalWidth||im.width)&&im.complete!==false) return im;
+  if(fill.src&&typeof Image!=="undefined"&&!fill._loading){
+    fill._loading=true;
+    var ni=new Image();
+    ni.onload=function(){ fill.img=ni; fill._loading=false; if(typeof render==="function") render(); };
+    ni.onerror=function(){ fill._loading=false; };
+    ni.src=fill.src;
+  }
+  return null;
+}
+function JPL3D_Bt(ctx, atlas, panel, st, fill, B){
+  var u=panel.bb.minX-B.ax, le=B.ay-panel.bb.maxY;
+  var x0=u-8, y0=le-8, x1=u+panel.w+8, y1=le+panel.h+8;
+  if(fill.mode==="own"){
+    JPL_ENGINE.Ba(ctx,{x0:x0,y0:y0,x1:x1,y1:y1},
+      {style:JPL_STYLE[fill.style]||JPL_STYLE[state.motif.name]||"chevron",
+       colors:fill.colors||st.basic.colors, seed:(fill.seed==null?0:fill.seed)|0,
+       scale:fill.scale||1, gh:panel.h});
+    return;
+  }
+  ctx.fillStyle=fill.color||"#ffffff"; ctx.fillRect(x0,y0,x1-x0,y1-y0);
+  var img=JPL3D_panelImg(fill);
+  if(!img) return;
+  var iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
+  ctx.save();
+  ctx.translate(u+panel.w/2, le+panel.h/2);
+  if(fill.rot) ctx.rotate((fill.rot||0)*Math.PI/180);
+  if(fill.fit==="tile"){
+    var sc=(fill.tile||120)/iw;
+    var pat=ctx.createPattern(img,"repeat");
+    if(pat&&pat.setTransform){ try{ pat.setTransform(new DOMMatrix([sc,0,0,sc,0,0])); }catch(e){} }
+    ctx.fillStyle=pat; ctx.fillRect(-3000,-3000,6000,6000);
+  } else {
+    var z=Math.max(panel.w/iw, panel.h/ih)*(fill.zoom||1);
+    ctx.scale(z,z); ctx.drawImage(img,-iw/2,-ih/2);
+  }
+  ctx.restore();
+}
 function JPL3D_Nt(ctx, atlas, st, at, opts){
   opts = opts||{};
   var W = ctx.canvas.width, Hh = ctx.canvas.height;
@@ -1481,13 +1590,18 @@ function JPL3D_Nt(ctx, atlas, st, at, opts){
   var seam = st.edit.seam!==false;
   for(var i=0;i<atlas.panels.length;i++){
     var panel = atlas.panels[i];
-    var fill = st.panelFill[panel.id] || (panel.rib?{mode:"solid", color:st.ribColor}:{mode:"pattern"});
+    /* Kerah tegak (collarPaint=false, default) mengikuti pola: panel rib
+       kerah dirender pola, bukan solid. Baru solid bila user memilih kerah
+       lain / warna kerah (collarPaint=true). Panel rib lain tetap solid. */
+    var collarRib = isCollarRib(panel) && st.collarPaint===false;
+    var fill = st.panelFill[panel.id] || (panel.rib ? (collarRib ? {mode:"pattern"} : {mode:"solid", color:st.ribColor}) : {mode:"pattern"});
     var B = JPL3D_nt(atlas, panel, seam);
     ctx.save();
     ctx.setTransform(at,0,0,at,(B.ax-atlas.uMin)*at,(atlas.vTop-B.ay)*at);
     var u = panel.bb.minX - B.ax, le = B.ay - panel.bb.maxY;
     ctx.beginPath(); ctx.rect(u-6, le-6, panel.w+12, panel.h+12); ctx.clip();
     if(fill.mode==="solid"){ ctx.fillStyle=fill.color||st.ribColor; ctx.fillRect(u-6,le-6,panel.w+12,panel.h+12); }
+    else if(fill.mode==="own"||fill.mode==="image"){ JPL3D_Bt(ctx, atlas, panel, st, fill, B); }
     else { JPL3D_Et(ctx, atlas, panel, st); }
     ctx.restore();
   }
@@ -1506,16 +1620,6 @@ function JPL3D_Pt(ctx, atlas, st, at){
     ctx.restore();
   }
 }
-function JPL3D_fontIndex(name){
-  if(!name) return 0;
-  var n = String(name).replace(/ ExtraBold$/,"").replace(/ Bold$/,"");
-  for(var i=0;i<JPL3D_FONTS.length;i++) if(JPL3D_FONTS[i][1]===n) return i;
-  return 0;
-}
-function JPL3D_layerOn(name){
-  for(var i=0;i<layers.length;i++) if(layers[i].name===name) return layers[i].on;
-  return false;
-}
 function JPL3D_buildState(atlas){
   var adv = state.mode==="Advanced";
   var tile = null;
@@ -1523,27 +1627,39 @@ function JPL3D_buildState(atlas){
   var st = {
     mode: adv?"advanced":"basic",
     basic: {style: JPL_STYLE[state.motif.name], colors: state.colors, seed: state.seed, scale: state.scale||1},
-    edit: {scale:1, rot:0, offX:0, offY:0, flip:false, seam:true, repeats:2},
-    panelFill: {},
-    ribColor: state.ribCollar||"#e8c547",
+    edit: Object.assign({scale:1, rot:0, offX:0, offY:0, flip:false, seam:true, repeats:2}, state.edit||{}),
+    panelFill: state.panelFill||{},
+    ribColor: state.ribCollar||"#f2b705",
+    collarPaint: !!state.collarPaint,
     advTile: tile,
     customImg: (state.custom&&state.custom.img&&state.custom.img.complete&&state.custom.img.naturalWidth)?state.custom.img:null,
     layers: []
   };
   if(!atlas) return st;
-  var front=null, back=null;
-  for(var i=0;i<atlas.panels.length;i++){var _p=atlas.panels[i];if(!front&&_p.role==="front")front=_p;if(!back&&_p.role==="back")back=_p;}
-  var ts = textState;
-  function txt(panel, name, text, size, fx, fy){
-    if(!panel) return;
-    st.layers.push({panel:panel.id, type:"text", text:text, font:JPL3D_fontIndex(ts.font),
-      size:size, color:ts.color, lx:panel.w*fx, ly:panel.h*fy, rot:ts.rot||0,
-      opacity:(ts.opacity==null?100:ts.opacity)/100, hidden:!JPL3D_layerOn(name), upper:true, strokeW:0});
+  /* Lapisan (resmi: state.layers, Kt/te/ee) — posisi disimpan sebagai fraksi
+     panel (fx/fy 0..1), dikonversi ke mm di sini; layer yang panelnya tidak
+     ada di model aktif dilewati. */
+  var list = state.layers||[];
+  for(var li=0; li<list.length; li++){
+    var L = list[li];
+    if(L.hidden) continue;
+    var panel = null;
+    for(var pi=0; pi<atlas.panels.length; pi++) if(atlas.panels[pi].id===L.panel){ panel=atlas.panels[pi]; break; }
+    if(!panel) continue;
+    var fx = (L.fx==null?0.5:L.fx), fy = (L.fy==null?0.3:L.fy);
+    if(L.type==="image"){
+      st.layers.push({panel:panel.id, type:"image",
+        img:(L.img&&((L.img.naturalWidth||L.img.width)&&L.img.complete!==false))?L.img:null,
+        w:L.w||80, lx:panel.w*fx, ly:panel.h*fy, rot:L.rot||0,
+        opacity:(L.opacity==null?1:L.opacity), hidden:false});
+    } else {
+      st.layers.push({panel:panel.id, type:"text", text:L.text||"",
+        font:(L.font==null?0:L.font), size:L.size||70,
+        color:L.color||"#ffffff", stroke:(L.stroke==null?"#0b1d3a":L.stroke),
+        strokeW:L.strokeW||0, lx:panel.w*fx, ly:panel.h*fy, rot:L.rot||0,
+        opacity:(L.opacity==null?1:L.opacity), italic:!!L.italic, upper:true, hidden:false});
+    }
   }
-  txt(front, "Teks depan", ts.text||"", ts.size||24, 0.5, 0.22);
-  txt(back, "Nama belakang", (state.backText||"HENDRI"), 34, 0.5, 0.30);
-  txt(back, "Nomor belakang", "7", 110, 0.5, 0.55);
-  txt(front, "Sponsor", "SPONSOR", 12, 0.5, 0.88);
   return st;
 }
 
@@ -1567,8 +1683,11 @@ function fmt(n){return n.toFixed(1).replace(".",",")}
 function drawAtlas(){
   var w=atlas.width,h=atlas.height;actx.clearRect(0,0,w,h);
   actx.save();actx.translate(w/2,h/2);actx.scale(state.zoom,state.zoom);actx.translate(-w/2,-h/2);
-  /* rib strip */
-  actx.fillStyle=state.ribCollar;actx.fillRect(70,26,500,20);actx.strokeStyle="#5b6f68";actx.strokeRect(70,26,500,20);
+  /* rib strip: kerah tegak (collarPaint=false) mengikuti pola; solid bila
+     user mewarnai kerah / memilih kerah lain (collarPaint=true) */
+  if(state.collarPaint){ actx.fillStyle=state.ribCollar; actx.fillRect(70,26,500,20); }
+  else { patternFill(actx,70,26,500,20,0,0); }
+  actx.strokeStyle="#5b6f68";actx.strokeRect(70,26,500,20);
   actx.fillStyle="#22332c";actx.font="700 11px Oswald,sans-serif";actx.textAlign="center";actx.fillText("RIB LEHER",320,13);
   var d=sizeDims();
   drawPanel(actx,36,66,272,392,"DEPAN",fmt(d[0])+" × "+fmt(d[1])+" cm",0,"body");
@@ -1641,6 +1760,7 @@ function buildCustomTiles(){
 }
 
 function syncWells(){
+  recolorTextLayers();
   var box=$("colorWells");box.innerHTML="";
   var labels=["Warna 1 (dasar)","Warna 2","Warna 3"];if(state.mode==="Advanced")labels.push("Warna 4");
   labels.forEach(function(lab,i){
@@ -1650,7 +1770,7 @@ function syncWells(){
     var well=document.createElement("div");well.className="well";
     var inp=document.createElement("input");inp.type="color";inp.value=state.colors[i]||"#ffffff";
     var code=document.createElement("code");code.textContent=inp.value;
-    inp.oninput=function(){state.colors[i]=inp.value;code.textContent=inp.value;render()};
+    inp.oninput=function(){state.colors[i]=inp.value;code.textContent=inp.value;recolorTextLayers();render()};
     well.appendChild(inp);well.appendChild(code);
     if(state.mode==="Advanced"){var cp=document.createElement("button");cp.className="copybtn";cp.textContent="⧉";cp.title="Salin hex";cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(inp.value);toast("Hex disalin: "+inp.value)};well.appendChild(cp)}
     row.appendChild(well);box.appendChild(row);
@@ -1680,50 +1800,394 @@ sliderSet($("glassSliders"),[["Lebar glass",[6,80],24],["Kekuatan glass",[0,100]
 function buildModelSelects(){["modelSel","modelSel2"].forEach(function(id){var s=document.getElementById(id);if(!s)return;s.innerHTML="";JPL3D_MODELS.forEach(function(m,i){var o=document.createElement("option");o.value=String(i);o.text=m.name+" · "+(m.size_label||"M");s.appendChild(o)})})}
 function updateModelFoot(){var m=JPL3D_MODELS[state.model||0];var f=document.getElementById("modelFoot");if(f&&m)f.textContent="Model 3D asli ("+m.name+") · seret untuk memutar, scroll untuk zoom, pilih sudut kamera · aktifkan Geser (atau klik kanan) untuk menggeser model.";var sub=document.getElementById("atlasSub");if(sub&&m)sub.textContent=m.panels.length+" panel · ukuran "+state.size}
 function syncModelLabel(){var i=state.model||0;["modelSel","modelSel2"].forEach(function(id){var s=document.getElementById(id);if(s&&s.options.length)s.value=String(i)});updateModelFoot()}
-function switchModel3D(i){i=+i||0;if(i<0||i>=JPL3D_MODELS.length)i=0;state.model=i;syncModelLabel();if(window.JPL3D&&window.JPL3D.setModel)window.JPL3D.setModel(i)}
+function switchModel3D(i){i=+i||0;if(i<0||i>=JPL3D_MODELS.length)i=0;state.model=i;syncModelLabel();buildPanelFills();buildLayerList();if(window.JPL3D&&window.JPL3D.setModel)window.JPL3D.setModel(i)}
 pillGrid($("sizeGrid"),["S","M","L","XL","XXL"],"M",function(s){state.size=s;syncModelLabel();drawAtlas();pillGrid($("sizeGrid"),["S","M","L","XL","XXL"],s,arguments.callee)});
 pillGrid($("collarGrid"),["V-neck","O-neck","Polo","Berdiri"],"Berdiri",function(c){state.collar=c;state.collarPaint=(c!=="Berdiri");drawJersey();pillGrid($("collarGrid"),["V-neck","O-neck","Polo","Berdiri"],c,arguments.callee)});
 pillGrid($("sleeveGrid"),["Pendek","Panjang","Tanpa lengan"],"Pendek",function(s){state.sleeve=s;drawAtlas();drawJersey();pillGrid($("sleeveGrid"),["Pendek","Panjang","Tanpa lengan"],s,arguments.callee)});
 pillGrid($("zipGrid"),["Tanpa ritsleting","Depan","Belakang"],"Tanpa ritsleting",function(){drawJersey()});
 pillGrid($("fabricGrid"),["Sublim","Interlock","Diamond","Mesh"],"Sublim",function(){});
-["Logo dada kiri","Badan belang","Kantong","Sponsor lengan","Garansi"].forEach(function(n){var row=document.createElement("div");row.className="switchrow";row.innerHTML="<span>"+n+"</span>";var l=document.createElement("label");l.className="switch";var i=document.createElement("input");i.type="checkbox";i.onchange=function(){if(n==="Sponsor lengan"){layers[5].on=i.checked;drawJersey()}if(n==="Logo dada kiri"){layers[1].on=i.checked;drawJersey()}toast(n+(i.checked?" aktif":" nonaktif"))};l.appendChild(i);l.appendChild(document.createElement("i"));row.appendChild(l);$("detailToggles").appendChild(row)});
-$("ribCollar").oninput=function(e){state.ribCollar=e.target.value;state.collarPaint=true;e.target.nextElementSibling.textContent=e.target.value;drawAtlas();drawJersey()};
-$("ribCuff").oninput=function(e){state.ribCuff=e.target.value;e.target.nextElementSibling.textContent=e.target.value;drawAtlas();drawJersey()};
+$("ribCollar").oninput=function(e){state.ribCollar=e.target.value;state.collarPaint=true;e.target.nextElementSibling.textContent=e.target.value;buildPanelFills();drawAtlas();drawJersey()};
+$("ribCuff").oninput=function(e){state.ribCuff=e.target.value;e.target.nextElementSibling.textContent=e.target.value;buildPanelFills();drawAtlas();drawJersey()};
+
+/* ===== Edit pattern + Isi per panel (resmi: Rt/ke + Mt/ya/xa) =====
+   Slider menulis state.edit lalu render() (pola jahit 2D via patternFill
+   + atlas 3D via buildState/vt). Isi per panel dibangun dari panel model
+   aktif (JPL3D_MODELS[state.model].panels, label apa adanya); dropdown
+   menulis state.panelFill[panel.id]. Klik-pilih panel di pola 2D/3D
+   BELUM ada di replika (tidak ada wiring klik di atlasCanvas/viewer) —
+   tidak dibuat dari nol; daftar di bawah ini cara mengubah isinya. */
+var EDIT_DEFAULT={scale:1,rot:0,offX:0,offY:0,flip:false,seam:true,repeats:2};
+function refreshEditUI(){
+  var ed=state.edit||EDIT_DEFAULT;
+  $("eScale").value=ed.scale; $("vEScale").textContent="×"+(+ed.scale).toFixed(2).replace(".",",");
+  $("eRot").value=ed.rot; $("vERot").textContent=Math.round(ed.rot)+"°";
+  $("eX").value=ed.offX; $("vEX").textContent=(ed.offX/10).toFixed(1).replace(".",",")+" cm";
+  $("eY").value=ed.offY; $("vEY").textContent=(ed.offY/10).toFixed(1).replace(".",",")+" cm";
+  $("eRep").value=ed.repeats; $("vERep").textContent="×"+ed.repeats;
+  $("eFlip").checked=!!ed.flip; $("eSeam").checked=ed.seam!==false;
+}
+function bindEditSlider(id,out,key,fmtFn){
+  $(id).oninput=function(e){ if(!state.edit)state.edit=Object.assign({},EDIT_DEFAULT); state.edit[key]=+e.target.value; $(out).textContent=fmtFn(state.edit[key]); render(); };
+}
+bindEditSlider("eScale","vEScale","scale",function(v){return "×"+v.toFixed(2).replace(".",",")});
+bindEditSlider("eRot","vERot","rot",function(v){return Math.round(v)+"°"});
+bindEditSlider("eX","vEX","offX",function(v){return (v/10).toFixed(1).replace(".",",")+" cm"});
+bindEditSlider("eY","vEY","offY",function(v){return (v/10).toFixed(1).replace(".",",")+" cm"});
+bindEditSlider("eRep","vERep","repeats",function(v){return "×"+v});
+$("eFlip").onchange=function(e){ if(!state.edit)state.edit=Object.assign({},EDIT_DEFAULT); state.edit.flip=e.target.checked; render(); };
+$("eSeam").onchange=function(e){ if(!state.edit)state.edit=Object.assign({},EDIT_DEFAULT); state.edit.seam=e.target.checked; render(); };
+$("eReset").onclick=function(){ Object.assign(state.edit,EDIT_DEFAULT); refreshEditUI(); render(); };
+
+var PANEL_FILL_MODES=[["pattern","Pattern utama"],["solid","Warna polos"],["own","Pattern sendiri"],["image","Upload gambar"]];
+var PANEL_FILL_CATS=["Basic","Tie-dye","Strip","Vintage","Acid","Fauna"];
+function panelFillDefs(){ return {style:state.motif.name, colors:state.colors.slice(), ribColor:state.ribCollar||"#f2b705"}; }
+function panelFillDefault(panel){
+  var pf=state.panelFill[panel.id];
+  if(pf) return pf;
+  if(isCollarRib(panel) && state.collarPaint===false) return {mode:"pattern"};
+  return panel.rib?{mode:"solid",color:state.ribCollar||"#f2b705"}:{mode:"pattern"};
+}
+function pfSlider(label,min,max,step,value,fmtFn,oninput){
+  var row=document.createElement("div"); row.className="sliderrow";
+  var lab=document.createElement("label"); lab.textContent=label; row.appendChild(lab);
+  var out=document.createElement("output"); out.textContent=fmtFn(value); row.appendChild(out);
+  var inp=document.createElement("input"); inp.type="range";
+  inp.min=min; inp.max=max; inp.step=step; inp.value=value;
+  inp.oninput=function(){ out.textContent=fmtFn(+inp.value); oninput(+inp.value); };
+  row.appendChild(inp); return row;
+}
+function buildPanelFillExtras(panel, fill, box, rebuild){
+  box.innerHTML="";
+  function touch(){ if(!state.panelFill[panel.id]) state.panelFill[panel.id]=fill; }
+  if(fill.mode==="solid"){
+    var cr=document.createElement("div"); cr.className="pf-colorrow";
+    var lab=document.createElement("label"); lab.textContent="Warna"; cr.appendChild(lab);
+    var ci=document.createElement("input"); ci.type="color"; ci.value=fill.color||"#ffffff";
+    ci.oninput=function(){ touch(); fill.color=ci.value; render(); };
+    cr.appendChild(ci); box.appendChild(cr);
+  } else if(fill.mode==="own"){
+    var row=document.createElement("div"); row.className="row";
+    var sel=document.createElement("select"); sel.setAttribute("aria-label","Motif "+panel.label);
+    PANEL_FILL_CATS.forEach(function(cat){
+      var og=document.createElement("optgroup"); og.label=cat;
+      MODES[cat].forEach(function(mo){
+        var o=document.createElement("option"); o.value=mo.name; o.textContent=mo.name;
+        if(fill.style===mo.name) o.selected=true; og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    sel.onchange=function(){ touch(); fill.style=sel.value; render(); };
+    row.appendChild(sel);
+    var rnd=document.createElement("button"); rnd.className="btn sm"; rnd.type="button"; rnd.textContent="Acak";
+    rnd.title="Acak motif, warna, dan seed untuk panel ini";
+    rnd.onclick=function(){
+      touch();
+      var cat=PANEL_FILL_CATS[Math.floor(Math.random()*PANEL_FILL_CATS.length)];
+      var list=MODES[cat].filter(function(mo){ return JPL_STYLE[mo.name]!=="solid"; });
+      var mo=list[Math.floor(Math.random()*list.length)];
+      fill.style=mo.name;
+      var pals=MODE_PALETTES[cat]||PALETTES;
+      fill.colors=pals[Math.floor(Math.random()*pals.length)].slice();
+      fill.seed=Math.random()*99999|0;
+      render(); rebuild();
+    };
+    row.appendChild(rnd);
+    var ns=document.createElement("button"); ns.className="btn sm"; ns.type="button"; ns.textContent="Seed baru";
+    ns.onclick=function(){ touch(); fill.seed=Math.random()*99999|0; render(); };
+    row.appendChild(ns);
+    box.appendChild(row);
+    var cols=document.createElement("div"); cols.className="pf-cols";
+    (fill.colors||[]).forEach(function(c,ix){
+      var ci2=document.createElement("input"); ci2.type="color"; ci2.value=c;
+      ci2.setAttribute("aria-label","Warna "+(ix+1)+" "+panel.label);
+      ci2.oninput=function(){ touch(); fill.colors[ix]=ci2.value; render(); };
+      cols.appendChild(ci2);
+    });
+    box.appendChild(cols);
+    box.appendChild(pfSlider("Skala",0.4,2.5,0.05,fill.scale||1,function(v){return "×"+v.toFixed(2).replace(".",",")},function(v){ touch(); fill.scale=v; render(); }));
+  } else if(fill.mode==="image"){
+    var fi=document.createElement("input"); fi.type="file"; fi.accept="image/*";
+    fi.setAttribute("aria-label","Upload gambar "+panel.label);
+    fi.onchange=function(){
+      var f=fi.files&&fi.files[0]; if(!f) return;
+      if(f.size>8e6){ toast("Gambar terlalu besar, maksimal 8 MB"); return; }
+      var r=new FileReader();
+      r.onload=function(){
+        var im=new Image();
+        im.onload=function(){ touch(); fill.src=r.result; fill.img=im; render(); rebuild(); toast("Gambar dipasang di "+panel.label); };
+        im.onerror=function(){ toast("Gambar tidak bisa dibaca"); };
+        im.src=r.result;
+      };
+      r.readAsDataURL(f);
+    };
+    box.appendChild(fi);
+    if(fill.src){
+      var row2=document.createElement("div"); row2.className="row";
+      var fs=document.createElement("select"); fs.setAttribute("aria-label","Mode gambar "+panel.label);
+      [["cover","Penuhi panel"],["tile","Ulang (pattern)"]].forEach(function(ft){
+        var o=document.createElement("option"); o.value=ft[0]; o.textContent=ft[1];
+        if(fill.fit===ft[0]) o.selected=true; fs.appendChild(o);
+      });
+      fs.onchange=function(){ touch(); fill.fit=fs.value; render(); rebuild(); };
+      row2.appendChild(fs);
+      var del=document.createElement("button"); del.className="btn sm"; del.type="button"; del.textContent="Hapus gambar";
+      del.onclick=function(){ touch(); fill.src=""; fill.img=null; render(); rebuild(); };
+      row2.appendChild(del);
+      box.appendChild(row2);
+      if(fill.fit==="tile"){
+        box.appendChild(pfSlider("Ukuran ulangan",20,600,5,fill.tile||120,function(v){return v+" mm"},function(v){ touch(); fill.tile=v; render(); }));
+      } else {
+        box.appendChild(pfSlider("Zoom",1,4,0.05,fill.zoom||1,function(v){return "×"+v.toFixed(2).replace(".",",")},function(v){ touch(); fill.zoom=v; render(); }));
+      }
+      box.appendChild(pfSlider("Putar",-180,180,1,fill.rot||0,function(v){return v+"°"},function(v){ touch(); fill.rot=v; render(); }));
+    }
+  }
+}
+function buildPanelFills(){
+  var box=$("panelFills"); if(!box) return;
+  box.innerHTML="";
+  var model=JPL3D_MODELS[state.model||0]; if(!model||!model.panels) return;
+  if(!state.panelFill) state.panelFill={};
+  Object.keys(state.panelFill).forEach(function(id){
+    if(!model.panels.some(function(p){return p.id===id})) delete state.panelFill[id];
+  });
+  model.panels.forEach(function(panel){
+    var fill=panelFillDefault(panel);
+    var row=document.createElement("div"); row.className="pf"; row.dataset.panel=panel.id;
+    var head=document.createElement("div"); head.className="pf-h";
+    var lab=document.createElement("span"); lab.textContent=panel.label; head.appendChild(lab);
+    var sel=document.createElement("select"); sel.setAttribute("aria-label","Isi "+panel.label);
+    PANEL_FILL_MODES.forEach(function(m){
+      var o=document.createElement("option"); o.value=m[0]; o.textContent=m[1];
+      if(fill.mode===m[0]) o.selected=true; sel.appendChild(o);
+    });
+    sel.onchange=function(){
+      state.panelFill[panel.id]=JPL3D_makeFill(sel.value, state.panelFill[panel.id]||fill, panelFillDefs());
+      render(); rebuildExtras();
+    };
+    head.appendChild(sel); row.appendChild(head);
+    var more=document.createElement("div"); more.className="pf-more"; row.appendChild(more);
+    function rebuildExtras(){ buildPanelFillExtras(panel, state.panelFill[panel.id]||fill, more, rebuildExtras); }
+    rebuildExtras();
+    box.appendChild(row);
+  });
+}
 $("modelSel").onchange=function(e){switchModel3D(e.target.value)};
 $("modelSel2").onchange=function(e){switchModel3D(e.target.value)};
 
-/* elemen tab */
-var FONTS=["Anton","Archivo Black","Oswald","Bebas Neue","Montserrat ExtraBold","Inter Bold","Poppins Bold","Roboto Condensed","Barlow Condensed","Teko","Chakra Petch","Space Grotesk","Archivo Expanded","Rubik","Work Sans","DM Sans","Bricolage","Sora","Manrope","Plus Jakarta Sans","Lexend","Outfit","Nunito","Quicksand","Comfortaa","Fredoka","Baloo 2"];
-var fontSel=$("fontSel");FONTS.forEach(function(f){var o=document.createElement("option");o.textContent=f;fontSel.appendChild(o)});
-fontSel.onchange=function(){textState.font=fontSel.value.replace(" ExtraBold","").replace(" Bold","");drawJersey()};
-function buildLayers(){
-  var box=$("layerList");box.innerHTML="";
-  layers.forEach(function(l,i){var d=document.createElement("div");d.className="layer"+(i===selLayer?" sel":"");
-    var b=document.createElement("button");b.style.flex="1";b.style.textAlign="left";b.innerHTML="<b>"+l.name+"</b>";b.onclick=function(){selLayer=i;$("layerName").textContent=l.name;buildLayers()};
-    var eye=document.createElement("button");eye.textContent=l.on?"👁":"🚫";eye.title="Tampilkan / sembunyikan";eye.onclick=function(){l.on=!l.on;buildLayers();drawJersey()};
-    var up=document.createElement("button");up.textContent="↑";up.onclick=function(){if(i>0){var t=layers[i-1];layers[i-1]=layers[i];layers[i]=t;buildLayers()}};
-    var dn=document.createElement("button");dn.textContent="↓";dn.onclick=function(){if(i<layers.length-1){var t=layers[i+1];layers[i+1]=layers[i];layers[i]=t;buildLayers()}};
-    d.appendChild(b);d.appendChild(eye);d.appendChild(up);d.appendChild(dn);box.appendChild(d)});
+/* elemen tab (resmi: Tambah + Lapisan + layerForm — Kt/te/ee/V/Qt/B/we) */
+/* Layer disimpan di state.layers (posisi sebagai fraksi panel fx/fy 0..1;
+   resmi memakai mm lx/ly — setara secara visual). Default: satu layer
+   "JAPAN" depan (resmi he(): Kt("front",{text:"JAPAN",size:62,ly:h*.3})). */
+var layerSeq = 2;               /* l1 dipakai layer default JAPAN */
+var selLayerId = "l1";
+function layerPanelId(role){
+  var m=JPL3D_MODELS[state.model||0];
+  if(m&&m.panels){ for(var i=0;i<m.panels.length;i++) if(m.panels[i].role===role) return m.panels[i].id; }
+  return null;
 }
-buildLayers();
-$("addLayerBtn").onclick=function(){layers.push({name:"Layer "+(layers.length+1),on:true});buildLayers();toast("Layer baru ditambahkan")};
-$("clearLayersBtn").onclick=function(){layers.forEach(function(l){l.on=false});buildLayers();drawJersey();toast("Semua layer dikeluarkan dari tampilan")};
-$("chestText").oninput=function(e){textState.text=e.target.value;drawJersey()};
-$("textColor").oninput=function(e){textState.color=e.target.value;e.target.nextElementSibling.textContent=e.target.value;drawJersey()};
-sliderSet($("textSliders"),[["Ukuran",[8,60],24,function(v){textState.size=v;drawJersey()}],["Posisi X",[0,100],50,function(v){textState.x=v;drawJersey()}],["Posisi Y",[0,60],21,function(v){textState.y=v;drawJersey()}],["Rotasi",[-45,45],0,function(v){textState.rot=v;drawJersey()}],["Tebal",[100,900,100],900,function(v){textState.weight=v;drawJersey()}],["Jarak huruf",[0,20],0,function(v){textState.spacing=v;drawJersey()}],["Opacity",[0,100],100,function(v){textState.opacity=v;drawJersey()}]]);
-["JP","SIG","SGCC","RIDE","★"].forEach(function(t){var b=document.createElement("button");b.textContent=t;b.onclick=function(){logoOn=true;layers[1].on=true;buildLayers();drawJersey();toast("Logo '"+t+"' dipasang di dada kiri")};$("logoStrip").appendChild(b)});
-$("removeLogoBtn").onclick=function(){logoOn=false;drawJersey();toast("Logo dihapus")};
+function panelDims(id){
+  var m=JPL3D_MODELS[state.model||0];
+  if(m&&m.panels){ for(var i=0;i<m.panels.length;i++){ var p=m.panels[i]; if(p.id===id){
+    var xs=p.pts.map(function(u){return u[0]}), ys=p.pts.map(function(u){return u[1]});
+    return {w:Math.max.apply(null,xs)-Math.min.apply(null,xs), h:Math.max.apply(null,ys)-Math.min.apply(null,ys)};
+  }}}
+  return {w:500,h:500};
+}
+function selLayer(){ for(var i=0;i<state.layers.length;i++) if(state.layers[i].id===selLayerId) return state.layers[i]; return null; }
+/* fe() + lt() resmi: warna teks ikut luminansi warna dasar (terang -> #111111, gelap -> #ffffff) */
+function textInkColor(){
+  var c=(state.colors&&state.colors[0])||"#ffffff";
+  var n=parseInt(c.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  var lum=(0.2126*r+0.7152*g+0.0722*b)/255;
+  return lum>0.55?"#111111":"#ffffff";
+}
+function recolorTextLayers(){
+  var ink=textInkColor();
+  (state.layers||[]).forEach(function(L){ if(L.type==="text"){ L.color=ink; L.stroke=(ink==="#ffffff"?"#0b1d3a":"#ffffff"); } });
+}
+function addTextLayer(role, opts){
+  var pid=layerPanelId(role); if(!pid){ toast("Panel tidak ada di model ini"); return; }
+  var ink=textInkColor();
+  var L={id:"l"+(layerSeq++), type:"text", panel:pid, _role:role,
+    text:opts.text||"TEKS", font:0, size:opts.size||70, color:ink,
+    stroke:(ink==="#ffffff"?"#0b1d3a":"#ffffff"), strokeW:0, rot:0, opacity:1, italic:false,
+    fx:0.5, fy:(opts.fy==null?0.5:opts.fy)};
+  state.layers.push(L); selLayerId=L.id;
+  buildLayerList(); drawJersey();
+}
+/* Gt() resmi: gambar di-downscale maks 1400 px jadi PNG */
+function loadLayerImage(file, done){
+  var r=new FileReader();
+  r.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var w=im.naturalWidth, h=im.naturalHeight, sc=Math.min(1, 1400/Math.max(w,h));
+      if(sc>=1){ done(r.result, im); return; }
+      var cv=document.createElement("canvas"); cv.width=Math.round(w*sc); cv.height=Math.round(h*sc);
+      cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+      var url=cv.toDataURL("image/png");
+      var im2=new Image();
+      im2.onload=function(){ done(url, im2); };
+      im2.onerror=function(){ toast("Gambar tidak bisa dibaca"); };
+      im2.src=url;
+    };
+    im.onerror=function(){ toast("Gambar tidak bisa dibaca"); };
+    im.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+function addImageLayer(role, file, opts){
+  if(!file) return;
+  if(file.size>8e6){ toast("Gambar terlalu besar, maksimal 8 MB"); return; }
+  loadLayerImage(file, function(url, im){
+    var pid=layerPanelId(role); if(!pid){ toast("Panel tidak ada di model ini"); return; }
+    var L={id:"l"+(layerSeq++), type:"image", panel:pid, _role:role, src:url, img:im,
+      name:(file.name||"Gambar").replace(/\.[^.]+$/,"").slice(0,30), rot:0, opacity:1,
+      w:opts.w, fx:opts.fx, fy:opts.fy};
+    state.layers.push(L); selLayerId=L.id;
+    buildLayerList(); drawJersey(); toast("Gambar ditambahkan");
+  });
+}
+/* V() resmi: daftar terbalik (terbaru di atas), item = tombol + thumbnail + label panel */
+function buildLayerList(){
+  var box=$("layerList"); if(!box) return; box.innerHTML="";
+  var model=JPL3D_MODELS[state.model||0];
+  for(var i=state.layers.length-1;i>=0;i--){
+    (function(L){
+      var b=document.createElement("button"); b.type="button";
+      b.className="layer"+(L.id===selLayerId?" sel":"");
+      if(L.type==="image"&&L.src){ var im=document.createElement("img"); im.src=L.src; im.alt=""; b.appendChild(im); }
+      var sp=document.createElement("span"); sp.textContent=(L.type==="image"?(L.name||"Gambar"):(L.text||"(kosong)")); b.appendChild(sp);
+      var sm=document.createElement("small"); var pn="";
+      if(model&&model.panels){ for(var k=0;k<model.panels.length;k++) if(model.panels[k].id===L.panel){ pn=model.panels[k].label; break; } }
+      sm.textContent=pn; b.appendChild(sm);
+      b.onclick=function(){ selLayerId=L.id; buildLayerList(); };
+      box.appendChild(b);
+    })(state.layers[i]);
+  }
+  refreshLayerForm();
+}
+/* ka() resmi: opsi panel (non-rib) dari model aktif */
+function buildLayerPanels(){
+  var lp=$("lPanel"); if(!lp) return; lp.innerHTML="";
+  var m=JPL3D_MODELS[state.model||0]; if(!m) return;
+  m.panels.filter(function(p){return p.role!=="rib";}).forEach(function(p){
+    var o=document.createElement("option"); o.value=p.id; o.textContent=p.label; lp.appendChild(o);
+  });
+}
+/* Qt() resmi: isi form dari layer terpilih; field teks disembunyikan bila image */
+function refreshLayerForm(){
+  var form=$("layerForm"); if(!form) return;
+  var L=selLayer();
+  form.style.display=L?"":"none";
+  if(!L) return;
+  var isImg=(L.type==="image");
+  document.querySelectorAll('#layerForm [data-for="text"]').forEach(function(n){ n.style.display=isImg?"none":""; });
+  document.querySelectorAll('#layerForm [data-for="image"]').forEach(function(n){ n.style.display=isImg?"":"none"; });
+  if(isImg){
+    $("lW").value=L.w||80; $("vLW").textContent=Math.round(L.w||80)+" mm";
+  } else {
+    if(document.activeElement!==$("lText")) $("lText").value=L.text||"";
+    $("lFont").value=String(L.font||0);
+    $("lSize").value=L.size||70; $("vLSize").textContent=Math.round(L.size||70)+" mm";
+    $("lColor").value=L.color||"#ffffff"; $("lColor").nextElementSibling.textContent=L.color||"#ffffff";
+    $("lStroke").value=L.stroke||"#0b1d3a"; $("lStroke").nextElementSibling.textContent=L.stroke||"#0b1d3a";
+    $("lStrokeW").value=L.strokeW||0; $("vLSW").textContent=(+L.strokeW||0).toFixed(1).replace(".",",")+" mm";
+    $("lItalic").checked=!!L.italic;
+  }
+  $("lX").value=Math.round((L.fx==null?0.5:L.fx)*100); $("vLX").textContent=Math.round((L.fx==null?0.5:L.fx)*100)+"%";
+  $("lY").value=Math.round((L.fy==null?0.3:L.fy)*100); $("vLY").textContent=Math.round((L.fy==null?0.3:L.fy)*100)+"%";
+  $("lRot").value=L.rot||0; $("vLRot").textContent=Math.round(L.rot||0)+"°";
+  $("lOp").value=(L.opacity==null?1:L.opacity); $("vLOp").textContent=Math.round((L.opacity==null?1:L.opacity)*100)+"%";
+  buildLayerPanels();
+  var lp=$("lPanel"); if(lp) lp.value=L.panel;
+}
+function moveLayer(d){ /* we() resmi: lUp=we(1), lDown=we(-1) */
+  var ix=-1; for(var i=0;i<state.layers.length;i++) if(state.layers[i].id===selLayerId) ix=i;
+  var j=ix+d; if(ix<0||j<0||j>=state.layers.length) return;
+  var t=state.layers[ix]; state.layers[ix]=state.layers[j]; state.layers[j]=t;
+  buildLayerList(); drawJersey();
+}
+/* Tambah (resmi te(): + Nama belakang 58 @20%, + Nomor belakang "10" 250 @46%, + Teks depan 60 @60%) */
+$("addNameBtn").onclick=function(){ addTextLayer("back",{text:"NAMA",size:58,fy:0.2}); };
+$("addNumberBtn").onclick=function(){ addTextLayer("back",{text:"10",size:250,fy:0.46}); };
+$("addTextBtn").onclick=function(){ addTextLayer("front",{text:"TEKS",size:60,fy:0.6}); };
+/* Upload (resmi ee(): tim depan w80 @70%/20%, sponsor depan w230 @50%/36%, apparel depan w55 @30%/20%) */
+$("upTeamBtn").onclick=function(){ $("upTeam").click(); };
+$("upTeam").onchange=function(){ addImageLayer("front", this.files[0], {w:80,fx:0.7,fy:0.2}); this.value=""; };
+$("upSponsorBtn").onclick=function(){ $("upSponsor").click(); };
+$("upSponsor").onchange=function(){ addImageLayer("front", this.files[0], {w:230,fx:0.5,fy:0.36}); this.value=""; };
+$("upApparelBtn").onclick=function(){ $("upApparel").click(); };
+$("upApparel").onchange=function(){ addImageLayer("front", this.files[0], {w:55,fx:0.3,fy:0.2}); this.value=""; };
+/* lFont: 28 font resmi (JPL3D_FONTS, value=index) */
+JPL3D_FONTS.forEach(function(f,i){var o=document.createElement("option");o.value=String(i);o.textContent=f[0];$("lFont").appendChild(o)});
+/* B() resmi: tiap input menulis layer terpilih lalu drawJersey() + refresh form */
+function bindLayerField(id, ev, fn){
+  $(id).addEventListener(ev, function(e){ var L=selLayer(); if(!L) return; fn(L, e.target); drawJersey(); refreshLayerForm(); });
+}
+bindLayerField("lText","input",function(L,el){ L.text=el.value; buildLayerList(); });
+bindLayerField("lFont","change",function(L,el){ L.font=+el.value; });
+bindLayerField("lSize","input",function(L,el){ L.size=+el.value; });
+bindLayerField("lW","input",function(L,el){ L.w=+el.value; });
+bindLayerField("lColor","input",function(L,el){ L.color=el.value; });
+bindLayerField("lStroke","input",function(L,el){ L.stroke=el.value; });
+bindLayerField("lStrokeW","input",function(L,el){ L.strokeW=+el.value; });
+bindLayerField("lItalic","change",function(L,el){ L.italic=el.checked; });
+bindLayerField("lX","input",function(L,el){ L.fx=+el.value/100; });
+bindLayerField("lY","input",function(L,el){ L.fy=+el.value/100; });
+bindLayerField("lRot","input",function(L,el){ L.rot=+el.value; });
+bindLayerField("lOp","input",function(L,el){ L.opacity=+el.value; });
+bindLayerField("lPanel","change",function(L,el){ L.panel=el.value; var role=null; var m=JPL3D_MODELS[state.model||0]; if(m&&m.panels){ for(var k=0;k<m.panels.length;k++) if(m.panels[k].id===el.value){ role=m.panels[k].role; break; } } L._role=role; buildLayerList(); });
+$("lCenter").onclick=function(){ var L=selLayer(); if(!L) return; L.fx=0.5; drawJersey(); refreshLayerForm(); };
+$("lDup").onclick=function(){ var L=selLayer(); if(!L) return; var c=Object.assign({}, L); c.id="l"+(layerSeq++); var d=panelDims(L.panel); c.fy=Math.min(1,(L.fy==null?0.3:L.fy)+40/d.h); state.layers.push(c); selLayerId=c.id; buildLayerList(); drawJersey(); };
+$("lUp").onclick=function(){ moveLayer(1); };
+$("lDown").onclick=function(){ moveLayer(-1); };
+$("lDel").onclick=function(){ var ix=-1; for(var i=0;i<state.layers.length;i++) if(state.layers[i].id===selLayerId) ix=i; if(ix<0) return; state.layers.splice(ix,1); selLayerId=state.layers.length?state.layers[state.layers.length-1].id:null; buildLayerList(); drawJersey(); };
+buildLayerList();
 
 /* tampilan tab */
-$("bgColor").oninput=function(e){state.backdrop=e.target.value;e.target.nextElementSibling.textContent=e.target.value;drawJersey()};
-pillGrid($("themeGrid"),["Cerah","Gelap","Soft","Neon"],"Cerah",function(t){state.backdrop={Cerah:"#cddad6",Gelap:"#1c2422",Soft:"#e8e0d4",Neon:"#111827"}[t];$("bgColor").value=state.backdrop;drawJersey();pillGrid($("themeGrid"),["Cerah","Gelap","Soft","Neon"],t,arguments.callee)});
-pillGrid($("moodGrid"),["Studio","Lapangan","Hanggar","Pantai","Hutan"],"Studio",function(m){state.backdrop={Studio:"#cddad6",Lapangan:"#b7d9a8",Hanggar:"#c9ccd1",Pantai:"#fde9c8",Hutan:"#a8c3a0"}[m];drawJersey();pillGrid($("moodGrid"),["Studio","Lapangan","Hanggar","Pantai","Hutan"],m,arguments.callee)});
+$("bgColor").oninput=function(e){state.backdrop=e.target.value;e.target.nextElementSibling.textContent=e.target.value;applyBg3D();drawJersey()};
+pillGrid($("themeGrid"),["Cerah","Gelap","Soft","Neon"],"Cerah",function(t){state.backdrop={Cerah:"#cddad6",Gelap:"#1c2422",Soft:"#e8e0d4",Neon:"#111827"}[t];$("bgColor").value=state.backdrop;applyBg3D();drawJersey();pillGrid($("themeGrid"),["Cerah","Gelap","Soft","Neon"],t,arguments.callee)});
+pillGrid($("moodGrid"),["Studio","Lapangan","Hanggar","Pantai","Hutan"],"Studio",function(m){state.backdrop={Studio:"#cddad6",Lapangan:"#b7d9a8",Hanggar:"#c9ccd1",Pantai:"#fde9c8",Hutan:"#a8c3a0"}[m];applyBg3D();drawJersey();pillGrid($("moodGrid"),["Studio","Lapangan","Hanggar","Pantai","Hutan"],m,arguments.callee)});
 pillGrid($("cbGrid"),["Normal","Protanopia","Deuteranopia","Tritanopia"],"Normal",function(m){document.body.style.filter=m==="Normal"?"":"saturate(.55) hue-rotate("+(m==="Protanopia"?"-18deg":m==="Deuteranopia"?"12deg":"42deg")+")";pillGrid($("cbGrid"),["Normal","Protanopia","Deuteranopia","Tritanopia"],m,arguments.callee)});
 $("lightToggle").onchange=function(e){state.lightInt=e.target.checked?parseFloat($("lightInt").value):0;drawJersey()};
 $("lightAngle").oninput=function(e){state.lightAngle=+e.target.value;$("lightAngleOut").textContent=e.target.value+"°";drawJersey()};
 $("lightInt").oninput=function(e){state.lightInt=+e.target.value;$("lightIntOut").textContent=(""+e.target.value).replace(".",",");drawJersey()};
 $("showModel").onchange=function(e){state.showModel=e.target.checked;var c3=document.getElementById("c3d");if(c3)c3.style.visibility=e.target.checked?"visible":"hidden";drawJersey()};
 $("shadowToggle").onchange=function(e){state.shadow=e.target.checked;if(window.JPL3D&&window.JPL3D.setShadow)window.JPL3D.setShadow(state.shadow);drawJersey()};
+
+/* ===== Latar 3D + Kain (resmi: Tt() + $.applyFabric/$.setShadow) =====
+   Mode latar: Studio (gradien) / Polos (warna bgColor) / Transparan
+   (PNG tanpa latar di snapshot). Kain: knit mm, normal & sheen 0-1.
+   Toggle Bayangan lantai = #shadowToggle yang sudah ada (setShadow). */
+var BG_MODES={Studio:"studio",Polos:"solid",Transparan:"transparent"};
+var BG_MODE_LABELS={studio:"Studio",solid:"Polos",transparent:"Transparan"};
+function refreshBgUI(){
+  pillGrid($("bgModeGrid"),["Studio","Polos","Transparan"],BG_MODE_LABELS[state.bgMode||"studio"],function(m){ state.bgMode=BG_MODES[m]; refreshBgUI(); applyBg3D(); });
+  var w=$("bgColorWrap"); if(w) w.style.display=(state.bgMode==="solid")?"":"none";
+  var b=$("bgColor"); if(b) b.value=state.backdrop||"#ffffff";
+  var s=$("shadowToggle"); if(s) s.checked=!!state.shadow;
+}
+function applyBg3D(){
+  var w=document.getElementById("previewWrap"); if(!w) return;
+  var mode=state.bgMode||"studio";
+  w.classList.toggle("bg-studio",mode==="studio");
+  w.classList.toggle("bg-transparent",mode==="transparent");
+  w.style.background=(mode==="solid")?(state.backdrop||"#ffffff"):"";
+  if(window.JPL3D&&window.JPL3D.viewer&&window.JPL3D.viewer.applyFabric) window.JPL3D.viewer.applyFabric(state.fabric||{knit:2.7,normal:0.25,sheen:0.25});
+}
+function bindFabricSlider(id,out,key,fmtFn){
+  $(id).oninput=function(e){
+    if(!state.fabric) state.fabric={knit:2.7,normal:0.25,sheen:0.25};
+    state.fabric[key]=+e.target.value; $(out).textContent=fmtFn(state.fabric[key]);
+    if(window.JPL3D&&window.JPL3D.viewer&&window.JPL3D.viewer.applyFabric) window.JPL3D.viewer.applyFabric(state.fabric);
+    drawJersey();
+  };
+}
+bindFabricSlider("knit","vKnit","knit",function(v){return v.toFixed(1).replace(".",",")+" mm"});
+bindFabricSlider("normal","vNormal","normal",function(v){return v.toFixed(2).replace(".",",")});
+bindFabricSlider("sheen","vSheen","sheen",function(v){return v.toFixed(2).replace(".",",")});
 $("shadowStr").oninput=function(e){state.shadowStr=+e.target.value;drawJersey()};
 $("dimsToggle").onchange=function(e){state.showDims=e.target.checked;drawAtlas()};
 $("uiScale").oninput=function(e){document.getElementById("controlsPanel").style.fontSize=(14*e.target.value)+"px";$("uiScaleOut").textContent=(""+e.target.value).replace(".",",")};
@@ -1752,7 +2216,7 @@ function exportPatternPNG(){   var px=exportSizePx();var c=document.createElemen
 function exportPatternJPG(){   var px=exportSizePx();var c=document.createElement("canvas");c.width=px;c.height=px;drawCurrent(c.getContext("2d"),px,px,1);   var nm=state.custom?state.custom.name:state.motif.name;   var a=document.createElement("a");a.href=c.toDataURL("image/jpeg",0.92);a.download="pattern-"+nm.toLowerCase().replace(/\s+/g,"-")+"-"+px+"px.jpg";a.click();toast("JPG pattern dibuat: "+nm+" ("+px+" px)"); }
 function exportAtlasPNG(){   var a=document.createElement("a");a.href=atlas.toDataURL("image/png");a.download="pola-jahit-"+(state.custom?state.custom.name:state.motif.name).toLowerCase().replace(/\s+/g,"-")+".png";a.click();toast("PNG pola jahit dibuat"); }
 function exportAtlasSVG(){   var svg="<svg xmlns='http://www.w3.org/2000/svg' width='"+atlas.width+"' height='"+atlas.height+"'><title>Pola jahit — Jersey Pattern Lab Studio</title><image href='"+atlas.toDataURL("image/png")+"' width='"+atlas.width+"' height='"+atlas.height+"'/></svg>";   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));a.download="pola-jahit-"+(state.custom?state.custom.name:state.motif.name).toLowerCase().replace(/\s+/g,"-")+".svg";a.click();toast("SVG pola jahit dibuat"); }
-function exportSnapshotPNG(){ if(window.JPL3D&&window.JPL3D.ready){ window.JPL3D.snapshot({width:1600,height:1600}).then(function(cv){ var a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="snapshot-preview-"+(state.custom?state.custom.name:state.motif.name).toLowerCase().replace(/\s+/g,"-")+".png";a.click();toast("Snapshot preview dibuat"); }).catch(function(e){ toast("Snapshot gagal: "+(e&&e.message?e.message:e)); }); } else toast("Model 3D belum siap — tunggu sebentar lalu coba lagi"); }
+function exportSnapshotPNG(){ if(window.JPL3D&&window.JPL3D.ready){ window.JPL3D.snapshot({width:1600,height:1600,bg:{mode:(state.bgMode||"studio"),color:state.backdrop||"#ffffff"}}).then(function(cv){ var a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="snapshot-preview-"+(state.custom?state.custom.name:state.motif.name).toLowerCase().replace(/\s+/g,"-")+".png";a.click();toast("Snapshot preview dibuat"); }).catch(function(e){ toast("Snapshot gagal: "+(e&&e.message?e.message:e)); }); } else toast("Model 3D belum siap — tunggu sebentar lalu coba lagi"); }
  $("svgBtn").onclick=exportPatternSVG;
 
 /* toolbar / views */
@@ -1797,14 +2261,14 @@ function openExport(){$("exportModal").classList.add("open");return false}
 function closeExport(){$("exportModal").classList.remove("open")}
 $("exportModal").addEventListener("click",function(e){if(e.target===this)closeExport()});
 
-var tourStep=0;var TOUR=[["Mulai dari mode generator","Pilih Basic untuk pola sederhana, atau Advanced untuk efek noise dan glass."],["Pilih motif","Klik ubin motif — pola langsung terpasang ke pola jahit 2D dan preview 3D."],["Atur warna","Pakai Warna 1–3 atau Palet cepat; Acak warna mengecat ulang motif yang sama."],["Ukuran motif","Geser slider Ukuran motif untuk mengatur kerapatan pola."],["Tab Edit","Pilih model, ukuran S–XXL, kerah, lengan, bahan dan warna rib."],["Tab Elemen","Tambah teks depan, logo, nama & nomor belakang; atur font dan posisinya."],["Mode tampilan","Split, Pola, 3D, atau Pattern untuk melihat ubin pola saja."],["Kamera 3D","Depan / Belakang / Samping — seret preview untuk memutar."],["Export SVG","Buat SVG dari pattern langsung dari tab Pattern, gratis."],["Simpan project","Klik Simpan agar desain tidak hilang; project tersimpan di browser kamu, tanpa batas."],["Export gratis","Export PNG/JPG hingga 3000 px, SVG pattern, pola jahit, dan snapshot preview — semuanya gratis, tanpa login."]];
+var tourStep=0;var TOUR=[["Mulai dari mode generator","Pilih Basic untuk pola sederhana, atau Advanced untuk efek noise dan glass."],["Pilih motif","Klik ubin motif — pola langsung terpasang ke pola jahit 2D dan preview 3D."],["Atur warna","Pakai Warna 1–3 atau Palet cepat; Acak warna mengecat ulang motif yang sama."],["Ukuran motif","Geser slider Ukuran motif untuk mengatur kerapatan pola."],["Tab Edit","Pilih model, ukuran S–XXL, kerah, lengan, bahan dan warna rib; atur skala, rotasi, geser dan ulangan pola, serta isi tiap panel."],["Tab Elemen","Tambah teks depan, logo, nama & nomor belakang; atur font dan posisinya."],["Mode tampilan","Split, Pola, 3D, atau Pattern untuk melihat ubin pola saja."],["Kamera 3D","Depan / Belakang / Samping — seret preview untuk memutar."],["Export SVG","Buat SVG dari pattern langsung dari tab Pattern, gratis."],["Simpan project","Klik Simpan agar desain tidak hilang; project tersimpan di browser kamu, tanpa batas."],["Export gratis","Export PNG/JPG hingga 3000 px, SVG pattern, pola jahit, dan snapshot preview — semuanya gratis, tanpa login."]];
 function showTour(){$("tourTitle").textContent="Panduan "+(tourStep+1)+"/11 — "+TOUR[tourStep][0];$("tourText").textContent=TOUR[tourStep][1];$("tourBox").classList.add("open")}
 $("tourBtn").onclick=function(){tourStep=0;showTour()};
 $("tourSkip").onclick=function(){$("tourBox").classList.remove("open")};
 $("tourNext").onclick=function(){tourStep++;if(tourStep>=TOUR.length){$("tourBox").classList.remove("open");toast("Panduan selesai — selamat mendesain!")}else showTour()};
 
 /* init */
-buildModelSelects();syncModelLabel();
+buildModelSelects();syncModelLabel();buildPanelFills();refreshEditUI();refreshBgUI();applyBg3D();
 buildMotifs();buildCustomTiles();syncWells();buildPalettes();updateUndo();render();
 </script>
 
@@ -1877,6 +2341,7 @@ async function loadModel3D(idx){
     if(window.syncModelLabel) window.syncModelLabel();
     viewer3d.setGrab(window.state && window.state.dragMode==="geser");
     viewer3d.setShadow(window.state ? !!window.state.shadow : true);
+    if(window.state&&window.state.fabric) viewer3d.applyFabric(window.state.fabric);
     dirty3d=true;
     ov3d.hidden=true;
   }catch(err){
